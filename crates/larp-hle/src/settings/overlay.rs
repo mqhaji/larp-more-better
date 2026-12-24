@@ -1450,6 +1450,60 @@ impl OverlayHost for OverlaySettings {
         state().as_ref().and_then(|s| custom_label(s, id))
     }
 
+    fn hdr_gamut_note(&self) -> Option<larp_ingame_ui::line::Line<64>> {
+        use larp_ingame_ui::line::Line;
+        if !larp_gpu::hdr::hdr_enabled() {
+            return None;
+        }
+        Some(match larp_gpu::hdr::edid_primaries() {
+            Some([r, g, b]) => Line::format(format_args!(
+                "EDID: R({:.3}, {:.3}) G({:.3}, {:.3}) B({:.3}, {:.3})",
+                r[0], r[1], g[0], g[1], b[0], b[1]
+            )),
+            None => Line::format(format_args!("EDID: none (using BT.2020 fallback)")),
+        })
+    }
+
+    fn reset_hdr(&mut self) -> Result<(), HostError> {
+        let mut pairs: Vec<(SettingId, u16)> = vec![
+            (SettingId::HdrTonemap, 0),
+            (SettingId::HdrPeak, 97),
+            (SettingId::HdrPaperWhite, 6),
+            (SettingId::HdrBrightness, larp_ingame_ui::settings::value::HDR_BRIGHTNESS_NEUTRAL),
+        ];
+        for (id, neutral) in [
+            (SettingId::HdrExposure, "1.00"),
+            (SettingId::HdrHighlights, "1.00"),
+            (SettingId::HdrShadows, "1.00"),
+            (SettingId::HdrContrast, "1.00"),
+            (SettingId::HdrSaturation, "1.00"),
+            (SettingId::HdrBlowout, "0.00"),
+            (SettingId::HdrBlackFloor, "0.000"),
+            (SettingId::HdrVignette, "1.00"),
+            (SettingId::HdrDither, "1.00"),
+            (SettingId::HdrGradeStrength, "1.00"),
+            (SettingId::HdrGamutTarget, "auto"),
+        ] {
+            if let Some(key) = id.game_key()
+                && let Some(def) = larp_game::settings::SETTINGS.iter().find(|s| s.key == key)
+                && let Some(idx) = def.choices.iter().position(|c| c.text == neutral)
+            {
+                pairs.push((id, idx as u16));
+            }
+        }
+        let mut any_ok = false;
+        for (id, val) in pairs {
+            if self.lock_reason(id).is_some() {
+                continue;
+            }
+            if self.apply_live_setting(id, val, Takes::Now).is_ok() {
+                let _ = self.persist_setting(id, val);
+                any_ok = true;
+            }
+        }
+        if any_ok { Ok(()) } else { Err(HostError::Rejected) }
+    }
+
     fn snapshot(&self) -> Option<Settings> {
         let mut guard = state();
         let s = guard.as_mut()?;

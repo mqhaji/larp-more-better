@@ -392,6 +392,17 @@ fn cached_output_desc() -> Option<OutputSummary> {
     })
 }
 
+/// Raw EDID chromaticity primaries `[red, green, blue]` as `(x, y)` pairs from the cached
+/// HDR DXGI output, or `None` when HDR is off or the display reports invalid primaries.
+pub fn edid_primaries() -> Option<[[f32; 2]; 3]> {
+    if !hdr_enabled() {
+        return None;
+    }
+    let d = cached_output_desc()?;
+    detect_edid_gamut_from_primaries(d.red_primary, d.green_primary, d.blue_primary)?;
+    Some([d.red_primary, d.green_primary, d.blue_primary])
+}
+
 /// D65-balanced target RGB-to-XYZ matrix derived from the active HDR display's EDID
 /// primaries (clamped to BT.2020). Falls back to [`GAMUT_BT2020`] when HDR is off or
 /// the display reports invalid/degenerate primaries.

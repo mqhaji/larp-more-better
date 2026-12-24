@@ -50,6 +50,7 @@ const BLURB_H: f32 = 92.0;
 const EXPORT_H: f32 = 34.0;
 pub const EXPORT_LABEL: &str = "Export Preset";
 pub const EXIT_GAME_LABEL: &str = "Exit Game";
+pub const RESET_HDR_LABEL: &str = "Reset HDR Settings";
 const FOOTER_TYPE: TypeToken = TypeToken {
     size: 15.0,
     line: 20.0,
@@ -159,6 +160,7 @@ pub struct View {
     pub truth: Truth,
     pub saved_presets: [Option<Line<32>>; crate::host::SAVED_PRESET_SLOTS],
     pub custom_labels: [Option<Line<32>>; SETTING_COUNT],
+    pub hdr_gamut_note: Option<Line<64>>,
     pub query: Line<32>,
     pub searching: bool,
     pub pending: PendingSet,
@@ -316,8 +318,12 @@ fn sheet(p: &mut Painter, v: &View, achievements: Option<&AchievementsSnapshot>)
     if v.tab == Tab::Achievements {
         achievements_tab(p, v, achievements, sheet, x, right, export_y);
     } else {
-        let banner_y = export_y - GAP - BANNER_H;
+        let reset_hdr_y = export_y - GAP - EXPORT_H;
         let mut stack_top = export_y;
+        if v.tab == Tab::DisplayHdr {
+            stack_top = reset_hdr_y;
+        }
+        let banner_y = stack_top - GAP - BANNER_H;
         if v.banner {
             stack_top = banner_y;
         }
@@ -326,8 +332,12 @@ fn sheet(p: &mut Painter, v: &View, achievements: Option<&AchievementsSnapshot>)
             stack_top = card_y;
         }
         let explained = v.explained();
+        let gamut_note = explained
+            .filter(|&id| id == SettingId::HdrGamutTarget)
+            .and(v.hdr_gamut_note);
         let blurb_h = explained.map_or(BLURB_H, |id| {
-            BLURB_H + 22.0 * v.settings.blurb(id).len().saturating_sub(2) as f32
+            let extra = v.settings.blurb(id).len().saturating_sub(2) + usize::from(gamut_note.is_some());
+            BLURB_H + 22.0 * extra as f32
         });
         let blurb_y = stack_top - GAP - blurb_h;
         if explained.is_some() {
@@ -349,6 +359,7 @@ fn sheet(p: &mut Painter, v: &View, achievements: Option<&AchievementsSnapshot>)
                 p,
                 &v.settings,
                 id,
+                gamut_note,
                 Rect::new(x - 12.0, blurb_y, right - x + 24.0, blurb_h),
             );
         }
@@ -360,6 +371,16 @@ fn sheet(p: &mut Painter, v: &View, achievements: Option<&AchievementsSnapshot>)
                 p,
                 v,
                 Rect::new(x - 12.0, banner_y, right - x + 24.0, BANNER_H),
+            );
+        }
+        if v.tab == Tab::DisplayHdr {
+            footer_button(
+                p,
+                v,
+                Rect::new(x - 12.0, reset_hdr_y, right - x + 24.0, EXPORT_H),
+                v.footer_slot_base - 1,
+                RESET_HDR_LABEL,
+                node::RESET_HDR,
             );
         }
     }
@@ -527,15 +548,32 @@ fn rate_badge(p: &mut Painter, v: &View, right: f32, baseline: f32) -> f32 {
     )
 }
 
-fn blurb_card(p: &mut Painter, settings: &Settings, id: SettingId, r: Rect) {
+fn blurb_card(
+    p: &mut Painter,
+    settings: &Settings,
+    id: SettingId,
+    extra: Option<Line<64>>,
+    r: Rect,
+) {
     p.rect(r, faded(vd::SURFACE_BASE, 0.85), vd::RADIUS_M);
     p.border(r, vd::BORDER_HAIRLINE, 1.0, vd::RADIUS_M, None);
     p.push_clip(r);
     let spec = id.spec();
     let x = r.x + 16.0;
     p.text(spec.label, x, r.y + 28.0, ty::LABEL, vd::TEXT_PRIMARY, false);
-    for (line, text) in settings.blurb(id).iter().enumerate() {
+    let lines = settings.blurb(id);
+    for (line, text) in lines.iter().enumerate() {
         p.text(text, x, r.y + 52.0 + 22.0 * line as f32, ty::CAPTION, vd::TEXT_SECONDARY, false);
+    }
+    if let Some(note) = extra {
+        p.text(
+            note.as_str(),
+            x,
+            r.y + 52.0 + 22.0 * lines.len() as f32,
+            ty::CAPTION,
+            vd::ACCENT_CYAN,
+            false,
+        );
     }
     p.pop_clip();
 }
@@ -1819,6 +1857,8 @@ fn notice_message(
         (ToastKind::BundleCapturing, _, _) => Line::format(format_args!("Capturing bug bundle...")),
         (ToastKind::PresetExported(name), _, _) => Line::format(format_args!("Preset exported to presets\\{}", name.as_str())),
         (ToastKind::ExportFailed, _, _) => Line::format(format_args!("Couldn't export the preset")),
+        (ToastKind::HdrReset, _, _) => Line::format(format_args!("HDR settings reset to defaults")),
+        (ToastKind::HdrResetFailed, _, _) => Line::format(format_args!("Couldn't reset HDR settings")),
         (ToastKind::Bundle(n), _, _) if n.is_saved() && n.in_default_folder() => {
             Line::format(format_args!("Saved {}\\{} — Saved locally, nothing is uploaded automatically.", bundle::FOLDER, n.name()))
         }
@@ -1859,7 +1899,11 @@ fn notice_toast(p: &mut Painter, v: &View, lane: ToastLane) {
         p.restart_icon(r.x + 26.0, cy, 7.0, vd::TEXT_SECONDARY);
     } else if matches!(
         v.notice_kind,
-        ToastKind::ApplyFailed(_) | ToastKind::SaveFailed(_) | ToastKind::ExportFailed | ToastKind::Screenshot(ScreenshotNotice::Failed(_))
+        ToastKind::ApplyFailed(_)
+        | ToastKind::SaveFailed(_)
+        | ToastKind::ExportFailed
+        | ToastKind::HdrResetFailed
+        | ToastKind::Screenshot(ScreenshotNotice::Failed(_))
     ) || matches!(v.notice_kind, ToastKind::Bundle(n) if !n.is_saved())
     {
         octagon(p, r.x + 17.0, cy, 16.0);

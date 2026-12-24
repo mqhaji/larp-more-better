@@ -41,6 +41,8 @@ pub enum ToastKind {
     BundleCapturing,
     PresetExported(Line<192>),
     ExportFailed,
+    HdrReset,
+    HdrResetFailed,
     Bundle(BundleNotice),
     Screenshot(ScreenshotNotice),
     Achievement(AchievementNotice),
@@ -115,6 +117,16 @@ pub trait OverlayHost {
     /// Names of the saved presets the Graphics Preset row offers after the five built in; empty slots are skipped.
     fn saved_preset_names(&self) -> [Option<Line<32>>; SAVED_PRESET_SLOTS] {
         [None; SAVED_PRESET_SLOTS]
+    }
+
+    /// Optional live EDID chromaticity summary shown on the HDR Target Gamut row.
+    fn hdr_gamut_note(&self) -> Option<Line<64>> {
+        None
+    }
+
+    /// Resets all unlocked HDR tone-mapping and grading settings to neutral defaults.
+    fn reset_hdr(&mut self) -> Result<(), HostError> {
+        Err(HostError::Unavailable)
     }
 
     /// Writes the current settings as a preset file and returns its name.

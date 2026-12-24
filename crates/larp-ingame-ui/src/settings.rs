@@ -2915,6 +2915,7 @@ pub fn rr_controls(settings: &Settings, id: SettingId) -> bool {
 
 pub fn row_disabled_reason(settings: &Settings, id: SettingId) -> Option<&'static str> {
     let upscaler = settings.known(SettingId::Upscaler);
+    let hdr_tm = settings.known(SettingId::HdrTonemap);
     match id {
         SettingId::RrMode if !rr_active(settings) => Some("Needs DLSS RR"),
         SettingId::DlssPreset if rr_controls(settings, id)
@@ -2925,6 +2926,28 @@ pub fn row_disabled_reason(settings: &Settings, id: SettingId) -> Option<&'stati
                 && settings.known(SettingId::FrameGen).is_none_or(|fg| fg == value::FG_OFF) =>
         {
             Some("Needs upscaler")
+        }
+        // Per-tone-mapper HDR slider dimming (options: 0 Vanilla, 1 Off, 2 Vanilla+,
+        // 3 PhotopicDRT, 4 PsychoV-37, 5 SDR).
+        SettingId::HdrPeak if matches!(hdr_tm, Some(0 | 1 | 5)) => Some("HDR mapper only"),
+        SettingId::HdrPaperWhite if matches!(hdr_tm, Some(0 | 1)) => Some("Custom mapper only"),
+        SettingId::HdrBrightness | SettingId::HdrExposure | SettingId::HdrGradeStrength
+            if hdr_tm == Some(1) =>
+        {
+            Some("Tone mapping off")
+        }
+        SettingId::HdrHighlights
+        | SettingId::HdrShadows
+        | SettingId::HdrContrast
+        | SettingId::HdrSaturation
+            if hdr_tm.is_some_and(|tm| !matches!(tm, 3 | 4)) =>
+        {
+            Some("Photopic / PsychoV")
+        }
+        SettingId::HdrBlowout | SettingId::HdrBlackFloor | SettingId::HdrGamutTarget
+            if hdr_tm.is_some_and(|tm| tm != 3) =>
+        {
+            Some("PhotopicDRT only")
         }
         _ => None,
     }
@@ -3416,5 +3439,55 @@ mod tests {
         s.set(SettingId::Upscaler, value::UPSCALER_DLSS);
         s.set(SettingId::FrameGen, value::FG_OFF);
         assert_eq!(row_disabled_reason(&s, SettingId::FrameGen), None);
+    }
+
+    #[test]
+    fn hdr_rows_dim_based_on_active_tone_mapper() {
+        let with_tm = |tm| Settings::defaults().with(SettingId::HdrTonemap, tm);
+
+        // Vanilla (0): peak/diffuse/grading/photopic controls dimmed; exposure/vignette/dither active.
+        let vanilla = with_tm(0);
+        assert_eq!(row_disabled_reason(&vanilla, SettingId::HdrPeak), Some("HDR mapper only"));
+        assert_eq!(row_disabled_reason(&vanilla, SettingId::HdrPaperWhite), Some("Custom mapper only"));
+        assert_eq!(row_disabled_reason(&vanilla, SettingId::HdrExposure), None);
+        assert_eq!(row_disabled_reason(&vanilla, SettingId::HdrHighlights), Some("Photopic / PsychoV"));
+        assert_eq!(row_disabled_reason(&vanilla, SettingId::HdrBlowout), Some("PhotopicDRT only"));
+        assert_eq!(row_disabled_reason(&vanilla, SettingId::HdrVignette), None);
+
+        // Off (1): tone mapping sliders dimmed; vignette still active.
+        let off = with_tm(1);
+        assert_eq!(row_disabled_reason(&off, SettingId::HdrExposure), Some("Tone mapping off"));
+        assert_eq!(row_disabled_reason(&off, SettingId::HdrGradeStrength), Some("Tone mapping off"));
+        assert_eq!(row_disabled_reason(&off, SettingId::HdrVignette), None);
+
+        // PhotopicDRT (3): everything active.
+        let photopic = with_tm(3);
+        for id in [
+            SettingId::HdrPeak,
+            SettingId::HdrPaperWhite,
+            SettingId::HdrExposure,
+            SettingId::HdrHighlights,
+            SettingId::HdrShadows,
+            SettingId::HdrContrast,
+            SettingId::HdrSaturation,
+            SettingId::HdrBlowout,
+            SettingId::HdrBlackFloor,
+            SettingId::HdrGamutTarget,
+            SettingId::HdrVignette,
+        ] {
+            assert_eq!(row_disabled_reason(&photopic, id), None, "{id:?}");
+        }
+
+        // PsychoV-37 (4): core grading active; Photopic-only controls dimmed.
+        let pv = with_tm(4);
+        assert_eq!(row_disabled_reason(&pv, SettingId::HdrHighlights), None);
+        assert_eq!(row_disabled_reason(&pv, SettingId::HdrSaturation), None);
+        assert_eq!(row_disabled_reason(&pv, SettingId::HdrBlowout), Some("PhotopicDRT only"));
+        assert_eq!(row_disabled_reason(&pv, SettingId::HdrGamutTarget), Some("PhotopicDRT only"));
+
+        // SDR (5): diffuse white active; peak dimmed.
+        let sdr = with_tm(5);
+        assert_eq!(row_disabled_reason(&sdr, SettingId::HdrPaperWhite), None);
+        assert_eq!(row_disabled_reason(&sdr, SettingId::HdrPeak), Some("HDR mapper only"));
     }
 }

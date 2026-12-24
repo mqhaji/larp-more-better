@@ -47,6 +47,7 @@ pub mod node {
     pub const EXPORT: u32 = 203;
     pub const BUG_BUNDLE: u32 = 204;
     pub const EXIT_GAME: u32 = 205;
+    pub const RESET_HDR: u32 = 206;
     pub const ACH_FILTER_ALL: u32 = 220;
     pub const ACH_FILTER_UNLOCKED: u32 = 221;
     pub const ACH_FILTER_LOCKED: u32 = 222;
@@ -354,6 +355,7 @@ pub struct OverlayShell {
     lock_reasons: [Option<crate::host::LockReason>; crate::settings::SETTING_COUNT],
     saved_presets: [Option<Line<32>>; SAVED_PRESET_SLOTS],
     custom_labels: [Option<Line<32>>; SETTING_COUNT],
+    hdr_gamut_note: Option<Line<64>>,
     clamped: IdSet,
     bundle_since: Option<f64>,
     prewarm: Prewarm,
@@ -422,6 +424,7 @@ impl OverlayShell {
             lock_reasons: [None; crate::settings::SETTING_COUNT],
             saved_presets: [None; SAVED_PRESET_SLOTS],
             custom_labels: [None; SETTING_COUNT],
+            hdr_gamut_note: None,
             clamped: IdSet::default(),
             bundle_since: None,
             prewarm: Prewarm::new(t),
@@ -771,6 +774,7 @@ impl OverlayShell {
         self.truth.set(None);
         self.saved_presets = host.saved_preset_names();
         self.custom_labels = SettingId::ALL.map(|id| host.custom_label(id));
+        self.hdr_gamut_note = host.hdr_gamut_note();
         if let Some(snap) = host.achievements_snapshot() {
             self.achievements = snap;
             if !self.achievements_enabled() && self.tab == Tab::Achievements {
@@ -815,11 +819,17 @@ impl OverlayShell {
         1 + self.ach_filtered_count()
     }
 
+    fn reset_hdr_visible(&self) -> bool {
+        self.tab == Tab::DisplayHdr
+    }
+
     fn footer_slot_base(&self) -> usize {
         if self.tab == Tab::Achievements {
             self.ach_ctrl_base() + ACH_CTRL_COUNT
         } else {
-            self.rows().len() + self.restart_banner_visible() as usize
+            self.rows().len()
+                + self.restart_banner_visible() as usize
+                + self.reset_hdr_visible() as usize
         }
     }
 
@@ -1089,6 +1099,30 @@ impl OverlayShell {
         if let Ok(true) = self.write(id, v, true, t, host) {
             self.undo = None;
         }
+    }
+
+    fn reset_hdr_slot(&self) -> usize {
+        self.footer_slot_base() - 1
+    }
+
+    fn reset_hdr_focused(&self) -> bool {
+        self.sheet_open && self.reset_hdr_visible() && self.focus == self.reset_hdr_slot()
+    }
+
+    fn reset_hdr(&mut self, t: f64, host: &mut dyn OverlayHost) {
+        let kind = match host.reset_hdr() {
+            Ok(()) => {
+                if let Some(snap) = host.snapshot() {
+                    self.settings = snap;
+                    self.relayout();
+                }
+                self.custom_labels = SettingId::ALL.map(|id| host.custom_label(id));
+                self.hdr_gamut_note = host.hdr_gamut_note();
+                ToastKind::HdrReset
+            }
+            Err(_) => ToastKind::HdrResetFailed,
+        };
+        self.notify(kind, bundle::TOAST_S, t, host);
     }
 
     fn export_preset(&mut self, t: f64, host: &mut dyn OverlayHost) {
@@ -1369,6 +1403,7 @@ impl OverlayShell {
                             self.request_bug_bundle(t, host);
                         }
                         None if self.export_focused() => self.export_preset(t, host),
+                        None if self.reset_hdr_focused() => self.reset_hdr(t, host),
                         None if self.restart_banner_visible() => self.later(t),
                         None => {}
                     }
@@ -1488,6 +1523,7 @@ impl OverlayShell {
                 self.request_bug_bundle(t, host);
             }
             node::EXIT_GAME => self.exit_game(t, host),
+            node::RESET_HDR if self.reset_hdr_visible() => self.reset_hdr(t, host),
             node::ACH_FILTER_ALL => {
                 self.set_focus(0, t, false);
                 self.set_ach_filter(AchievementFilter::All, t);
@@ -1658,6 +1694,7 @@ impl OverlayShell {
             truth: self.truth(),
             saved_presets: self.saved_presets,
             custom_labels: self.custom_labels,
+            hdr_gamut_note: self.hdr_gamut_note,
             query: self.query,
             searching: self.typing,
             pending,
