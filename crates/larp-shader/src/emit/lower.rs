@@ -7116,7 +7116,10 @@ impl<'a> Lower<'a> {
                 }
                 self.inst(b, i)?;
                 self.hdr_blit(b, i);
+                self.hdr_ui_blit(b, i);
                 self.hdr_vignette(b, i);
+                self.hdr_calibration_at(b, i).map_err(|w| unsupported(p.blocks[b].insts[i].machine.offset, w))?;
+                self.hdr_screenshot_at(b, i).map_err(|w| unsupported(p.blocks[b].insts[i].machine.offset, w))?;
                 self.mode16 = round16_after(&p.blocks[b].insts[i], self.mode16);
                 if let Some(end) = self.sections.get(&b).and_then(|s| s.get(&i)).map(|s| s.end) {
                     self.close_span();
@@ -20135,39 +20138,238 @@ impl<'a> Lower<'a> {
         self.floats.insert(new, passed);
     }
 
+    fn hdr_custom_active(&mut self, block: usize) -> V {
+        let constants = self.s.layer_constants_handle();
+        let ret = self.s.t.cbuf_ret;
+        let half = self.s.m.f32(0.5f32.to_bits());
+        let row0 = self.s.m.i32(0);
+        let r0 = self.s.op(block, "cbufferLoadLegacy.i32", Attr::ReadOnly, ret, 59, &[constants, row0]);
+        let tm_bits = self.s.m.extract(block, r0, 0);
+        let tm = self.s.m.cast(block, Cast::Bitcast, tm_bits, self.s.t.f32);
+        let row3 = self.s.m.i32(3);
+        let r3 = self.s.op(block, "cbufferLoadLegacy.i32", Attr::ReadOnly, ret, 59, &[constants, row3]);
+        let flags_bits = self.s.m.extract(block, r3, 3);
+        let flags = self.s.m.cast(block, Cast::Bitcast, flags_bits, self.s.t.f32);
+        let is_custom = self.s.m.cmp(block, pred::OGT, tm, half);
+        let is_active = self.s.m.cmp(block, pred::OGT, flags, half);
+        self.s.m.bin(block, Bin::And, is_active, is_custom)
+    }
+
+    fn hdr_static_table_entry(&mut self, src: &Source) -> Result<(u8, u32, V), Why> {
+        let (table_slot, dword) = self
+            .table_place(src)
+            .ok_or("HDR join descriptor not a static table entry")?;
+        let entry = if uldc_flat_for(self.x.native.stage)
+            && dword.is_multiple_of(8)
+            && dword / 8 < super::shader::FLAT_TABLE_MAX_ENTRIES
+            && self.can_use_flat_table(table_slot)
+        {
+            self.load_flat_table_slot(table_slot, dword / 8)
+        } else {
+            let base = self.host_word(RootType::Table, table_slot, 0);
+            let disp = self.s.m.i32(dword * 4);
+            let addr = self.s.m.bin(self.cur, Bin::Add, base, disp);
+            self.heap_slot(RootType::Table, addr, false)
+        };
+        Ok((table_slot, dword, entry))
+    }
+
+    fn hdr_static_byte_buf(&mut self, src: &Source) -> Result<(V, V), Why> {
+        let (_, _, entry) = self.hdr_static_table_entry(src)?;
+        let zero = self.s.m.i32(0);
+        let (in_heap, slot, offset) = self.in_heap(entry);
+        let at = self.s.m.select(self.cur, in_heap, offset, zero);
+        self.s.bounded.insert(at);
+        let h = self.heap_handle(self.cur, slot, false, false, (11, 0), false);
+        Ok((h, at))
+    }
+
+    fn emit_hdr_color0_export(&mut self, block: usize, rgba: [V; 4]) -> Result<(), Why> {
+        let id = self.color_outputs[0].ok_or("missing color output 0")?;
+        let comp = {
+            let el = &mut self.s.outputs[id];
+            el.usage |= 0xF;
+            el.comp
+        };
+        let void = self.s.t.void;
+        let f16t = self.s.m.half();
+        for (col, val) in rgba.into_iter().enumerate() {
+            let (suffix, out_val) = if comp == 8 {
+                (".f16", self.s.m.cast(block, Cast::FpTrunc, val, f16t))
+            } else {
+                (".f32", val)
+            };
+            let id_v = self.s.m.i32(id as u32);
+            let row_v = self.s.m.i32(0);
+            let col_v = self.s.m.i8(col as u8);
+            self.s.op(
+                block,
+                &format!("storeOutput{suffix}"),
+                Attr::NoUnwind,
+                void,
+                5,
+                &[id_v, row_v, col_v, out_val],
+            );
+        }
+        self.s.m.terminate(block, Term::Ret);
+        Ok(())
+    }
+
     fn hdr_blit(&mut self, b: usize, i: usize) {
-        let Some(site) = self.hdr_sites.blit.filter(|site| site.shoulder == (b, i)) else { return };
-        let (reg, mode) = (site.reg, site.mode);
+        let Some(site) = self.hdr_sites.blit else { return };
         let hash = super::by_hash::current_hash();
         let x = self.x;
+        let Ok(mode) = self.i32_of(site.mode) else {
+            if site.shoulder == (b, i) {
+                eprintln!("HDR-JOIN {hash:016x}: not joined: the transfer mode has no value");
+            }
+            return;
+        };
+        if site.shoulder == (b, i) {
+            let Some(new) = x.p.blocks[b].insts[i].write(Reg::V(site.reg)) else { return };
+            let Ok(factor) = self.i32_of(new) else {
+                eprintln!("HDR-JOIN {hash:016x}: not joined: the shoulder's factor has no value");
+                return;
+            };
+            let c = self.cur;
+            let on_custom = self.hdr_custom_active(c);
+            let one = self.s.m.i32(1);
+            let hdr = self.s.m.cmp(c, 34, mode, one);
+            let on = self.s.m.bin(c, Bin::And, on_custom, hdr);
+            let unit = self.s.m.i32(1.0f32.to_bits());
+            let passed = self.s.m.select(c, on, unit, factor);
+            self.vals.insert(new, Val::I32(passed));
+            self.floats.remove(&new);
+            eprintln!("HDR-JOIN {hash:016x}: the shoulder passed over at {:#x}", x.p.blocks[b].insts[i].machine.offset);
+            return;
+        }
+        let Some((_, reg, raw_val)) = site
+            .brightness
+            .into_iter()
+            .flatten()
+            .find(|&(place, _, _)| place == (b, i))
+        else {
+            return;
+        };
         let Some(new) = x.p.blocks[b].insts[i].write(Reg::V(reg)) else { return };
-        let (Ok(factor), Ok(mode)) = (self.i32_of(new), self.i32_of(mode)) else {
-            eprintln!("HDR-JOIN {hash:016x}: not joined: the shoulder's factor or the transfer mode has no value");
+        let (Ok(vanilla), Ok(raw)) = (self.float_of(new), self.float_of(raw_val)) else {
             return;
         };
         let c = self.cur;
-        let h = self.s.layer_constants_handle();
-        let half = self.s.m.f32(0.5f32.to_bits());
-        let above = |me: &mut Self, row: u32, column: u32| {
-            let r = me.s.m.i32(row);
-            let ret = me.s.t.cbuf_ret;
-            let v = me.s.op(c, "cbufferLoadLegacy.i32", Attr::ReadOnly, ret, 59, &[h, r]);
-            let v = me.s.m.extract(c, v, column);
-            let v = me.as_float(v);
-            me.s.m.cmp(c, pred::OGT, v, half)
-        };
-        // (row 0 .x the tone mapper, row 3 .w the flags: larp-gpu `tonemap::Field`)
-        let mapper = above(self, 0, 0);
-        let flags = above(self, 3, 3);
+        let on_custom = self.hdr_custom_active(c);
         let one = self.s.m.i32(1);
         let hdr = self.s.m.cmp(c, 34, mode, one);
-        let on = self.s.m.bin(c, Bin::And, mapper, flags);
-        let on = self.s.m.bin(c, Bin::And, on, hdr);
-        let unit = self.s.m.i32(1.0f32.to_bits());
-        let passed = self.s.m.select(c, on, unit, factor);
-        self.vals.insert(new, Val::I32(passed));
-        self.floats.remove(&new);
-        eprintln!("HDR-JOIN {hash:016x}: the shoulder passed over at {:#x}", x.p.blocks[b].insts[i].machine.offset);
+        let on = self.s.m.bin(c, Bin::And, on_custom, hdr);
+        let zero = self.s.m.f32(0.0f32.to_bits());
+        let clamped = self.max_min(true, zero, raw);
+        let passed = self.s.m.select(c, on, clamped, vanilla);
+        let dword = self.as_int(passed);
+        self.vals.insert(new, Val::I32(dword));
+        self.floats.insert(new, passed);
+    }
+
+    fn hdr_ui_blit(&mut self, b: usize, i: usize) {
+        let Some(site) = self.hdr_sites.ui_blit.filter(|s| s.scale == (b, i)) else { return };
+        let Some(new) = self.x.p.blocks[b].insts[i].write(Reg::V(site.reg)) else { return };
+        let Ok(vanilla_scale) = self.float_of(new) else { return };
+        let c = self.cur;
+        let on = self.hdr_custom_active(c);
+        let constants = self.s.layer_constants_handle();
+        let row3 = self.s.m.i32(3);
+        let ret = self.s.t.cbuf_ret;
+        let r3 = self.s.op(c, "cbufferLoadLegacy.i32", Attr::ReadOnly, ret, 59, &[constants, row3]);
+        let ui_bits = self.s.m.extract(c, r3, 1);
+        let ui_nits = self.s.m.cast(c, Cast::Bitcast, ui_bits, self.s.t.f32);
+        let passed = self.s.m.select(c, on, ui_nits, vanilla_scale);
+        let dword = self.as_int(passed);
+        self.vals.insert(new, Val::I32(dword));
+        self.floats.insert(new, passed);
+    }
+
+    fn hdr_calibration_at(&mut self, b: usize, i: usize) -> Result<(), Why> {
+        let Some(cal) = self.hdr_sites.calibration.filter(|c| c.sample == (b, i)) else {
+            return Ok(());
+        };
+        let hash = super::by_hash::current_hash();
+        let params_src = self
+            .descriptors
+            .get(&(cal.params_site, false))
+            .copied()
+            .ok_or("HDR calibration params buffer untracked")?;
+        let scene = [
+            self.float_of(cal.scene[0])?,
+            self.float_of(cal.scene[1])?,
+            self.float_of(cal.scene[2])?,
+        ];
+        let entry_cur = self.cur;
+        let use_custom = self.hdr_custom_active(entry_cur);
+        let custom_block = self.s.m.new_block();
+        let vanilla_cont = self.s.m.new_block();
+        self.cur = custom_block;
+        let (params_h, params_base) = self.hdr_static_byte_buf(&params_src)?;
+        let constants = self.s.layer_constants_handle();
+        let args = super::join::Args {
+            inputs: vec![scene.to_vec()],
+            texture: None,
+            sampler: None,
+            params_buf: Some(params_h),
+            lut_buf: None,
+            params_base: Some(params_base),
+            lut_base: None,
+            constants,
+        };
+        let (exit, out) =
+            super::join::emit(&mut self.s, custom_block, super::join::HDR_CALIBRATION, &args)
+                .map_err(|why| {
+                    eprintln!("HDR-JOIN {hash:016x}: calibration not joined: {why}");
+                    "HDR calibration join failed"
+                })?;
+        let one_f = self.s.m.f32(1.0f32.to_bits());
+        self.emit_hdr_color0_export(exit, [out[0], out[1], out[2], one_f])?;
+        self.s.m.terminate(entry_cur, Term::CondBr(use_custom, custom_block, vanilla_cont));
+        self.cur = vanilla_cont;
+        eprintln!("HDR-JOIN {hash:016x}: calibration joined");
+        Ok(())
+    }
+
+    fn hdr_screenshot_at(&mut self, b: usize, i: usize) -> Result<(), Why> {
+        let Some(shot) = self.hdr_sites.screenshot.filter(|s| s.sample == (b, i)) else {
+            return Ok(());
+        };
+        let hash = super::by_hash::current_hash();
+        let frame = [
+            self.float_of(shot.frame[0])?,
+            self.float_of(shot.frame[1])?,
+            self.float_of(shot.frame[2])?,
+        ];
+        let entry_cur = self.cur;
+        let use_custom = self.hdr_custom_active(entry_cur);
+        let custom_block = self.s.m.new_block();
+        let vanilla_cont = self.s.m.new_block();
+        self.cur = custom_block;
+        let constants = self.s.layer_constants_handle();
+        let args = super::join::Args {
+            inputs: vec![frame.to_vec()],
+            texture: None,
+            sampler: None,
+            params_buf: None,
+            lut_buf: None,
+            params_base: None,
+            lut_base: None,
+            constants,
+        };
+        let (exit, out) =
+            super::join::emit(&mut self.s, custom_block, super::join::HDR_SCREENSHOT, &args)
+                .map_err(|why| {
+                    eprintln!("HDR-JOIN {hash:016x}: screenshot not joined: {why}");
+                    "HDR screenshot join failed"
+                })?;
+        let one_f = self.s.m.f32(1.0f32.to_bits());
+        self.emit_hdr_color0_export(exit, [out[0], out[1], out[2], one_f])?;
+        self.s.m.terminate(entry_cur, Term::CondBr(use_custom, custom_block, vanilla_cont));
+        self.cur = vanilla_cont;
+        eprintln!("HDR-JOIN {hash:016x}: screenshot joined");
+        Ok(())
     }
 
     /// [`super::hdr_join`]: emits our function after the LUT's sample (its result `lut`, as
@@ -20259,19 +20461,7 @@ impl<'a> Lower<'a> {
         }
 
         let constants = self.s.layer_constants_handle();
-        let ret = self.s.t.cbuf_ret;
-        let half = self.s.m.f32(0.5f32.to_bits());
-        let row0 = self.s.m.i32(0);
-        let r0 = self.s.op(entry, "cbufferLoadLegacy.i32", Attr::ReadOnly, ret, 59, &[constants, row0]);
-        let tm_bits = self.s.m.extract(entry, r0, 0);
-        let tm = self.s.m.cast(entry, Cast::Bitcast, tm_bits, self.s.t.f32);
-        let row3 = self.s.m.i32(3);
-        let r3 = self.s.op(entry, "cbufferLoadLegacy.i32", Attr::ReadOnly, ret, 59, &[constants, row3]);
-        let flags_bits = self.s.m.extract(entry, r3, 3);
-        let flags = self.s.m.cast(entry, Cast::Bitcast, flags_bits, self.s.t.f32);
-        let is_custom = self.s.m.cmp(entry, pred::OGT, tm, half);
-        let is_active = self.s.m.cmp(entry, pred::OGT, flags, half);
-        let use_custom = self.s.m.bin(entry, Bin::And, is_active, is_custom);
+        let use_custom = self.hdr_custom_active(entry);
 
         let custom_block = self.s.m.new_block();
         let vanilla_entry = self.s.m.new_block();
@@ -20280,37 +20470,10 @@ impl<'a> Lower<'a> {
         // reads can still emit their declarations into `entry`. Resolve static `RootType::Table`
         // entries directly instead of `self.handle`, because block 0 has not populated `self.vals` yet.
         self.cur = custom_block;
-        let table_entry = |me: &mut Self, src: &Source| -> Result<(u8, u32, V), Why> {
-            let (table_slot, dword) = me
-                .table_place(src)
-                .ok_or("HDR LUT baker descriptor not a static table entry")?;
-            let entry = if uldc_flat_for(me.x.native.stage)
-                && dword.is_multiple_of(8)
-                && dword / 8 < super::shader::FLAT_TABLE_MAX_ENTRIES
-                && me.can_use_flat_table(table_slot)
-            {
-                me.load_flat_table_slot(table_slot, dword / 8)
-            } else {
-                let base = me.host_word(RootType::Table, table_slot, 0);
-                let disp = me.s.m.i32(dword * 4);
-                let addr = me.s.m.bin(me.cur, Bin::Add, base, disp);
-                me.heap_slot(RootType::Table, addr, false)
-            };
-            Ok((table_slot, dword, entry))
-        };
-        let byte_buf = |me: &mut Self, src: &Source| -> Result<(V, V), Why> {
-            let (_, _, entry) = table_entry(me, src)?;
-            let zero = me.s.m.i32(0);
-            let (in_heap, slot, offset) = me.in_heap(entry);
-            let at = me.s.m.select(me.cur, in_heap, offset, zero);
-            me.s.bounded.insert(at);
-            let h = me.heap_handle(me.cur, slot, false, false, (11, 0), false);
-            Ok((h, at))
-        };
-        let (params_h, params_base) = byte_buf(self, &params_src)?;
-        let (lut_h, lut_base) = byte_buf(self, &lut_src)?;
+        let (params_h, params_base) = self.hdr_static_byte_buf(&params_src)?;
+        let (lut_h, lut_base) = self.hdr_static_byte_buf(&lut_src)?;
         let store_props = (4 | 0x1000, 0x409);
-        let (store_slot, store_dword, store_entry) = table_entry(self, &store_src)?;
+        let (store_slot, store_dword, store_entry) = self.hdr_static_table_entry(&store_src)?;
         self.note_slot(&store_src);
         let uav_h = if let Some(sv_key @ (table_slot, entry_idx)) = static_table_entry_of(
             self.x.native,
@@ -21521,10 +21684,83 @@ impl<'a> Lower<'a> {
             (true, true) => ("storePrimitiveOutput", 172),
         };
         let pq_dither = if e.target == Target::Color(0) { self.pq_dither() } else { None };
+        let blur_rgb = if e.target == Target::Color(0)
+            && let Some(blur) = self.hdr_sites.ui_blur.filter(|u| u.export == (b, i))
+        {
+            let ap1 = [
+                self.float_of(blur.ap1[0])?,
+                self.float_of(blur.ap1[1])?,
+                self.float_of(blur.ap1[2])?,
+            ];
+            let gamma = self.float_of(blur.gamma)?;
+            let mut vanilla_vals = [None; 3];
+            for &(_, col, value, half) in &stores {
+                if col < 3 && half.is_none() {
+                    vanilla_vals[usize::from(col)] = Some(self.float_of(value)?);
+                }
+            }
+            if vanilla_vals.iter().all(Option::is_some) {
+                let start = self.cur;
+                let use_custom = self.hdr_custom_active(start);
+                let custom_block = self.s.m.new_block();
+                let vanilla_block = self.s.m.new_block();
+                let merge_block = self.s.m.new_block();
+                let constants = self.s.layer_constants_handle();
+                let args = super::join::Args {
+                    inputs: vec![ap1.to_vec(), vec![gamma]],
+                    texture: None,
+                    sampler: None,
+                    params_buf: None,
+                    lut_buf: None,
+                    params_base: None,
+                    lut_base: None,
+                    constants,
+                };
+                let (custom_exit, out) =
+                    super::join::emit(&mut self.s, custom_block, super::join::HDR_BLUR, &args)
+                        .map_err(|why| {
+                            eprintln!(
+                                "HDR-JOIN {:016x}: UI blur not joined: {why}",
+                                super::by_hash::current_hash()
+                            );
+                            "HDR UI blur join failed"
+                        })?;
+                self.s.m.terminate(custom_exit, Term::Br(merge_block));
+                self.s.m.terminate(vanilla_block, Term::Br(merge_block));
+                self.s
+                    .m
+                    .terminate(start, Term::CondBr(use_custom, custom_block, vanilla_block));
+                let f32t = self.s.t.f32;
+                let mut merged = [out[0]; 3];
+                for c in 0..3 {
+                    let phi = self.s.m.phi(merge_block, f32t);
+                    self.s.m.set_phi(
+                        phi,
+                        vec![
+                            (out[c], custom_exit),
+                            (vanilla_vals[c].expect("checked"), vanilla_block),
+                        ],
+                    );
+                    merged[c] = phi;
+                }
+                self.cur = merge_block;
+                Some(merged)
+            } else {
+                None
+            }
+        } else {
+            None
+        };
         let mut stores = stores.into_iter().peekable();
         while let Some((id, mut col, value, half)) = stores.next() {
             let packed = !self.s.pixel && !primitive && self.packed_f16_pairs.contains(&id);
-            let mut x = self.i32_of(value)?;
+            let (mut x, blur_float) =
+                if let Some(rgb) = blur_rgb.filter(|_| col < 3 && half.is_none()) {
+                    let f = rgb[usize::from(col)];
+                    (self.as_int(f), Some(f))
+                } else {
+                    (self.i32_of(value)?, None)
+                };
             if packed {
                 let mut halves = [None; 2];
                 halves[usize::from(col % 2)] = Some((x, half.ok_or("a packed output without a half")?));
@@ -21559,7 +21795,7 @@ impl<'a> Lower<'a> {
             let (comp, cached_float) = {
                 let el = &mut elements(self, primitive)[id];
                 el.usage |= 1 << col;
-                (el.comp, self.floats.get(&value).copied())
+                (el.comp, blur_float.or_else(|| self.floats.get(&value).copied()))
             };
             let (suffix, x) = match comp {
                 _ if packed => (".i32", x),

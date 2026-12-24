@@ -52,3 +52,6 @@ function Build-JoinIr([string]$probe, [string]$outRelative) {
 
 Build-JoinIr 'join_probe.hlsl' 'crates/larp-shader/src/emit/join/hdr_join.ll'
 Build-JoinIr 'lut_join_probe.hlsl' 'crates/larp-shader/src/emit/join/hdr_lut_join.ll'
+Build-JoinIr 'calibration_join_probe.hlsl' 'crates/larp-shader/src/emit/join/hdr_calibration_join.ll'
+Build-JoinIr 'screenshot_join_probe.hlsl' 'crates/larp-shader/src/emit/join/hdr_screenshot_join.ll'
+Build-JoinIr 'blur_join_probe.hlsl' 'crates/larp-shader/src/emit/join/hdr_blur_join.ll'

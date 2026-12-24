@@ -1,4 +1,6 @@
-use larp_shader::emit::hdr_join::{BLITS, LUT_BAKERS, PROGRAMS};
+use larp_shader::emit::hdr_join::{
+    BLITS, CALIBRATION, LUT_BAKERS, PROGRAMS, SCREENSHOTS, UI_BLITS, UI_BLURS,
+};
 use std::path::Path;
 
 fn composite_variants() -> Vec<String> {
@@ -58,18 +60,37 @@ fn runtime_hdr_covers_the_composites_and_output_blits() {
     assert_eq!(actual, expected);
     assert_eq!(BLITS, &[0x76cf21306691cd0c, 0x6c948c6e56430fb7]);
     assert_eq!(LUT_BAKERS, &[0x9cf35ba02ea589f6, 0x56a4ccd7485ca6c1]);
+    assert_eq!(UI_BLITS, &[0x6cf64d35bc433830]);
+    assert_eq!(CALIBRATION, &[0xef40c3effec760ba]);
+    assert_eq!(SCREENSHOTS, &[0x6cabb2ec53ed114d]);
+    assert_eq!(UI_BLURS, &[0xa2530e1f5fec64a3, 0xb70bf4564303b0ee]);
 
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../shaders/hdr");
-    check_includes(&dir.join("join_probe.hlsl"), &mut Default::default());
-    check_includes(&dir.join("lut_join_probe.hlsl"), &mut Default::default());
-    let body = include_str!("../src/emit/join/hdr_join.ll");
-    assert!(body.lines().next().unwrap().contains("-HV 2021 -O3 -Gis"));
-    assert!(!body.contains(" fast "));
-    assert!(!body.contains("alloca"));
-    assert!(!body.contains("getelementptr"));
-    let lut_body = include_str!("../src/emit/join/hdr_lut_join.ll");
-    assert!(lut_body.lines().next().unwrap().contains("-HV 2021 -O3 -Gis"));
-    assert!(!lut_body.contains(" fast "));
-    assert!(!lut_body.contains("alloca"));
-    assert!(!lut_body.contains("getelementptr"));
+    for probe in [
+        "join_probe.hlsl",
+        "lut_join_probe.hlsl",
+        "calibration_join_probe.hlsl",
+        "screenshot_join_probe.hlsl",
+        "blur_join_probe.hlsl",
+    ] {
+        check_includes(&dir.join(probe), &mut Default::default());
+    }
+    for (name, body) in [
+        ("hdr_join.ll", include_str!("../src/emit/join/hdr_join.ll")),
+        ("hdr_lut_join.ll", include_str!("../src/emit/join/hdr_lut_join.ll")),
+        (
+            "hdr_calibration_join.ll",
+            include_str!("../src/emit/join/hdr_calibration_join.ll"),
+        ),
+        (
+            "hdr_screenshot_join.ll",
+            include_str!("../src/emit/join/hdr_screenshot_join.ll"),
+        ),
+        ("hdr_blur_join.ll", include_str!("../src/emit/join/hdr_blur_join.ll")),
+    ] {
+        assert!(body.lines().next().unwrap().contains("-HV 2021 -O3 -Gis"), "{name}");
+        assert!(!body.contains(" fast "), "{name}");
+        assert!(!body.contains("alloca"), "{name}");
+        assert!(!body.contains("getelementptr"), "{name}");
+    }
 }

@@ -26,6 +26,19 @@ pub const BLITS: &[u64] = &[0x76cf_2130_6691_cd0c, 0x6c94_8c6e_5643_0fb7];
 /// `CS_BakeCESTonemapOnlyLUT_QuasiLogShaper`.
 pub const LUT_BAKERS: &[u64] = &[0x9cf3_5ba0_2ea5_89f6, 0x56a4_ccd7_485c_a6c1];
 
+/// SDR UI blit to HDR backbuffer (`PS_BlitUISDRToBackbuffer`).
+pub const UI_BLITS: &[u64] = &[0x6cf6_4d35_bc43_3830];
+
+/// HDR calibration menu paper-white preview (`PS_BlitHDRPaperwhiteCalibration`).
+pub const CALIBRATION: &[u64] = &[0xef40_c3ef_fec7_60ba];
+
+/// HDR-to-SDR game screenshot blit (`PS_BlitHDRGameScreenshotToSRGB`).
+pub const SCREENSHOTS: &[u64] = &[0x6cab_b2ec_53ed_114d];
+
+/// UI blur copy passes (`PS_PassthroughCopyWithTonemapping`,
+/// `PS_GaussianPyramidAnalysisWithTonemapping`).
+pub const UI_BLURS: &[u64] = &[0xa253_0e1f_5fec_64a3, 0xb70b_f456_4303_b0ee];
+
 #[derive(Clone, Copy, Default)]
 struct Settings {
     join: bool,
@@ -48,7 +61,7 @@ pub fn on() -> bool {
 }
 
 pub fn joined(hash: u64) -> bool {
-    matches!(cache_tag(hash), Some(41 | 42 | 44))
+    matches!(cache_tag(hash), Some(41 | 42 | 44 | 45 | 46 | 47 | 48))
 }
 
 pub fn vignette_only(hash: u64) -> bool {
@@ -72,6 +85,14 @@ fn tag(hash: u64, settings: Settings) -> Option<u64> {
         Some(42)
     } else if settings.join && LUT_BAKERS.contains(&hash) {
         Some(44)
+    } else if settings.join && UI_BLITS.contains(&hash) {
+        Some(45)
+    } else if settings.join && CALIBRATION.contains(&hash) {
+        Some(46)
+    } else if settings.join && SCREENSHOTS.contains(&hash) {
+        Some(47)
+    } else if settings.join && UI_BLURS.contains(&hash) {
+        Some(48)
     } else {
         None
     }
@@ -91,11 +112,41 @@ pub(super) struct LutBaker {
     pub gamut_compress: bool,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct UiBlit {
+    pub scale: Place,
+    pub reg: u8,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct Calibration {
+    pub params_site: Place,
+    pub sample: Place,
+    pub scene: [Value; 3],
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct Screenshot {
+    pub sample: Place,
+    pub frame: [Value; 3],
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct UiBlur {
+    pub export: Place,
+    pub ap1: [Value; 3],
+    pub gamma: Value,
+}
+
 #[derive(Clone, Copy, Default)]
 pub(super) struct Sites {
     pub lut: Option<Site>,
     pub blit: Option<Blit>,
     pub lut_baker: Option<LutBaker>,
+    pub ui_blit: Option<UiBlit>,
+    pub calibration: Option<Calibration>,
+    pub screenshot: Option<Screenshot>,
+    pub ui_blur: Option<UiBlur>,
     pub masks: [Option<(usize, usize, u8)>; 2],
     pub hdr_flag: Option<Place>,
     pub bloom: Option<Place>,
@@ -144,6 +195,18 @@ pub(super) fn sites(p: &Program, hash: u64) -> Sites {
     }
     if tag == Some(44) {
         sites.lut_baker = logged(hash, find_lut_baker(&code));
+    }
+    if tag == Some(45) {
+        sites.ui_blit = logged(hash, find_ui_blit(&code));
+    }
+    if tag == Some(46) {
+        sites.calibration = logged(hash, find_calibration(&code));
+    }
+    if tag == Some(47) {
+        sites.screenshot = logged(hash, find_screenshot(&code));
+    }
+    if tag == Some(48) {
+        sites.ui_blur = logged(hash, find_ui_blur(&code));
     }
     if finite {
         sites.bloom = unique(code.insts().filter_map(|(b, i, inst, _)| {
@@ -422,6 +485,7 @@ pub(super) struct Blit {
     pub reg: u8,
     pub mode: Value,
     pub dither_flag: Option<Value>,
+    pub brightness: Option<[(Place, u8, Value); 3]>,
 }
 
 fn find_blit(code: &Code, hash: u64) -> Result<Blit, &'static str> {
@@ -453,6 +517,10 @@ fn find_blit(code: &Code, hash: u64) -> Result<Blit, &'static str> {
             .then_some(((b, i), reg))
     }))
     .ok_or("expected one output shoulder")?;
+    let brightness = find_blit_brightness(code, table, mode_place);
+    if hash == BLITS[0] && brightness.is_none() {
+        return Err("expected output brightness mapping");
+    }
     let dither_flag = if hash == BLITS[1] {
         [
             "s_buffer_load_dwordx4",
@@ -481,7 +549,62 @@ fn find_blit(code: &Code, hash: u64) -> Result<Blit, &'static str> {
         reg,
         mode,
         dither_flag,
+        brightness,
     })
+}
+
+fn find_blit_brightness(
+    code: &Code,
+    table: [Value; 2],
+    mode_place: Place,
+) -> Option<[(Place, u8, Value); 3]> {
+    let (_, pivot, _) = find_cb_load(code, 0x60, "s_buffer_load_dword", 0x78, Some(table))?;
+    let (_, input_scale, _) = find_cb_load(code, 0x60, "s_buffer_load_dword", 0x8c, Some(table))?;
+    let (_, output_scale, _) = find_cb_load(code, 0x60, "s_buffer_load_dword", 0x94, Some(table))?;
+    let reads_val = |inst: &Inst, val: Value| inst.reads.iter().any(|&(_, v)| v == val);
+    let mut found = Vec::with_capacity(3);
+    for (_, _, inst, t) in code.insts() {
+        if inst.name() != "v_fma_f32" || !reads_val(inst, input_scale) || !reads_val(inst, pivot) {
+            continue;
+        }
+        let ops = operands(t);
+        if ops.len() != 4 || !ops[3].starts_with('-') {
+            continue;
+        }
+        let dst1 = vreg(ops[0])?;
+        let fma1_out = inst.write(Reg::V(dst1))?;
+        let raw_op = [ops[1], ops[2]].into_iter().find(|o| o.starts_with('v'))?;
+        let raw_val = read(inst, vreg(raw_op)?)?;
+        let fma2_out = unique(code.insts().filter_map(|(_, _, n, nt)| {
+            if n.name() != "v_fma_f32"
+                || !reads_val(n, fma1_out)
+                || !reads_val(n, output_scale)
+                || !reads_val(n, pivot)
+            {
+                return None;
+            }
+            let nops = operands(nt);
+            if nops.len() != 4 || nops[3].starts_with('-') {
+                return None;
+            }
+            n.write(Reg::V(vreg(nops[0])?))
+        }))?;
+        let max_site = unique(code.insts().filter_map(|(mb, mi, m, mt)| {
+            if m.name() != "v_max_f32"
+                || !reads_val(m, fma2_out)
+                || !code.dominates(mode_place, (mb, mi))
+            {
+                return None;
+            }
+            let mops = operands(mt);
+            if mops.len() != 3 || mops[1] != "0" {
+                return None;
+            }
+            Some(((mb, mi), vreg(mops[0])?, raw_val))
+        }))?;
+        found.push(max_site);
+    }
+    <[_; 3]>::try_from(found).ok()
 }
 
 /// Where the join goes in a composite and what it is handed.
@@ -656,13 +779,215 @@ fn find_lut_baker(code: &Code) -> Result<LutBaker, &'static str> {
     })
 }
 
-/// What a joined program's cache key takes: both join function texts.
+fn find_ui_blit(code: &Code) -> Result<UiBlit, &'static str> {
+    let (_, _, table) = find_cb_load(code, 0x40, "s_buffer_load_dword", 0x78, None)
+        .ok_or("UI blit pivot load (+0x40, 0x78) not found")?;
+    if find_cb_load(code, 0x40, "s_buffer_load_dword", 0x8c, Some(table)).is_none()
+        || find_cb_load(code, 0x40, "s_buffer_load_dword", 0x94, Some(table)).is_none()
+    {
+        return Err("UI blit scale loads (+0x40, 0x8c/0x94) not found");
+    }
+    let (scale, reg) = unique(code.insts().filter_map(|(b, i, inst, t)| {
+        if inst.name() != "v_mul_legacy_f32" {
+            return None;
+        }
+        let reg = vreg(*operands(t).first()?)?;
+        let factor = inst.write(Reg::V(reg))?;
+        let end = (i + 5).min(code.p.blocks[b].insts.len());
+        let mut uses = 0;
+        for n in &code.p.blocks[b].insts[i + 1..end] {
+            if n.write(Reg::V(reg)).is_some() {
+                return None;
+            }
+            if n.name() == "v_mul_legacy_f32" && n.read(Reg::V(reg)) == Some(factor) {
+                uses += 1;
+            }
+        }
+        (uses == 3).then_some(((b, i), reg))
+    }))
+    .ok_or("expected one UI blit inverse brightness scale")?;
+    Ok(UiBlit { scale, reg })
+}
+
+fn sample_2d_rgb(code: &Code, table: [Value; 2], descriptor_byte: i32) -> Option<(Place, [Value; 3])> {
+    unique(code.insts().filter_map(|(b, i, inst, t)| {
+        let Fields::Image {
+            rsrc,
+            dim: 1,
+            dmask: 7,
+            ..
+        } = inst.fields
+        else {
+            return None;
+        };
+        if b != 0
+            || inst.name() != "image_sample_lz"
+            || descriptor(code, inst, scalar(rsrc)?, descriptor_byte) != Some(table)
+        {
+            return None;
+        }
+        let dst = *operands(t).first()?;
+        let base = dst
+            .strip_prefix("v[")
+            .and_then(|s| s.split(':').next())
+            .and_then(|n| n.parse::<u8>().ok())?;
+        let rgb = [
+            inst.write(Reg::V(base))?,
+            inst.write(Reg::V(base + 1))?,
+            inst.write(Reg::V(base + 2))?,
+        ];
+        Some(((b, i), rgb))
+    }))
+}
+
+fn find_calibration(code: &Code) -> Result<Calibration, &'static str> {
+    let (params_site, _, table) =
+        find_cb_load(code, 0x00, "s_buffer_load_dwordx4", 0x134, None)
+            .ok_or("calibration params load (+0x00, 0x134) not found")?;
+    let (sample, scene) = sample_2d_rgb(code, table, 0x20)
+        .ok_or("expected one 2D scene sample (+0x20) in calibration pass")?;
+    Ok(Calibration {
+        params_site,
+        sample,
+        scene,
+    })
+}
+
+fn find_screenshot(code: &Code) -> Result<Screenshot, &'static str> {
+    let (_, _, table) = find_cb_load(code, 0x20, "s_buffer_load_dword", 0x78, None)
+        .ok_or("screenshot pivot load (+0x20, 0x78) not found")?;
+    if find_cb_load(code, 0x20, "s_buffer_load_dword", 0x8c, Some(table)).is_none()
+        || find_cb_load(code, 0x20, "s_buffer_load_dword", 0x94, Some(table)).is_none()
+    {
+        return Err("screenshot scale loads (+0x20, 0x8c/0x94) not found");
+    }
+    let (sample, frame) = sample_2d_rgb(code, table, 0x00)
+        .ok_or("expected one 2D frame sample (+0x00) in screenshot pass")?;
+    Ok(Screenshot { sample, frame })
+}
+
+fn find_ui_blur(code: &Code) -> Result<UiBlur, &'static str> {
+    let (desc_vals, gamma) = unique(code.insts().filter_map(|(_, _, inst, _)| {
+        let (base, data) = s_load(inst, "s_buffer_load_dwordx4", 0x20)?;
+        let desc = (0..4)
+            .map(|n| inst.read(Reg::S(base + n)))
+            .collect::<Option<Vec<_>>>()?;
+        let desc: [Value; 4] = desc.try_into().ok()?;
+        let &(db, di) = code.defs.get(&desc[0])?;
+        let dload = &code.p.blocks[db].insts[di];
+        if !matches!(dload.name(), "s_load_dwordx4" | "s_load_dwordx8") {
+            return None;
+        }
+        Some((desc, inst.write(Reg::S(data + 3))?))
+    }))
+    .ok_or("expected one UI blur tone-map constant load (0x20)")?;
+    let (scale, contrast, pivot) = unique(code.insts().filter_map(|(_, _, inst, _)| {
+        let (base, data) = s_load(inst, "s_buffer_load_dwordx4", 0x34)?;
+        let actual: [Value; 4] = (0..4)
+            .map(|n| inst.read(Reg::S(base + n)))
+            .collect::<Option<Vec<_>>>()?
+            .try_into()
+            .ok()?;
+        if actual != desc_vals {
+            return None;
+        }
+        Some((
+            inst.write(Reg::S(data))?,
+            inst.write(Reg::S(data + 1))?,
+            inst.write(Reg::S(data + 2))?,
+        ))
+    }))
+    .ok_or("expected one UI blur grade constant load (0x34)")?;
+    let reads_val = |inst: &Inst, val: Value| inst.reads.iter().any(|&(_, v)| v == val);
+    let mut r = None;
+    let mut g = None;
+    let mut b = None;
+    for (_, _, inst, t) in code.insts() {
+        if inst.name() != "v_fma_f32" || !reads_val(inst, scale) || !reads_val(inst, pivot) {
+            continue;
+        }
+        let ops = operands(t);
+        if ops.len() != 4 || !ops[3].starts_with('-') {
+            continue;
+        }
+        let dst1 = vreg(ops[0]).ok_or("UI blur fma1 dst")?;
+        let fma1_out = inst.write(Reg::V(dst1)).ok_or("UI blur fma1 out")?;
+        let raw_op = [ops[1], ops[2]]
+            .into_iter()
+            .find(|o| o.starts_with('v'))
+            .ok_or("UI blur raw input")?;
+        let raw_val = read(inst, vreg(raw_op).ok_or("UI blur raw vreg")?)
+            .ok_or("UI blur raw value")?;
+        let fma2_out = unique(code.insts().filter_map(|(_, _, n, nt)| {
+            if n.name() != "v_fma_f32"
+                || !reads_val(n, fma1_out)
+                || !reads_val(n, contrast)
+                || !reads_val(n, pivot)
+            {
+                return None;
+            }
+            let nops = operands(nt);
+            if nops.len() != 4 || nops[3].starts_with('-') {
+                return None;
+            }
+            n.write(Reg::V(vreg(nops[0])?))
+        }))
+        .ok_or("UI blur fma2 not unique")?;
+        let max_out = unique(code.insts().filter_map(|(_, _, m, mt)| {
+            if m.name() != "v_max_f32" || !reads_val(m, fma2_out) {
+                return None;
+            }
+            let mops = operands(mt);
+            if mops.len() != 3 || mops[1] != "0" {
+                return None;
+            }
+            m.write(Reg::V(vreg(mops[0])?))
+        }))
+        .ok_or("UI blur max not unique")?;
+        let weight = unique(code.insts().filter_map(|(_, _, l, lt)| {
+            if !matches!(l.name(), "v_mul_legacy_f32" | "v_fmac_f32") || !reads_val(l, max_out) {
+                return None;
+            }
+            let lops = operands(lt);
+            matches!(
+                lops.get(1).copied(),
+                Some("lit(0x3e8b6190)" | "lit(0x3f2c909e)" | "lit(0x3d5be98b)")
+            )
+            .then_some(lops[1])
+        }))
+        .ok_or("UI blur luminance weight not found")?;
+        match weight {
+            "lit(0x3e8b6190)" if r.is_none() => r = Some(raw_val),
+            "lit(0x3f2c909e)" if g.is_none() => g = Some(raw_val),
+            "lit(0x3d5be98b)" if b.is_none() => b = Some(raw_val),
+            _ => return Err("duplicate or unexpected UI blur channel weight"),
+        }
+    }
+    let export = unique(code.insts().filter_map(|(eb, ei, inst, _)| {
+        matches!(inst.fields, Fields::Exp { target: 0, .. }).then_some((eb, ei))
+    }))
+    .ok_or("expected one color export 0 in UI blur pass")?;
+    Ok(UiBlur {
+        export,
+        ap1: [
+            r.ok_or("UI blur missing red channel")?,
+            g.ok_or("UI blur missing green channel")?,
+            b.ok_or("UI blur missing blue channel")?,
+        ],
+        gamma,
+    })
+}
+
+/// What a joined program's cache key takes: all join function texts.
 pub(super) fn digest() -> &'static [u8; 32] {
     static DIGEST: OnceLock<[u8; 32]> = OnceLock::new();
     DIGEST.get_or_init(|| {
         let mut h = blake3::Hasher::new();
         h.update(super::join::HDR.as_bytes());
         h.update(super::join::HDR_LUT.as_bytes());
+        h.update(super::join::HDR_CALIBRATION.as_bytes());
+        h.update(super::join::HDR_SCREENSHOT.as_bytes());
+        h.update(super::join::HDR_BLUR.as_bytes());
         *h.finalize().as_bytes()
     })
 }
@@ -690,7 +1015,15 @@ mod tests {
             None
         };
         let mut failures = Vec::new();
-        for &hash in PROGRAMS.iter().chain(BLITS).chain(LUT_BAKERS) {
+        for &hash in PROGRAMS
+            .iter()
+            .chain(BLITS)
+            .chain(LUT_BAKERS)
+            .chain(UI_BLITS)
+            .chain(CALIBRATION)
+            .chain(SCREENSHOTS)
+            .chain(UI_BLURS)
+        {
             let path = corpus.join(format!("{hash:016x}.dxbc"));
             if !path.is_file() && !PROGRAMS.contains(&hash) {
                 eprintln!("missing fixture {hash:016x}");
@@ -702,12 +1035,17 @@ mod tests {
             let p = crate::spill::build(&program).unwrap();
             let sites = sites(&p, hash);
             eprintln!(
-                "{hash:016x} lut={:?} masks={:?} bloom={:?} blit={:?} baker={:?}",
+                "{hash:016x} lut={:?} masks={:?} bloom={:?} blit={:?} brightness={:?} baker={:?} ui={:?} cal={:?} shot={:?} blur={:?}",
                 sites.lut.map(|s| s.sample),
                 sites.masks,
                 sites.bloom,
                 sites.blit.map(|s| s.shoulder),
-                sites.lut_baker
+                sites.blit.and_then(|s| s.brightness.map(|b| b.map(|x| x.0))),
+                sites.lut_baker,
+                sites.ui_blit,
+                sites.calibration.map(|c| c.sample),
+                sites.screenshot.map(|s| s.sample),
+                sites.ui_blur.map(|u| u.export),
             );
             if PROGRAMS.contains(&hash)
                 && ((!vignette_only && sites.lut.is_none())
@@ -716,8 +1054,25 @@ mod tests {
             {
                 failures.push(hash);
             }
-            if LUT_BAKERS.contains(&hash) && !vignette_only && sites.lut_baker.is_none() {
-                failures.push(hash);
+            if !vignette_only {
+                if hash == BLITS[0] && sites.blit.and_then(|s| s.brightness).is_none() {
+                    failures.push(hash);
+                }
+                if LUT_BAKERS.contains(&hash) && sites.lut_baker.is_none() {
+                    failures.push(hash);
+                }
+                if UI_BLITS.contains(&hash) && sites.ui_blit.is_none() {
+                    failures.push(hash);
+                }
+                if CALIBRATION.contains(&hash) && sites.calibration.is_none() {
+                    failures.push(hash);
+                }
+                if SCREENSHOTS.contains(&hash) && sites.screenshot.is_none() {
+                    failures.push(hash);
+                }
+                if UI_BLURS.contains(&hash) && sites.ui_blur.is_none() {
+                    failures.push(hash);
+                }
             }
             let mut translated = super::super::translate(&input).unwrap();
             if let Some(ref mut v) = validator {
@@ -769,6 +1124,18 @@ mod tests {
             assert_eq!(tag(hash, hdr), Some(44));
             assert_eq!(tag(hash, override_only), None);
             assert_eq!(tag(hash, Settings::default()), None);
+        }
+        for (slice, expected) in [
+            (UI_BLITS, 45),
+            (CALIBRATION, 46),
+            (SCREENSHOTS, 47),
+            (UI_BLURS, 48),
+        ] {
+            for &hash in slice {
+                assert_eq!(tag(hash, hdr), Some(expected));
+                assert_eq!(tag(hash, override_only), None);
+                assert_eq!(tag(hash, Settings::default()), None);
+            }
         }
     }
 }

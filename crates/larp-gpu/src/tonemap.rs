@@ -45,7 +45,8 @@ pub enum Field {
     GradeStrength = 11,
     /// 0 Auto (EDID), 1 DCI-P3, 2 BT.2020.
     GamutTarget = 12,
-    Reserved13 = 13,
+    /// SDR UI/HUD diffuse white in nits (populated from `crate::hdr::paper_white()`).
+    UiNits = 13,
     Vignette = 14,
     /// Above 0.5: active.
     Flags = 15,
@@ -306,6 +307,7 @@ pub(crate) fn constants() -> [u32; LAYER_CONSTANTS_DWORDS as usize] {
         2 => crate::hdr::GAMUT_BT2020,
         _ => crate::hdr::edid_gamut_to_xyz(),
     };
+    values[Field::UiNits as usize] = crate::hdr::paper_white().clamp(40.0, 1000.0).to_bits();
     values[Field::GamutToXyz00 as usize] = gamut_to_xyz[0].to_bits();
     values[Field::GamutToXyz01 as usize] = gamut_to_xyz[1].to_bits();
     values[Field::GamutToXyz02 as usize] = gamut_to_xyz[2].to_bits();
@@ -372,7 +374,7 @@ pub fn set(field: Field, value: f32) {
     start();
     match field {
         Field::HeapViewSlot
-        | Field::Reserved13
+        | Field::UiNits
         | Field::GamutToXyz00
         | Field::GamutToXyz01
         | Field::GamutToXyz02
@@ -412,7 +414,7 @@ pub fn ask(field: u8, value: Option<f64>) {
     let i = usize::from(field);
     if i > Field::Dither as usize
         || i == Field::HeapViewSlot as usize
-        || i == Field::Reserved13 as usize
+        || i == Field::UiNits as usize
         || (Field::GamutToXyz00 as usize..=Field::GamutToXyz21 as usize).contains(&i)
     {
         return;
@@ -570,6 +572,7 @@ mod tests {
         assert_eq!(Field::Flare as usize, 10);
         assert_eq!(Field::GradeStrength as usize, 11);
         assert_eq!(Field::GamutTarget as usize, 12);
+        assert_eq!(Field::UiNits as usize, 13);
         assert_eq!(Field::Vignette as usize, 14);
         assert_eq!(Field::Flags as usize, 15);
         assert_eq!(Field::GamutToXyz00 as usize, 16);
@@ -618,6 +621,21 @@ mod tests {
         assert_eq!(f32::from_bits(bt[Field::GamutToXyz22 as usize]), crate::hdr::GAMUT_BT2020[8]);
 
         set(Field::GamutTarget, prev);
+    }
+
+    #[test]
+    fn ui_nits_tracks_paper_white_and_rejects_direct_writes() {
+        let prev = crate::hdr::paper_white();
+        crate::hdr::set_paper_white(240.0);
+        let c = constants();
+        assert_eq!(f32::from_bits(c[Field::UiNits as usize]), 240.0);
+
+        ask(Field::UiNits as u8, Some(99.0));
+        set(Field::UiNits, 77.0);
+        let c2 = constants();
+        assert_eq!(f32::from_bits(c2[Field::UiNits as usize]), 240.0);
+
+        crate::hdr::set_paper_white(prev);
     }
 
     #[test]

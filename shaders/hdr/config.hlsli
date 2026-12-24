@@ -23,7 +23,7 @@ cbuffer LarpHdrConfig : register(b13, space50) {
   float larp_color_grade_strength;  // 11: Pre-tonemap grade blend (neutral 1)
   // Row 3
   float larp_gamut_target;          // 12: 0 Auto (EDID), 1 DCI-P3, 2 BT.2020
-  float larp_reserved_13;           // 13
+  float larp_ui_white_nits;         // 13: UI/HUD diffuse white in nits (read by lower.rs row 3 .y)
   float larp_vignette;              // 14: Vignette strength (read by lower.rs row 3 .z)
   float larp_flags;                 // 15: > 0.5 active (read by lower.rs row 3 .w)
   // Row 4

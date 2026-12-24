@@ -27,6 +27,12 @@ use super::shader::Shader;
 pub(super) const HDR: &str = include_str!("join/hdr_join.ll");
 /// The HDR tone-map 3D LUT builder's function (`shaders/hdr/lut_join.hlsl`, `larp_hdr_lut_join`).
 pub(super) const HDR_LUT: &str = include_str!("join/hdr_lut_join.ll");
+/// The HDR calibration menu's function (`shaders/hdr/calibration_join.hlsl`, `larp_hdr_calibration_join`).
+pub(super) const HDR_CALIBRATION: &str = include_str!("join/hdr_calibration_join.ll");
+/// The HDR-to-SDR screenshot conversion's function (`shaders/hdr/screenshot_join.hlsl`, `larp_hdr_screenshot_join`).
+pub(super) const HDR_SCREENSHOT: &str = include_str!("join/hdr_screenshot_join.ll");
+/// The HDR-to-SDR UI blur copy's function (`shaders/hdr/blur_join.hlsl`, `larp_hdr_blur_join`).
+pub(super) const HDR_BLUR: &str = include_str!("join/hdr_blur_join.ll");
 
 /// What the function is called with: the program's values.
 pub(super) struct Args {
@@ -743,36 +749,30 @@ pub(super) fn or_lut(joined: Result<Vec<V>, String>, lut: &[V], hash: u64) -> Ve
 mod tests {
     use super::*;
 
-    /// The HDR function's text is read whole: every line is one the join makes.
+    /// The HDR function texts are read whole: every line is one the join makes.
     #[test]
     fn the_hdr_function_is_read() {
-        let blocks = parse(HDR).unwrap();
-        assert!(!blocks.is_empty(), "empty HDR join");
-        assert_eq!(
-            order(&blocks).unwrap().len(),
-            blocks.len(),
-            "every block is reached from the entry"
-        );
-        let rets = blocks
-            .iter()
-            .flat_map(|b| &b.1)
-            .filter(|l| matches!(l, Line::Ret))
-            .count();
-        assert_eq!(rets, 1);
-
-        let lut_blocks = parse(HDR_LUT).unwrap();
-        assert!(lut_blocks.len() > 100, "{} LUT blocks", lut_blocks.len());
-        assert_eq!(
-            order(&lut_blocks).unwrap().len(),
-            lut_blocks.len(),
-            "every LUT block is reached from the entry"
-        );
-        let lut_rets = lut_blocks
-            .iter()
-            .flat_map(|b| &b.1)
-            .filter(|l| matches!(l, Line::Ret))
-            .count();
-        assert_eq!(lut_rets, 1);
+        for (name, text, min_blocks) in [
+            ("HDR", HDR, 1usize),
+            ("HDR_LUT", HDR_LUT, 100),
+            ("HDR_CALIBRATION", HDR_CALIBRATION, 100),
+            ("HDR_SCREENSHOT", HDR_SCREENSHOT, 1),
+            ("HDR_BLUR", HDR_BLUR, 1),
+        ] {
+            let blocks = parse(text).unwrap_or_else(|e| panic!("{name}: {e}"));
+            assert!(blocks.len() >= min_blocks, "{name}: {} blocks", blocks.len());
+            assert_eq!(
+                order(&blocks).unwrap().len(),
+                blocks.len(),
+                "{name}: every block is reached from the entry"
+            );
+            let rets = blocks
+                .iter()
+                .flat_map(|b| &b.1)
+                .filter(|l| matches!(l, Line::Ret))
+                .count();
+            assert_eq!(rets, 1, "{name}: expected single return");
+        }
     }
 
     #[test]
