@@ -78,7 +78,7 @@ fn restored_advanced_rows_use_the_engine_options_and_full_ranges() {
             !Rows::for_tab(spec.home, false).as_slice().contains(&id),
             "{key}"
         );
-        for query in ["hdr", "renodx", "lut", "grade"]
+        for query in ["hdr", "tonemap", "lut", "grade"]
             .into_iter()
             .filter(|_| key.starts_with("hdr_"))
         {
@@ -89,7 +89,7 @@ fn restored_advanced_rows_use_the_engine_options_and_full_ranges() {
         }
         count += 1;
     }
-    assert_eq!(count, 27);
+    assert_eq!(count, 18);
 
     let path = scratch("full-hdr-range").join("settings.ini");
     let mut state = fresh(path.clone());

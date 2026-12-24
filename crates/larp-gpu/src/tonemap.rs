@@ -1,22 +1,20 @@
-//! Native HDR tone mapping and grading before the interface (GPL-3.0-or-later;
-//! RenoDX's RenoDRT by clshortfuse, MIT). Runtime shader joins and custom
-//! overrides read 32 dwords at `b13 space50` ([`LAYER_CONSTANTS_REGISTER`])
-//! through a root CBV added by `crate::pipeline::host` and filled per draw
-//! by `crate::draw`.
+//! Native HDR tone mapping and grading before the interface (GPL-3.0-or-later).
+//! Runtime shader joins and custom overrides read 32 dwords at `b13 space50`
+//! ([`LAYER_CONSTANTS_REGISTER`]) through a root CBV added by `crate::pipeline::host`
+//! and filled per draw by `crate::draw`.
 //!
-//! The settings: `LARP_HDR_TONEMAP` (`renodrt` default, `aces`, `dice`,
-//! `reinhard`, `vanilla`: the game's own curve with the grading, `off`: the
-//! game's picture untouched), `LARP_HDR_PEAK_NITS` (0 or unset: the display's
-//! peak as Windows reports it, `LARP_HDR_MAX_NITS` where set), and the grading
-//! (`LARP_HDR_EXPOSURE`, `_HIGHLIGHTS`, `_SHADOWS`, `_CONTRAST`,
-//! `_SATURATION`, `_HIGHLIGHT_SATURATION`, `_BLOWOUT`, `_FLARE`,
-//! `_HUE_CORRECTION`, `_GRADE_STRENGTH`, `_VIGNETTE`; for `renodx`, RenoDX's own RenoDRT: `_WHITE_CLIP`,
-//! `_GAMMA_CORRECTION` (none, 2.2, 2.4), `_HUE_PROCESSOR` (oklab, ictcp, dtucs), `_PER_CHANNEL`), and the scene's paper
-//! white `LARP_HDR_GAME_NITS` (203; the HUD's is `LARP_HDR_PAPER_WHITE`). They change
-//! at any time ([`set`], the F10 menu); the shaders read them at their next
-//! draw. Only where the game draws in HDR do they do anything: the shaders
-//! test its HDR flag. `LARP_VIGNETTE=0` starts the screen vignette at zero
-//! in both output modes. The F10 vignette field can change it in HDR.
+//! The settings: `LARP_HDR_TONEMAP` (`vanilla` default, `vanilla_plus`,
+//! `photopic_drt`, `psychov`, `sdr`, `off`), `LARP_HDR_PEAK_NITS` (0 or unset:
+//! the display's peak as Windows reports it, `LARP_HDR_MAX_NITS` where set),
+//! `LARP_HDR_GAMUT_TARGET` (`auto` EDID default, `dci_p3`, `bt2020`), and the
+//! grading (`LARP_HDR_EXPOSURE`, `_HIGHLIGHTS`, `_SHADOWS`, `_CONTRAST`,
+//! `_SATURATION`, `_BLOWOUT`, `_FLARE`, `_GRADE_STRENGTH`, `_VIGNETTE`,
+//! `_DITHER`), and the scene's diffuse white `LARP_HDR_GAME_NITS` (203; the
+//! HUD's is `LARP_HDR_PAPER_WHITE`). They change at any time ([`set`], the F10
+//! menu); the shaders read them at their next draw. Only where the game draws
+//! in HDR do they do anything: the shaders test its HDR flag. `LARP_VIGNETTE=0`
+//! starts the screen vignette at zero in both output modes. The F10 vignette
+//! field can change it in HDR.
 
 use std::sync::atomic::{AtomicU32, Ordering::Relaxed};
 
@@ -26,49 +24,44 @@ pub(crate) const LAYER_CONSTANTS_SPACE: u32 = 50;
 /// Their size in dwords.
 pub(crate) const LAYER_CONSTANTS_DWORDS: u32 = 32;
 
-/// The dwords, as the shaders' `RenoDXConfig` lays them out.
+/// The dwords, as the shaders' `LarpHdrConfig` lays them out.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[repr(usize)]
 pub enum Field {
-    /// 0 the game's own curve, 1 RenoDRT, 2 ACES, 3 DICE, 4 Reinhard.
+    /// 0 Vanilla (game), 1 Vanilla+, 2 PhotopicDRT, 3 PsychoV-37, 4 SDR.
     ToneMapper = 0,
     PeakNits = 1,
+    /// Scene diffuse white in nits (default 203.0).
     GameNits = 2,
-    /// The view heap's slot for a list word with bit 31 set (the layer's
-    /// heap view, as the translation names it).
+    /// View heap slot for bit-31 descriptor list words (read-only).
     HeapViewSlot = 3,
     Exposure = 4,
     Highlights = 5,
     Shadows = 6,
     Contrast = 7,
     Saturation = 8,
-    HighlightSaturation = 9,
-    Blowout = 10,
-    Flare = 11,
-    HueCorrection = 12,
-    GradeStrength = 13,
+    Blowout = 9,
+    Flare = 10,
+    GradeStrength = 11,
+    /// 0 Auto (EDID), 1 DCI-P3, 2 BT.2020.
+    GamutTarget = 12,
+    Reserved13 = 13,
     Vignette = 14,
-    /// Above 0.5: on.
+    /// Above 0.5: active.
     Flags = 15,
-    /// RenoDX's own (tone mapper 5): RenoDRT's white clip (100).
-    WhiteClip = 16,
-    /// 0 none, 1 sRGB to 2.2, 2 sRGB to 2.4.
-    GammaCorrection = 17,
-    /// 0 OKLab, 1 ICtCp, 2 darktable UCS.
-    HueProcessor = 18,
-    /// Above 0.5: per channel.
-    PerChannel = 19,
-    /// RenoDX's upgrade (tone mappers 5 and 6): its per-channel corrections of the game's graded
-    /// colour toward the scene (`renodx::draw::ApplyPerChannelCorrection`), 0 to 1.
-    BlowoutRestoration = 20,
-    SaturationCorrection = 21,
-    GradeHueCorrection = 22,
-    /// Above 0.5: RenoDX's upgrade (`UpgradeToneMap` against a neutral RenoDRT to the LUT's own peak);
-    /// else composite LUT2 decompression, for an A/B.
-    RenoDxUpgrade = 23,
-    /// The HDR10 output's dither where the game's own is off, in 10-bit steps (`LARP_HDR_DITHER`, 1; 0 none).
+    /// CPU-computed D65-balanced target gamut -> XYZ 3x3 matrix (populated in `constants()`).
+    GamutToXyz00 = 16,
+    GamutToXyz01 = 17,
+    GamutToXyz02 = 18,
+    GamutToXyz10 = 19,
+    GamutToXyz11 = 20,
+    GamutToXyz12 = 21,
+    GamutToXyz20 = 22,
+    GamutToXyz21 = 23,
+    /// HDR10 output dither in 10-bit steps (`LARP_HDR_DITHER`, default 1.0; 0 none).
     Dither = 24,
     VignetteOverride = 25,
+    GamutToXyz22 = 26,
 }
 
 /// The heap view's slot the translation names for a list word with bit 31
@@ -92,20 +85,25 @@ fn env_f32(name: &str) -> Option<f32> {
     std::env::var(name).ok().and_then(|v| v.trim().parse::<f32>().ok()).filter(|v| v.is_finite())
 }
 
-/// The tone mapper's number for a name (`renodrt`, `aces`, `dice`,
-/// `reinhard`, `vanilla`); `off` and unknown names: `None` with `off` true.
+/// The tone mapper's number for a name (`vanilla`, `vanilla_plus`,
+/// `photopic_drt`, `psychov`, `sdr`); `off` and unknown names return `None`.
 pub fn tone_mapper_of(name: &str) -> Option<f32> {
     match name.trim().to_ascii_lowercase().as_str() {
-        // Unset (RC8.2): the game's own curve and grade, so HDR starts with the game's look.
         "vanilla" | "native" | "game" | "default" | "" => Some(0.0),
-        "renodrt" | "reference" => Some(1.0),
-        "aces" => Some(2.0),
-        "dice" | "neutral" => Some(3.0),
-        "reinhard" => Some(4.0),
-        // clshortfuse/renodx's own RenoDRT and grading (its shader library, `shaders/hdr/renodx`).
-        "renodx" | "renodx-renodrt" => Some(5.0),
-        // RenoDX's PsychoV-22 (the perceptual preset), with RenoDX's upgrade.
-        "psychov" | "psychov-22" | "renodx-psychov" => Some(6.0),
+        "vanilla_plus" | "vanilla+" | "vanillaplus" => Some(1.0),
+        "photopic_drt" | "photopicdrt" | "photopic" => Some(2.0),
+        "psychov" | "psychov-37" | "psychov37" => Some(3.0),
+        "sdr" => Some(4.0),
+        _ => None,
+    }
+}
+
+/// Target color gamut index for a name (`auto`/`edid`, `dci_p3`, `bt2020`).
+pub fn gamut_target_of(name: &str) -> Option<f32> {
+    match name.trim().to_ascii_lowercase().as_str() {
+        "auto" | "edid" | "default" | "0" | "" => Some(0.0),
+        "dci_p3" | "dci-p3" | "p3" | "1" => Some(1.0),
+        "bt2020" | "bt.2020" | "rec2020" | "2" => Some(2.0),
         _ => None,
     }
 }
@@ -134,34 +132,18 @@ fn start() {
             (Field::Shadows, "LARP_HDR_SHADOWS", 1.0, 0.0, 4.0),
             (Field::Contrast, "LARP_HDR_CONTRAST", 1.0, 0.0, 4.0),
             (Field::Saturation, "LARP_HDR_SATURATION", 1.0, 0.0, 4.0),
-            (Field::HighlightSaturation, "LARP_HDR_HIGHLIGHT_SATURATION", 1.0, 0.0, 4.0),
             (Field::Blowout, "LARP_HDR_BLOWOUT", 0.0, 0.0, 1.0),
             (Field::Flare, "LARP_HDR_FLARE", 0.0, 0.0, 1.0),
-            (Field::HueCorrection, "LARP_HDR_HUE_CORRECTION", 1.0, 0.0, 1.0),
             (Field::GradeStrength, "LARP_HDR_GRADE_STRENGTH", 1.0, 0.0, 2.0),
         ] {
             put(field, env_f32(name).unwrap_or(default).clamp(lo, hi));
         }
+        let gamut = std::env::var("LARP_HDR_GAMUT_TARGET").unwrap_or_default();
+        put(Field::GamutTarget, gamut_target_of(&gamut).unwrap_or(0.0));
         let vignette_off = vignette_off();
         put(Field::VignetteOverride, f32::from(vignette_off));
         put(Field::Vignette, initial_vignette(vignette_off, env_f32("LARP_HDR_VIGNETTE")));
-        put(Field::WhiteClip, env_f32("LARP_HDR_WHITE_CLIP").unwrap_or(100.0).clamp(1.0, 500.0));
-        let gamma = std::env::var("LARP_HDR_GAMMA_CORRECTION").unwrap_or_default();
-        put(Field::GammaCorrection, match gamma.trim() { "2.2" | "1" => 1.0, "2.4" | "2" => 2.0, _ => 0.0 });
-        let hue = std::env::var("LARP_HDR_HUE_PROCESSOR").unwrap_or_default();
-        put(Field::HueProcessor, match hue.trim().to_ascii_lowercase().as_str() { "ictcp" | "1" => 1.0, "dtucs" | "darktable" | "2" => 2.0, _ => 0.0 });
-        put(Field::PerChannel, if std::env::var("LARP_HDR_PER_CHANNEL").is_ok_and(|v| v.trim() == "1") { 1.0 } else { 0.0 });
-        // RenoDX's upgrade, neutral by default (11 Dec: nothing moved from the game's grade): no blowout
-        // restoration, the graded saturation kept, and no hue pull.
-        for (field, name, default) in [
-            (Field::BlowoutRestoration, "LARP_HDR_BLOWOUT_RESTORATION", 0.0),
-            (Field::SaturationCorrection, "LARP_HDR_SATURATION_CORRECTION", 1.0),
-            (Field::GradeHueCorrection, "LARP_HDR_GRADE_HUE_CORRECTION", 0.0),
-        ] {
-            put(field, env_f32(name).unwrap_or(default).clamp(0.0, 1.0));
-        }
         put(Field::Dither, env_f32("LARP_HDR_DITHER").unwrap_or(1.0).clamp(0.0, 4.0));
-        put(Field::RenoDxUpgrade, if std::env::var("LARP_HDR_RENODX_UPGRADE").is_ok_and(|v| matches!(v.trim(), "0" | "off")) { 0.0 } else { 1.0 });
         put(Field::Flags, if wanted() { 1.0 } else { 0.0 });
         let brightness = env_f32("LARP_HDR_BRIGHTNESS").unwrap_or(1.0).clamp(0.25, 4.0);
         BRIGHTNESS.store(brightness.to_bits(), Relaxed);
@@ -176,8 +158,9 @@ fn start() {
         tracing::info!(
             on = wanted(),
             tone_mapper = get(Field::ToneMapper),
+            gamut_target = get(Field::GamutTarget),
             peak_nits = if peak.is_some() { format!("{}", get(Field::PeakNits)) } else { "the display's".to_owned() },
-            "HDR tone mapping before the interface (RenoDX): settings"
+            "HDR tone mapping before the interface: settings"
         );
     });
 }
@@ -318,6 +301,20 @@ pub(crate) fn constants() -> [u32; LAYER_CONSTANTS_DWORDS as usize] {
     FIRST.call_once(|| tracing::info!("HDR tone mapping: a shader draws with the layer's constants (b13 space50)"));
     let mut values = VALUES.each_ref().map(|v| v.load(Relaxed));
     values[Field::HeapViewSlot as usize] = larp_shader::emit::heap_view_slot();
+    let gamut_to_xyz = match f32::from_bits(values[Field::GamutTarget as usize]).round() as i32 {
+        1 => crate::hdr::GAMUT_DCI_P3,
+        2 => crate::hdr::GAMUT_BT2020,
+        _ => crate::hdr::edid_gamut_to_xyz(),
+    };
+    values[Field::GamutToXyz00 as usize] = gamut_to_xyz[0].to_bits();
+    values[Field::GamutToXyz01 as usize] = gamut_to_xyz[1].to_bits();
+    values[Field::GamutToXyz02 as usize] = gamut_to_xyz[2].to_bits();
+    values[Field::GamutToXyz10 as usize] = gamut_to_xyz[3].to_bits();
+    values[Field::GamutToXyz11 as usize] = gamut_to_xyz[4].to_bits();
+    values[Field::GamutToXyz12 as usize] = gamut_to_xyz[5].to_bits();
+    values[Field::GamutToXyz20 as usize] = gamut_to_xyz[6].to_bits();
+    values[Field::GamutToXyz21 as usize] = gamut_to_xyz[7].to_bits();
+    values[Field::GamutToXyz22 as usize] = gamut_to_xyz[8].to_bits();
     // The display's peak as Windows reports it (with `LARP_HDR_MAX_NITS`),
     // unless one was given.
     if !PEAK_GIVEN.load(Relaxed)
@@ -374,7 +371,18 @@ pub fn ask_brightness(value: Option<f64>) {
 pub fn set(field: Field, value: f32) {
     start();
     match field {
-        Field::HeapViewSlot => {}
+        Field::HeapViewSlot
+        | Field::Reserved13
+        | Field::GamutToXyz00
+        | Field::GamutToXyz01
+        | Field::GamutToXyz02
+        | Field::GamutToXyz10
+        | Field::GamutToXyz11
+        | Field::GamutToXyz12
+        | Field::GamutToXyz20
+        | Field::GamutToXyz21
+        | Field::GamutToXyz22
+        | Field::VignetteOverride => {}
         Field::PeakNits => {
             PEAK_GIVEN.store(value > 0.0, Relaxed);
             if value > 0.0 {
@@ -384,6 +392,9 @@ pub fn set(field: Field, value: f32) {
             } else {
                 crate::hdr::set_peak_nits(Some(0.0));
             }
+        }
+        Field::GamutTarget => {
+            put(Field::GamutTarget, value.clamp(0.0, 2.0));
         }
         Field::Vignette => {
             let clamped = value.clamp(0.0, 2.0);
@@ -399,7 +410,11 @@ pub fn set(field: Field, value: f32) {
 pub fn ask(field: u8, value: Option<f64>) {
     start();
     let i = usize::from(field);
-    if i > Field::Dither as usize || i == Field::HeapViewSlot as usize {
+    if i > Field::Dither as usize
+        || i == Field::HeapViewSlot as usize
+        || i == Field::Reserved13 as usize
+        || (Field::GamutToXyz00 as usize..=Field::GamutToXyz21 as usize).contains(&i)
+    {
         return;
     }
     let Some(v) = value.map(|v| v as f32).filter(|v| v.is_finite()) else {
@@ -421,7 +436,7 @@ pub fn ask(field: u8, value: Option<f64>) {
     };
     if i == Field::ToneMapper as usize {
         put(Field::Flags, if v < 0.0 { 0.0 } else { 1.0 });
-        put(Field::ToneMapper, v.clamp(0.0, 6.0));
+        put(Field::ToneMapper, v.clamp(0.0, 4.0));
         return;
     }
     if i == Field::PeakNits as usize {
@@ -433,6 +448,10 @@ pub fn ask(field: u8, value: Option<f64>) {
         } else {
             crate::hdr::set_peak_nits(Some(0.0));
         }
+        return;
+    }
+    if i == Field::GamutTarget as usize {
+        put(Field::GamutTarget, v.clamp(0.0, 2.0));
         return;
     }
     if i == Field::Vignette as usize {
@@ -452,7 +471,7 @@ pub fn status() -> String {
     let draws = DRAWS.load(Relaxed);
     let values = constants();
     let peak = f32::from_bits(values[Field::PeakNits as usize]);
-    let mapper = ["the game's curve", "RenoDRT", "ACES", "DICE", "Reinhard", "RenoDX (RenoDRT)", "RenoDX (PsychoV-22)"]
+    let mapper = ["Vanilla", "Vanilla+", "PhotopicDRT", "PsychoV-37", "SDR"]
         .get(get(Field::ToneMapper).round() as usize)
         .copied()
         .unwrap_or("?");
@@ -465,11 +484,11 @@ pub fn status() -> String {
     let b = brightness();
     if (b - 1.0).abs() > 0.001 {
         format!(
-            "{mapper} to {peak:.0} nits, paper white {:.0}, brightness {b:.2}x.",
+            "{mapper} to {peak:.0} nits, diffuse white {:.0}, brightness {b:.2}x.",
             f32::from_bits(values[Field::GameNits as usize])
         )
     } else {
-        format!("{mapper} to {peak:.0} nits, paper white {:.0}.", f32::from_bits(values[Field::GameNits as usize]))
+        format!("{mapper} to {peak:.0} nits, diffuse white {:.0}.", f32::from_bits(values[Field::GameNits as usize]))
     }
 }
 
@@ -546,12 +565,59 @@ mod tests {
 
     #[test]
     fn the_dwords_in_the_shaders_order() {
-        assert_eq!(Field::Flags as usize, 15);
-        assert!(Field::PerChannel as usize + 1 <= LAYER_CONSTANTS_DWORDS as usize);
-        assert_eq!(tone_mapper_of("renodx"), Some(5.0));
         assert_eq!(Field::HeapViewSlot as usize, 3);
-        assert_eq!(tone_mapper_of("RenoDRT"), Some(1.0));
+        assert_eq!(Field::Blowout as usize, 9);
+        assert_eq!(Field::Flare as usize, 10);
+        assert_eq!(Field::GradeStrength as usize, 11);
+        assert_eq!(Field::GamutTarget as usize, 12);
+        assert_eq!(Field::Vignette as usize, 14);
+        assert_eq!(Field::Flags as usize, 15);
+        assert_eq!(Field::GamutToXyz00 as usize, 16);
+        assert_eq!(Field::Dither as usize, 24);
+        assert_eq!(Field::VignetteOverride as usize, 25);
+        assert_eq!(Field::GamutToXyz22 as usize, 26);
+        assert!(Field::GamutToXyz22 as usize + 1 <= LAYER_CONSTANTS_DWORDS as usize);
+
+        assert_eq!(tone_mapper_of("vanilla"), Some(0.0));
+        assert_eq!(tone_mapper_of("game"), Some(0.0));
+        assert_eq!(tone_mapper_of("vanilla_plus"), Some(1.0));
+        assert_eq!(tone_mapper_of("vanilla+"), Some(1.0));
+        assert_eq!(tone_mapper_of("photopic_drt"), Some(2.0));
+        assert_eq!(tone_mapper_of("PhotopicDRT"), Some(2.0));
+        assert_eq!(tone_mapper_of("psychov"), Some(3.0));
+        assert_eq!(tone_mapper_of("psychov-37"), Some(3.0));
+        assert_eq!(tone_mapper_of("sdr"), Some(4.0));
         assert_eq!(tone_mapper_of("off"), None);
+        assert_eq!(tone_mapper_of("unknown"), None);
+    }
+
+    #[test]
+    fn gamut_target_populates_matrix_and_rejects_direct_matrix_writes() {
+        assert_eq!(gamut_target_of("auto"), Some(0.0));
+        assert_eq!(gamut_target_of("edid"), Some(0.0));
+        assert_eq!(gamut_target_of("dci_p3"), Some(1.0));
+        assert_eq!(gamut_target_of("DCI-P3"), Some(1.0));
+        assert_eq!(gamut_target_of("bt2020"), Some(2.0));
+        assert_eq!(gamut_target_of("bt.2020"), Some(2.0));
+        assert_eq!(gamut_target_of("bogus"), None);
+
+        let prev = value(Field::GamutTarget);
+        set(Field::GamutTarget, 1.0);
+        let p3 = constants();
+        assert_eq!(f32::from_bits(p3[Field::GamutToXyz00 as usize]), crate::hdr::GAMUT_DCI_P3[0]);
+        assert_eq!(f32::from_bits(p3[Field::GamutToXyz22 as usize]), crate::hdr::GAMUT_DCI_P3[8]);
+
+        // Direct writes to computed matrix slots must be ignored.
+        ask(Field::GamutToXyz00 as u8, Some(99.0));
+        let p3_after = constants();
+        assert_eq!(f32::from_bits(p3_after[Field::GamutToXyz00 as usize]), crate::hdr::GAMUT_DCI_P3[0]);
+
+        set(Field::GamutTarget, 2.0);
+        let bt = constants();
+        assert_eq!(f32::from_bits(bt[Field::GamutToXyz00 as usize]), crate::hdr::GAMUT_BT2020[0]);
+        assert_eq!(f32::from_bits(bt[Field::GamutToXyz22 as usize]), crate::hdr::GAMUT_BT2020[8]);
+
+        set(Field::GamutTarget, prev);
     }
 
     #[test]

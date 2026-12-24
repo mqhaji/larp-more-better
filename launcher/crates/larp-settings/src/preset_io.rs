@@ -300,7 +300,13 @@ fn import_ini_preset(target: &mut LmbConfig, text: &str) -> Result<PresetImportR
                     }
                 }
                 "hdr_tonemap" => {
-                    next.display.hdr_tonemap = if lv == "game" { "vanilla".into() } else { lv };
+                    next.display.hdr_tonemap = match lv.as_str() {
+                        "game" => "vanilla".into(),
+                        "vanilla+" | "vanillaplus" => "vanilla_plus".into(),
+                        "photopicdrt" | "photopic" => "photopic_drt".into(),
+                        "psychov-37" | "psychov37" => "psychov".into(),
+                        _ => lv,
+                    };
                     applied += 1;
                 }
                 "hdr_max_nits" | "hdr_peak_nits" => {

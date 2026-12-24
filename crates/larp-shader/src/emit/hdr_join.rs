@@ -21,6 +21,11 @@ pub const PROGRAMS: &[u64] = &[
 
 pub const BLITS: &[u64] = &[0x76cf_2130_6691_cd0c, 0x6c94_8c6e_5643_0fb7];
 
+/// The 64^3 `TonemapOnly` QuasiLog compute LUT builders:
+/// `CS_BakeACESWithGamutCompressTonemapOnlyLUT_QuasiLogShaper` and
+/// `CS_BakeCESTonemapOnlyLUT_QuasiLogShaper`.
+pub const LUT_BAKERS: &[u64] = &[0x9cf3_5ba0_2ea5_89f6, 0x56a4_ccd7_485c_a6c1];
+
 #[derive(Clone, Copy, Default)]
 struct Settings {
     join: bool,
@@ -43,7 +48,7 @@ pub fn on() -> bool {
 }
 
 pub fn joined(hash: u64) -> bool {
-    matches!(cache_tag(hash), Some(41 | 42))
+    matches!(cache_tag(hash), Some(41 | 42 | 44))
 }
 
 pub fn vignette_only(hash: u64) -> bool {
@@ -65,6 +70,8 @@ fn tag(hash: u64, settings: Settings) -> Option<u64> {
         }
     } else if settings.join && BLITS.contains(&hash) {
         Some(42)
+    } else if settings.join && LUT_BAKERS.contains(&hash) {
+        Some(44)
     } else {
         None
     }
@@ -76,10 +83,19 @@ pub fn cache_tag(hash: u64) -> Option<u64> {
 
 type Place = (usize, usize);
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct LutBaker {
+    pub params_site: Place,
+    pub lut_site: Place,
+    pub store_site: Place,
+    pub gamut_compress: bool,
+}
+
 #[derive(Clone, Copy, Default)]
 pub(super) struct Sites {
     pub lut: Option<Site>,
     pub blit: Option<Blit>,
+    pub lut_baker: Option<LutBaker>,
     pub masks: [Option<(usize, usize, u8)>; 2],
     pub hdr_flag: Option<Place>,
     pub bloom: Option<Place>,
@@ -125,6 +141,9 @@ pub(super) fn sites(p: &Program, hash: u64) -> Sites {
     }
     if tag == Some(42) {
         sites.blit = logged(hash, find_blit(&code, hash));
+    }
+    if tag == Some(44) {
+        sites.lut_baker = logged(hash, find_lut_baker(&code));
     }
     if finite {
         sites.bloom = unique(code.insts().filter_map(|(b, i, inst, _)| {
@@ -601,10 +620,51 @@ fn find(code: &Code) -> Result<(Site, [Place; 3]), &'static str> {
     ))
 }
 
-/// What a joined program's cache key takes: the function's text.
+fn find_lut_baker(code: &Code) -> Result<LutBaker, &'static str> {
+    let (lut_site, _, lut_table) = find_cb_load(code, 0x40, "s_buffer_load_dword", 0, None)
+        .ok_or("LUT baker coding buffer load (+0x40, 0) not found")?;
+    let (params_site, _, _) =
+        find_cb_load(code, 0x00, "s_buffer_load_dwordx4", 0x134, Some(lut_table))
+            .ok_or("LUT baker parameter buffer load (+0x00, 0x134) not found")?;
+    let store_site = unique(code.insts().filter_map(|(b, i, inst, _)| {
+        let Fields::Image {
+            rsrc,
+            dim: 2,
+            dmask: 0xf,
+            ..
+        } = inst.fields
+        else {
+            return None;
+        };
+        if inst.name() != "image_store" {
+            return None;
+        }
+        let actual = descriptor(code, inst, scalar(rsrc)?, 0x20)?;
+        (actual == lut_table).then_some((b, i))
+    }))
+    .ok_or("expected one 3D image_store (+0x20) in LUT baker")?;
+    let gamut_compress = code.insts().any(|(_, _, inst, _)| {
+        s_load(inst, "s_buffer_load_dwordx8", 0x10).is_some_and(|(base, _)| {
+            descriptor(code, inst, base, 0x40) == Some(lut_table)
+        })
+    });
+    Ok(LutBaker {
+        params_site,
+        lut_site,
+        store_site,
+        gamut_compress,
+    })
+}
+
+/// What a joined program's cache key takes: both join function texts.
 pub(super) fn digest() -> &'static [u8; 32] {
     static DIGEST: OnceLock<[u8; 32]> = OnceLock::new();
-    DIGEST.get_or_init(|| *blake3::hash(super::join::HDR.as_bytes()).as_bytes())
+    DIGEST.get_or_init(|| {
+        let mut h = blake3::Hasher::new();
+        h.update(super::join::HDR.as_bytes());
+        h.update(super::join::HDR_LUT.as_bytes());
+        *h.finalize().as_bytes()
+    })
 }
 
 #[cfg(test)]
@@ -619,11 +679,21 @@ mod tests {
         };
         let vignette_only = std::env::var("LARP_HDR_TEST_MODE").as_deref() == Ok("vignette");
         set(!vignette_only, vignette_only);
+        let mut validator = crate::emit::validator::Validator::load(
+            crate::emit::validator::Validator::default_path().as_deref(),
+        )
+        .ok();
+        #[cfg(feature = "host")]
+        let host = if std::env::var("LARP_HDR_TEST_PIPELINES").as_deref() == Ok("1") {
+            Some(crate::emit::host::Host::new().expect("D3D12 host"))
+        } else {
+            None
+        };
         let mut failures = Vec::new();
-        for &hash in PROGRAMS.iter().chain(BLITS) {
+        for &hash in PROGRAMS.iter().chain(BLITS).chain(LUT_BAKERS) {
             let path = corpus.join(format!("{hash:016x}.dxbc"));
-            if !path.is_file() && BLITS.contains(&hash) {
-                eprintln!("missing blit fixture {hash:016x}");
+            if !path.is_file() && !PROGRAMS.contains(&hash) {
+                eprintln!("missing fixture {hash:016x}");
                 continue;
             }
             let input = std::fs::read(path).unwrap();
@@ -632,11 +702,12 @@ mod tests {
             let p = crate::spill::build(&program).unwrap();
             let sites = sites(&p, hash);
             eprintln!(
-                "{hash:016x} lut={:?} masks={:?} bloom={:?} blit={:?}",
+                "{hash:016x} lut={:?} masks={:?} bloom={:?} blit={:?} baker={:?}",
                 sites.lut.map(|s| s.sample),
                 sites.masks,
                 sites.bloom,
-                sites.blit.map(|s| s.shoulder)
+                sites.blit.map(|s| s.shoulder),
+                sites.lut_baker
             );
             if PROGRAMS.contains(&hash)
                 && ((!vignette_only && sites.lut.is_none())
@@ -645,7 +716,23 @@ mod tests {
             {
                 failures.push(hash);
             }
-            let translated = super::super::translate(&input).unwrap();
+            if LUT_BAKERS.contains(&hash) && !vignette_only && sites.lut_baker.is_none() {
+                failures.push(hash);
+            }
+            let mut translated = super::super::translate(&input).unwrap();
+            if let Some(ref mut v) = validator {
+                v.validate(&mut translated.dxil)
+                    .unwrap_or_else(|e| panic!("{hash:016x} failed dxil.dll validation: {e}"));
+            }
+            #[cfg(feature = "host")]
+            if let Some(ref h) = host {
+                let res = match translated.stage {
+                    crate::HwStage::Cs => h.compute_pipeline(&translated).map(drop),
+                    _ => crate::emit::host::stub_vs(&translated)
+                        .and_then(|vs| h.pipeline(&vs, &translated).map(drop)),
+                };
+                res.unwrap_or_else(|e| panic!("{hash:016x} failed D3D12 PSO: {e}"));
+            }
             if let Some(dir) =
                 std::env::var_os("LARP_HDR_TEST_OUTPUT").map(std::path::PathBuf::from)
             {
@@ -654,7 +741,7 @@ mod tests {
         }
         assert!(
             failures.is_empty(),
-            "missing composite sites: {failures:016x?}"
+            "missing HDR join sites: {failures:016x?}"
         );
     }
 
@@ -675,6 +762,11 @@ mod tests {
         }
         for &hash in BLITS {
             assert_eq!(tag(hash, hdr), Some(42));
+            assert_eq!(tag(hash, override_only), None);
+            assert_eq!(tag(hash, Settings::default()), None);
+        }
+        for &hash in LUT_BAKERS {
+            assert_eq!(tag(hash, hdr), Some(44));
             assert_eq!(tag(hash, override_only), None);
             assert_eq!(tag(hash, Settings::default()), None);
         }

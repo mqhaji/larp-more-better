@@ -77,7 +77,7 @@ pub(crate) const fn of(id: SettingId) -> Option<&'static Canon> {
         SettingId::SyncInterval => Some(&Canon { section: "display", key: "sync_interval", tokens: &["0", "1", "2", "3", "4"] }),
         SettingId::BackgroundFps => Some(&Canon { section: "display", key: "background_fps", tokens: &["0", "10", "15", "20", "30", "40", "45", "60", "90", "120", "144", "165", "240"] }),
         SettingId::HdrAuto => Some(&Canon { section: "display", key: "hdr_auto", tokens: &["off", "on"] }),
-        SettingId::HdrTonemap => Some(&Canon { section: "display", key: "hdr_tonemap", tokens: &["vanilla", "off", "renodrt", "renodx", "psychov", "aces", "dice", "reinhard"] }),
+        SettingId::HdrTonemap => Some(&Canon { section: "display", key: "hdr_tonemap", tokens: &["vanilla", "off", "vanilla_plus", "photopic_drt", "psychov", "sdr"] }),
         SettingId::DsHapticsGain => Some(&Canon { section: "controls", key: "ds_haptics_gain", tokens: &["-12", "-11", "-10", "-9", "-8", "-7", "-6", "-5", "-4", "-3", "-2", "-1", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"] }),
         SettingId::DsTriggerStrength => Some(&Canon { section: "controls", key: "ds_trigger_strength", tokens: &["0", "5", "10", "15", "20", "25", "30", "35", "40", "45", "50", "55", "60", "65", "70", "75", "80", "85", "90", "95", "100"] }),
         SettingId::DsTriggerRumble => Some(&Canon { section: "controls", key: "ds_trigger_rumble", tokens: &["off", "on"] }),

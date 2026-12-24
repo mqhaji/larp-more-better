@@ -1,4 +1,4 @@
-use larp_shader::emit::hdr_join::{BLITS, PROGRAMS};
+use larp_shader::emit::hdr_join::{BLITS, LUT_BAKERS, PROGRAMS};
 use std::path::Path;
 
 fn composite_variants() -> Vec<String> {
@@ -57,10 +57,19 @@ fn runtime_hdr_covers_the_composites_and_output_blits() {
     assert_eq!(actual.len(), 12);
     assert_eq!(actual, expected);
     assert_eq!(BLITS, &[0x76cf21306691cd0c, 0x6c948c6e56430fb7]);
+    assert_eq!(LUT_BAKERS, &[0x9cf35ba02ea589f6, 0x56a4ccd7485ca6c1]);
 
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../shaders/hdr");
     check_includes(&dir.join("join_probe.hlsl"), &mut Default::default());
+    check_includes(&dir.join("lut_join_probe.hlsl"), &mut Default::default());
     let body = include_str!("../src/emit/join/hdr_join.ll");
     assert!(body.lines().next().unwrap().contains("-HV 2021 -O3 -Gis"));
     assert!(!body.contains(" fast "));
+    assert!(!body.contains("alloca"));
+    assert!(!body.contains("getelementptr"));
+    let lut_body = include_str!("../src/emit/join/hdr_lut_join.ll");
+    assert!(lut_body.lines().next().unwrap().contains("-HV 2021 -O3 -Gis"));
+    assert!(!lut_body.contains(" fast "));
+    assert!(!lut_body.contains("alloca"));
+    assert!(!lut_body.contains("getelementptr"));
 }

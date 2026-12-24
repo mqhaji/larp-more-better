@@ -98,14 +98,11 @@ fn modified(path: &Path) -> Option<SystemTime> {
 
 /// The newest include under `dir`, by modification time.
 fn newest_include(dir: &Path, newest: &mut Option<SystemTime>) {
-    let in_renodx = dir.components().any(|c| c.as_os_str() == "renodx");
     for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
         let path = entry.path();
         if path.is_dir() {
             newest_include(&path, newest);
-        } else if matches!(path.extension().and_then(|e| e.to_str()), Some("hlsli" | "h"))
-            || (in_renodx && path.extension().and_then(|e| e.to_str()) == Some("hlsl"))
-        {
+        } else if matches!(path.extension().and_then(|e| e.to_str()), Some("hlsli" | "h")) {
             *newest = (*newest).max(modified(&path));
         }
     }
@@ -168,12 +165,6 @@ fn compile(
         command.arg("-Gis");
     }
     command.args(extra);
-    // RenoDX shader library (`shaders/replace/renodx/`) requires native 16-bit types.
-    if !extra.contains(&"-enable-16bit-types")
-        && std::fs::read_to_string(from).is_ok_and(|s| s.contains("#include \"renodx/"))
-    {
-        command.arg("-enable-16bit-types");
-    }
     if std::env::var_os("CARGO_FEATURE_DIAGNOSTICS").is_none() {
         command.arg("-DLARP_DISABLE_RT_POSITION_TELEMETRY");
     }
@@ -288,7 +279,7 @@ fn replacements() {
         let uses_layout = source.lines().any(|line| line.trim() == "#include \"view_heap_layout.hlsli\"");
         let needs_nvidia_od = name == "191ecaed66eea3b1.compute";
         let uses_6_10 = source.contains("CommittedTriangleObjectPositions");
-        let ieee_strict = !source.contains("min16") && !source.contains("#include \"renodx/");
+        let ieee_strict = !source.contains("min16");
         let variants: Vec<(PathBuf, Option<u32>, &str)> = [
             (out.clone(), uses_layout.then_some(1_000_000), "-O3"),
         ]

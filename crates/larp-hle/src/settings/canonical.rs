@@ -336,7 +336,7 @@ jump = { key = "space", hold = false }
         set_game_setting(&mut view, "frame_generation", "4x");
         set_game_setting(&mut view, "reflex", "off");
         set_game_setting(&mut view, "upscaler", "dlss");
-        set_game_setting(&mut view, "hdr_tonemap", "renodrt");
+        set_game_setting(&mut view, "hdr_tonemap", "photopic_drt");
         set_game_setting(&mut view, "motion_blur", "on");
         set_game_setting(&mut view, "tree_quality", "low");
         let saved = LmbDoc::parse(&save(&view));
@@ -345,7 +345,7 @@ jump = { key = "space", hold = false }
         assert_eq!(text(&saved, GRAPHICS, "latency_mode").as_deref(), Some("off"));
         assert_eq!(text(&saved, GRAPHICS, "upscaler").as_deref(), Some("dlss"));
         assert_eq!(text(&saved, GRAPHICS, "ray_reconstruction").as_deref(), Some("false"));
-        assert_eq!(text(&saved, "display", "hdr_tonemap").as_deref(), Some("renodrt"));
+        assert_eq!(text(&saved, "display", "hdr_tonemap").as_deref(), Some("photopic_drt"));
         assert_eq!(text(&saved, GRAPHICS, "motion_blur").as_deref(), Some("true"));
         assert_eq!(text(&saved, "raw_block", "tree_quality").as_deref(), Some("low"));
         assert_eq!(text(&saved, GRAPHICS, "sharpening").as_deref(), Some("0.5"));
@@ -360,10 +360,10 @@ jump = { key = "space", hold = false }
     fn an_engine_edit_of_a_game_key_lands_on_its_canonical_key_and_leaves_no_game_copy() {
         let mut view = load("[graphics]\nmotion_blur = false\n\n[graphics.game]\nmotion_blur = \"off\"\nhdr_tonemap = \"game\"\n");
         set_game_setting(&mut view, "motion_blur", "on");
-        set_game_setting(&mut view, "hdr_tonemap", "renodrt");
+        set_game_setting(&mut view, "hdr_tonemap", "photopic_drt");
         let saved = LmbDoc::parse(&save(&view));
         assert_eq!(text(&saved, GRAPHICS, "motion_blur").as_deref(), Some("true"));
-        assert_eq!(text(&saved, "display", "hdr_tonemap").as_deref(), Some("renodrt"));
+        assert_eq!(text(&saved, "display", "hdr_tonemap").as_deref(), Some("photopic_drt"));
         assert_eq!(saved.section(GAME).count(), 0);
     }
 

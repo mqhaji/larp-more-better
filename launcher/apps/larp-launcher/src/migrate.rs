@@ -437,20 +437,17 @@ fn migrate_from_legacy_locked(
                     }
                 }
                 "hdr_tonemap" => {
-                    let tm = v.to_ascii_lowercase();
-                    if matches!(
-                        tm.as_str(),
-                        "renodrt"
-                            | "renodx"
-                            | "psychov"
-                            | "aces"
-                            | "dice"
-                            | "reinhard"
-                            | "off"
-                            | "game"
-                            | "vanilla"
-                    ) {
-                        cfg.display.hdr_tonemap = tm;
+                    let mapped = match v.to_ascii_lowercase().as_str() {
+                        "vanilla" | "game" => Some("vanilla"),
+                        "off" => Some("off"),
+                        "vanilla_plus" | "vanilla+" | "vanillaplus" => Some("vanilla_plus"),
+                        "photopic_drt" | "photopicdrt" | "photopic" => Some("photopic_drt"),
+                        "psychov" | "psychov-37" | "psychov37" => Some("psychov"),
+                        "sdr" => Some("sdr"),
+                        _ => None,
+                    };
+                    if let Some(tm) = mapped {
+                        cfg.display.hdr_tonemap = tm.into();
                         report.migrated_keys.push("display.hdr_tonemap".into());
                     }
                 }
@@ -1381,7 +1378,7 @@ dlc_old = 1
         assert_eq!(cfg.meta.profile, "ps5-pro");
         assert_eq!(cfg.meta.cache_dir, r"D:\Games\Cache");
         assert!(cfg.display.hdr);
-        assert_eq!(cfg.display.hdr_tonemap, "game");
+        assert_eq!(cfg.display.hdr_tonemap, "vanilla");
         assert_eq!(cfg.graphics.movies, "off");
         assert!(
             !cfg.graphics.vignette,

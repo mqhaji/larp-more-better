@@ -265,25 +265,16 @@ pub enum SettingId {
     HdrShadows,
     HdrContrast,
     HdrSaturation,
-    HdrHighlightSaturation,
     HdrBlowout,
     HdrBlackFloor,
     HdrVignette,
     HdrDither,
-    HdrHueCorrection,
     HdrGradeStrength,
-    HdrWhiteClip,
-    HdrGammaCorrection,
-    HdrHueProcessor,
-    HdrPerChannel,
-    HdrBlowoutRestoration,
-    HdrSaturationCorrection,
-    HdrGradeHueCorrection,
-    HdrRenodxUpgrade,
+    HdrGamutTarget,
     MotionBlurScale,
 }
 
-pub const SETTING_COUNT: usize = 203;
+pub const SETTING_COUNT: usize = 194;
 
 impl SettingId {
     pub const ALL: [SettingId; SETTING_COUNT] = [
@@ -474,21 +465,12 @@ impl SettingId {
         SettingId::HdrShadows,
         SettingId::HdrContrast,
         SettingId::HdrSaturation,
-        SettingId::HdrHighlightSaturation,
         SettingId::HdrBlowout,
         SettingId::HdrBlackFloor,
         SettingId::HdrVignette,
         SettingId::HdrDither,
-        SettingId::HdrHueCorrection,
         SettingId::HdrGradeStrength,
-        SettingId::HdrWhiteClip,
-        SettingId::HdrGammaCorrection,
-        SettingId::HdrHueProcessor,
-        SettingId::HdrPerChannel,
-        SettingId::HdrBlowoutRestoration,
-        SettingId::HdrSaturationCorrection,
-        SettingId::HdrGradeHueCorrection,
-        SettingId::HdrRenodxUpgrade,
+        SettingId::HdrGamutTarget,
         SettingId::MotionBlurScale,
     ];
 
@@ -519,21 +501,12 @@ impl SettingId {
             Self::HdrShadows => Some("hdr_shadows"),
             Self::HdrContrast => Some("hdr_contrast"),
             Self::HdrSaturation => Some("hdr_saturation"),
-            Self::HdrHighlightSaturation => Some("hdr_highlight_saturation"),
             Self::HdrBlowout => Some("hdr_blowout"),
             Self::HdrBlackFloor => Some("hdr_black_floor"),
             Self::HdrVignette => Some("hdr_vignette"),
             Self::HdrDither => Some("hdr_dither"),
-            Self::HdrHueCorrection => Some("hdr_hue_correction"),
             Self::HdrGradeStrength => Some("hdr_grade_strength"),
-            Self::HdrWhiteClip => Some("hdr_white_clip"),
-            Self::HdrGammaCorrection => Some("hdr_gamma_correction"),
-            Self::HdrHueProcessor => Some("hdr_hue_processor"),
-            Self::HdrPerChannel => Some("hdr_per_channel"),
-            Self::HdrBlowoutRestoration => Some("hdr_blowout_restoration"),
-            Self::HdrSaturationCorrection => Some("hdr_saturation_correction"),
-            Self::HdrGradeHueCorrection => Some("hdr_grade_hue_correction"),
-            Self::HdrRenodxUpgrade => Some("hdr_renodx_upgrade"),
+            Self::HdrGamutTarget => Some("hdr_gamut_target"),
             _ => None,
         }
     }
@@ -1094,7 +1067,7 @@ pub const CATALOG: [SettingSpec; SETTING_COUNT] = [
     },
     SettingSpec {
         id: SettingId::HdrPaperWhite,
-        label: "HDR Paper White",
+        label: "HDR Diffuse White",
         home: Tab::DisplayHdr,
         advanced: false,
         when: When::Now,
@@ -1781,7 +1754,7 @@ pub const CATALOG: [SettingSpec; SETTING_COUNT] = [
         advanced: true,
         when: When::Now,
         control: Control::Choice,
-        options: &["Game", "Off", "RenoDRT", "RenoDX", "PsychoV", "ACES", "DICE", "Reinhard"],
+        options: &["Vanilla", "Off", "Vanilla+", "PhotopicDRT", "PsychoV-37", "SDR"],
         default: 0,
         blurb: ["How HDR highlights are mapped to your display.", "Changes apply straight away."],
     },
@@ -2860,14 +2833,6 @@ pub const CATALOG: [SettingSpec; SETTING_COUNT] = [
         "Applies live while HDR grading is active."
     ),
     game_row!(
-        HdrHighlightSaturation,
-        DisplayHdr,
-        Slider,
-        "HDR Highlight Saturation",
-        "Changes color intensity in bright highlights.",
-        "Applies live while HDR grading is active."
-    ),
-    game_row!(
         HdrBlowout,
         DisplayHdr,
         Slider,
@@ -2879,8 +2844,8 @@ pub const CATALOG: [SettingSpec; SETTING_COUNT] = [
         HdrBlackFloor,
         DisplayHdr,
         Slider,
-        "HDR Black Floor",
-        "Raises the darkest black level in the HDR scene.",
+        "HDR Flare",
+        "Deepens near-black shadow toe and flare roll-off.",
         "Applies live while HDR grading is active."
     ),
     game_row!(
@@ -2900,14 +2865,6 @@ pub const CATALOG: [SettingSpec; SETTING_COUNT] = [
         "Applies live while HDR grading is active."
     ),
     game_row!(
-        HdrHueCorrection,
-        DisplayHdr,
-        Slider,
-        "HDR Hue Correction",
-        "Adjusts how closely bright colors keep their hue.",
-        "Applies live while HDR grading is active."
-    ),
-    game_row!(
         HdrGradeStrength,
         DisplayHdr,
         Slider,
@@ -2916,68 +2873,12 @@ pub const CATALOG: [SettingSpec; SETTING_COUNT] = [
         "Applies live while HDR grading is active."
     ),
     game_row!(
-        HdrWhiteClip,
-        DisplayHdr,
-        Slider,
-        "HDR White Clip",
-        "Adjusts where the tone mapper clips bright whites.",
-        "Applies live while HDR grading is active."
-    ),
-    game_row!(
-        HdrGammaCorrection,
+        HdrGamutTarget,
         DisplayHdr,
         Choice,
-        "HDR Gamma Correction",
-        "Chooses the gamma correction applied to the grade.",
-        "Applies live while HDR grading is active."
-    ),
-    game_row!(
-        HdrHueProcessor,
-        DisplayHdr,
-        Choice,
-        "HDR Hue Processor",
-        "Chooses the color model used for hue correction.",
-        "Applies live while HDR grading is active."
-    ),
-    game_row!(
-        HdrPerChannel,
-        DisplayHdr,
-        Choice,
-        "HDR Per-Channel Tone Mapping",
-        "Tone-maps each color channel separately when enabled.",
-        "Applies live while HDR grading is active."
-    ),
-    game_row!(
-        HdrBlowoutRestoration,
-        DisplayHdr,
-        Slider,
-        "HDR Blowout Restoration",
-        "Restores color in bright areas during tone mapping.",
-        "Applies live while HDR grading is active."
-    ),
-    game_row!(
-        HdrSaturationCorrection,
-        DisplayHdr,
-        Slider,
-        "HDR Saturation Correction",
-        "Adjusts saturation compensation in the HDR grade.",
-        "Applies live while HDR grading is active."
-    ),
-    game_row!(
-        HdrGradeHueCorrection,
-        DisplayHdr,
-        Slider,
-        "HDR Grade Hue Correction",
-        "Reduces hue shifts from the game's color grade.",
-        "Applies live while HDR grading is active."
-    ),
-    game_row!(
-        HdrRenodxUpgrade,
-        DisplayHdr,
-        Choice,
-        "HDR Grade Upgrade (RenoDX)",
-        "Uses RenoDX to carry the game's SDR grade into HDR.",
-        "Applies live while HDR grading is active."
+        "HDR Target Gamut",
+        "Target display color gamut (Auto uses EDID clamped to BT.2020).",
+        "Applies live while HDR tone mapping is active."
     ),
     SettingSpec {
         id: SettingId::MotionBlurScale,
@@ -3239,10 +3140,10 @@ impl Rows {
         let mut len = 0;
         for s in &CATALOG {
             let labelled = !wanted.is_empty() && s.label.to_lowercase().contains(&wanted);
-            let renodx = s.id.game_key().is_some_and(|key| {
-                key.starts_with("hdr_") && matches!(wanted.as_str(), "renodx" | "lut" | "grade")
+            let hdr_alias = s.id.game_key().is_some_and(|key| {
+                key.starts_with("hdr_") && matches!(wanted.as_str(), "tonemap" | "lut" | "grade")
             });
-            if s.id.listed() && (raw || !s.id.is_raw()) && (labelled || renodx || found(s.id)) {
+            if s.id.listed() && (raw || !s.id.is_raw()) && (labelled || hdr_alias || found(s.id)) {
                 ids[len] = s.id;
                 len += 1;
             }

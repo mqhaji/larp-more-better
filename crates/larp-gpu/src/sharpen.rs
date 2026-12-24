@@ -657,13 +657,13 @@ fn full_output(desc: &D3D12_RESOURCE_DESC, upscale: [u32; 2]) -> bool {
 struct Route {
     allowed: bool,
     hdr: bool,
-    renodx: bool,
+    hdr_tonemap: bool,
     copy_only: bool,
     nvidia: bool,
 }
 
 fn direct_output(desc: &D3D12_RESOURCE_DESC, upscale: [u32; 2], route: Route) -> bool {
-    route.allowed && !route.hdr && !route.renodx && !route.copy_only && route.nvidia && full_output(desc, upscale)
+    route.allowed && !route.hdr && !route.hdr_tonemap && !route.copy_only && route.nvidia && full_output(desc, upscale)
 }
 
 struct Prepared {
@@ -700,7 +700,7 @@ pub(crate) fn prepare(list: &HostList, title: *mut c_void, upscale: [u32; 2], hd
         let route = Route {
             allowed: allow_direct,
             hdr,
-            renodx: crate::tonemap::wanted(),
+            hdr_tonemap: crate::tonemap::wanted(),
             copy_only: COPY_ONLY.load(Relaxed),
             nvidia: host.nvidia_driver_version().is_some(),
         };
@@ -1103,7 +1103,7 @@ mod tests {
     }
 
     #[test]
-    fn ngx_writes_the_pass_input_only_for_a_whole_sdr_rgba16f_uav_on_nvidia_without_renodx() {
+    fn ngx_writes_the_pass_input_only_for_a_whole_sdr_rgba16f_uav_on_nvidia_without_hdr_tonemap() {
         use super::{Route, direct_output, full_output};
         use windows::Win32::Graphics::Direct3D12::*;
         use windows::Win32::Graphics::Dxgi::Common::*;
@@ -1134,14 +1134,14 @@ mod tests {
             D3D12_RESOURCE_DESC { SampleDesc: DXGI_SAMPLE_DESC { Count: 1, Quality: 1 }, ..d },
         ] {
             assert!(!full_output(&other, size), "{other:?}");
-            assert!(!direct_output(&other, size, Route { allowed: true, hdr: false, renodx: false, copy_only: false, nvidia: true }));
+            assert!(!direct_output(&other, size, Route { allowed: true, hdr: false, hdr_tonemap: false, copy_only: false, nvidia: true }));
         }
-        let open = Route { allowed: true, hdr: false, renodx: false, copy_only: false, nvidia: true };
+        let open = Route { allowed: true, hdr: false, hdr_tonemap: false, copy_only: false, nvidia: true };
         assert!(direct_output(&d, size, open));
         for closed in [
             Route { allowed: false, ..open },
             Route { hdr: true, ..open },
-            Route { renodx: true, ..open },
+            Route { hdr_tonemap: true, ..open },
             Route { copy_only: true, ..open },
             Route { nvidia: false, ..open },
         ] {

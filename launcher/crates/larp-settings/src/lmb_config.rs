@@ -1498,7 +1498,15 @@ impl LmbConfig {
                         self.display.hdr_auto = b;
                     }
                 }
-                "hdr_tonemap" => self.display.hdr_tonemap = as_string(&val).to_ascii_lowercase(),
+                "hdr_tonemap" => {
+                    self.display.hdr_tonemap = match as_string(&val).to_ascii_lowercase().as_str() {
+                        "game" => "vanilla".into(),
+                        "vanilla+" | "vanillaplus" => "vanilla_plus".into(),
+                        "photopicdrt" | "photopic" => "photopic_drt".into(),
+                        "psychov-37" | "psychov37" => "psychov".into(),
+                        other => other.into(),
+                    };
+                }
                 "hdr_peak_nits" => {
                     if let Some(n) = as_u32(&val) {
                         self.display.hdr_peak_nits = n;
@@ -3552,12 +3560,12 @@ future_ach_flag = "keep"
 
         // User-edited [graphics.game] sync_interval = "2" is adopted into [display] and preserved across presets.
         let mut parsed = LmbConfig::parse(
-            "[graphics.game]\nsync_interval = \"2\"\n[display]\nhdr_tonemap = \"renodx\"\nhdr_paper_white = 203\n[controls]\nds_speaker = false\nds_speaker_gain = 12\n[ui]\nperf_overlay_style = \"v0.6.3\"\npanel_corner = \"top-center\"\nshader_toast = false\n",
+            "[graphics.game]\nsync_interval = \"2\"\n[display]\nhdr_tonemap = \"photopic_drt\"\nhdr_paper_white = 203\n[controls]\nds_speaker = false\nds_speaker_gain = 12\n[ui]\nperf_overlay_style = \"v0.6.3\"\npanel_corner = \"top-center\"\nshader_toast = false\n",
         )
         .unwrap();
         assert_eq!(parsed.display.sync_interval, 2);
         assert!(!parsed.graphics.game.contains_key("sync_interval"));
-        assert_eq!(parsed.display.hdr_tonemap, "renodx");
+        assert_eq!(parsed.display.hdr_tonemap, "photopic_drt");
         assert_eq!(parsed.display.hdr_paper_white, 203);
         assert!(!parsed.controls.ds_speaker);
         assert_eq!(parsed.controls.ds_speaker_gain, 12);

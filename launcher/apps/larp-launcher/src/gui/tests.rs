@@ -2176,9 +2176,9 @@ fn task4_sync_interval_hdr_1nit_tonemappers_and_classic_overlay_schema() -> Resu
     assert_eq!(a.cfg.ui.panel_corner, "top-right");
     assert!(a.cfg.ui.shader_toast);
 
-    // 1. HDR 1-nit paper white stepping (203 -> 204 -> 203) and RenoDX / PsychoV choices visible.
+    // 1. HDR 1-nit paper white stepping (203 -> 204 -> 203) and native tone mapper choices visible.
     let tonemappers = ROWS[key("hdr_tonemap")].choices();
-    for token in ["vanilla", "renodrt", "renodx", "psychov"] {
+    for token in ["vanilla", "vanilla_plus", "photopic_drt", "psychov", "sdr"] {
         assert!(tonemappers.iter().any(|(choice, _)| choice == token));
     }
     a.goto(Page::Display);

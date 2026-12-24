@@ -320,12 +320,13 @@ impl Row {
         }
         match raw {
             "vanilla" | "game" if self.key == "hdr_tonemap" => "Vanilla (Game)".into(),
+            "vanilla_plus" if self.key == "hdr_tonemap" => "Vanilla+".into(),
+            "photopic_drt" if self.key == "hdr_tonemap" => "PhotopicDRT".into(),
+            "psychov" if self.key == "hdr_tonemap" => "PsychoV-37".into(),
+            "sdr" if self.key == "hdr_tonemap" => "SDR".into(),
             "projection" if self.key == "fg_camera" => "Projection (Default)".into(),
             "synced" if self.key == "fg_camera" => "Synced (GPU)".into(),
             "real" if self.key == "fg_camera" => "Real (CPU)".into(),
-            "renodrt" => "RenoDRT".into(),
-            "renodx" => "RenoDX".into(),
-            "psychov" => "PsychoV".into(),
             "frame_warp" => "Frame Warp (Exp.)".into(),
             "dlss" => "DLSS".into(),
             "fsr" => "FSR".into(),

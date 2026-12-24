@@ -213,7 +213,7 @@ fn link(id: SettingId) -> Link {
         SettingId::StreamBudget => Link::Start { key: "stream_budget", picks: &["", "2000", "3000", "4000", "5000", "6000"] },
         SettingId::MotionBlurLimit => Link::Opt { key: "motion_blur_limit", picks: &["4", "8", "12", "16", "24", "32"] },
         SettingId::SyncInterval => Link::Opt { key: "sync_interval", picks: &["", "1", "2", "3", "4"] },
-        SettingId::HdrTonemap => Link::Opt { key: "hdr_tonemap", picks: &["game", "off", "renodrt", "renodx", "psychov", "aces", "dice", "reinhard"] },
+        SettingId::HdrTonemap => Link::Opt { key: "hdr_tonemap", picks: &["game", "off", "vanilla_plus", "photopic_drt", "psychov", "sdr"] },
         SettingId::MfgUnlocker => Link::Start { key: "mfg_unlocker", picks: &["auto", "0"] },
         SettingId::ViewDistance
         | SettingId::SoftShadows
@@ -337,21 +337,12 @@ fn link(id: SettingId) -> Link {
         | SettingId::HdrShadows
         | SettingId::HdrContrast
         | SettingId::HdrSaturation
-        | SettingId::HdrHighlightSaturation
         | SettingId::HdrBlowout
         | SettingId::HdrBlackFloor
         | SettingId::HdrVignette
         | SettingId::HdrDither
-        | SettingId::HdrHueCorrection
         | SettingId::HdrGradeStrength
-        | SettingId::HdrWhiteClip
-        | SettingId::HdrGammaCorrection
-        | SettingId::HdrHueProcessor
-        | SettingId::HdrPerChannel
-        | SettingId::HdrBlowoutRestoration
-        | SettingId::HdrSaturationCorrection
-        | SettingId::HdrGradeHueCorrection
-        | SettingId::HdrRenodxUpgrade => Link::Opt {
+        | SettingId::HdrGamutTarget => Link::Opt {
             key: id.game_key().expect("game setting key"),
             picks: id.spec().options,
         },

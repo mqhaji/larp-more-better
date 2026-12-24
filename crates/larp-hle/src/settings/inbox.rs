@@ -2958,7 +2958,7 @@ bad_line_without_equals
             display.hdr_peak_nits = 813
             display.hdr_paper_white = 250
             display.hdr_paper_white = 475
-            display.hdr_tonemap = renodrt
+            display.hdr_tonemap = photopic_drt
             controls.first_person = on
             controls.first_person_fov = 95
             graphics.motion_blur_scale = 0.5

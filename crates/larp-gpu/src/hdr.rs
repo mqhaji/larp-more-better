@@ -262,6 +262,171 @@ pub(crate) fn pq_word([r, g, b]: [u8; 3], white: f32) -> u32 {
     cr | cg << 10 | cb << 20 | 3 << 30
 }
 
+/// Standard D65-balanced target gamut RGB-to-XYZ matrices (row-major).
+pub const GAMUT_DCI_P3: [f32; 9] = [
+    0.4865709486, 0.2656676932, 0.1982172852,
+    0.2289745641, 0.6917385218, 0.0792869141,
+    0.0000000000, 0.0451133819, 1.0439443689,
+];
+
+pub const GAMUT_BT2020: [f32; 9] = [
+    0.6369580483, 0.1446169036, 0.1688809752,
+    0.2627002120, 0.6779980715, 0.0593017165,
+    0.0000000000, 0.0280726930, 1.0609850577,
+];
+
+/// Computes a D65-balanced target RGB-to-XYZ matrix from EDID display primaries,
+/// clamping each primary into the BT.2020 triangle so Auto (EDID) never produces
+/// out-of-gamut output values. Returns `None` if the primaries are invalid or degenerate.
+pub fn detect_edid_gamut_from_primaries(r: [f32; 2], g: [f32; 2], b: [f32; 2]) -> Option<[f32; 9]> {
+    let is_valid_xy = |xy: [f32; 2]| {
+        xy[0].is_finite()
+            && xy[1].is_finite()
+            && xy[0] > 0.0
+            && xy[0] < 1.0
+            && xy[1] > 0.0
+            && xy[1] < 1.0
+            && (xy[0] + xy[1]) <= 1.0
+    };
+    if !is_valid_xy(r)
+        || !is_valid_xy(g)
+        || !is_valid_xy(b)
+        || r[0] <= 0.5
+        || r[1] <= 0.2
+        || g[1] <= 0.5
+        || b[0] >= 0.25
+        || b[1] <= 0.01
+        || b[1] >= 0.2
+    {
+        return None;
+    }
+    let area = 0.5 * ((g[0] - r[0]) * (b[1] - r[1]) - (b[0] - r[0]) * (g[1] - r[1])).abs();
+    if area <= 0.05 {
+        return None;
+    }
+
+    let clamp_xy_to_bt2020 = |xy: [f32; 2]| -> [f64; 2] {
+        let x = f64::from(xy[0]) / f64::from(xy[1]);
+        let y = 1.0;
+        let z = (1.0 - f64::from(xy[0]) - f64::from(xy[1])) / f64::from(xy[1]);
+        let cr = (1.7166511880 * x - 0.3556707838 * y - 0.2533662814 * z).max(0.0);
+        let cg = (-0.6666843518 * x + 1.6164812366 * y + 0.0157685458 * z).max(0.0);
+        let cb = (0.0176398574 * x - 0.0427706133 * y + 0.9421031212 * z).max(0.0);
+        let cx = 0.6369580483 * cr + 0.1446169036 * cg + 0.1688809752 * cb;
+        let cy = 0.2627002120 * cr + 0.6779980715 * cg + 0.0593017165 * cb;
+        let cz = 0.0280726930 * cg + 1.0609850577 * cb;
+        let sum = cx + cy + cz;
+        [cx / sum, cy / sum]
+    };
+
+    let rc = clamp_xy_to_bt2020(r);
+    let gc = clamp_xy_to_bt2020(g);
+    let bc = clamp_xy_to_bt2020(b);
+
+    let primaries: [f64; 9] = [
+        rc[0] / rc[1],
+        gc[0] / gc[1],
+        bc[0] / bc[1],
+        1.0,
+        1.0,
+        1.0,
+        (1.0 - rc[0] - rc[1]) / rc[1],
+        (1.0 - gc[0] - gc[1]) / gc[1],
+        (1.0 - bc[0] - bc[1]) / bc[1],
+    ];
+    let (xr, xg, xb) = (primaries[0], primaries[1], primaries[2]);
+    let (zr, zg, zb) = (primaries[6], primaries[7], primaries[8]);
+    let c00 = zb - zg;
+    let c01 = zr - zb;
+    let c02 = zg - zr;
+    let c10 = xb * zg - xg * zb;
+    let c11 = xr * zb - xb * zr;
+    let c12 = xg * zr - xr * zg;
+    let c20 = xg - xb;
+    let c21 = xb - xr;
+    let c22 = xr - xg;
+    let det = xr * c00 + xg * c01 + xb * c02;
+    let inv_det = if det != 0.0 { 1.0 / det } else { 0.0 };
+    const D65_XYZ: [f64; 3] = [0.9504559271, 1.0000000001, 1.0890577507];
+    let scale = [
+        (c00 * D65_XYZ[0] + c10 * D65_XYZ[1] + c20 * D65_XYZ[2]) * inv_det,
+        (c01 * D65_XYZ[0] + c11 * D65_XYZ[1] + c21 * D65_XYZ[2]) * inv_det,
+        (c02 * D65_XYZ[0] + c12 * D65_XYZ[1] + c22 * D65_XYZ[2]) * inv_det,
+    ];
+    let mut out = [0.0f32; 9];
+    for row in 0..3 {
+        for col in 0..3 {
+            let idx = row * 3 + col;
+            out[idx] = (primaries[idx] * scale[col]) as f32;
+        }
+    }
+    Some(out)
+}
+
+/// Send+Sync snapshot of the fields we read from `DXGI_OUTPUT_DESC1`
+/// (which itself holds a raw `HMONITOR` pointer).
+#[derive(Clone, Copy)]
+struct OutputSummary {
+    color_space: i32,
+    min_luminance: f32,
+    max_luminance: f32,
+    max_full_frame_luminance: f32,
+    red_primary: [f32; 2],
+    green_primary: [f32; 2],
+    blue_primary: [f32; 2],
+}
+
+/// Cached DXGI output snapshot shared by [`display_info`] and [`edid_gamut_to_xyz`].
+fn cached_output_desc() -> Option<OutputSummary> {
+    static CACHED_OUTPUT_DESC: OnceLock<Option<OutputSummary>> = OnceLock::new();
+    *CACHED_OUTPUT_DESC.get_or_init(|| {
+        output_desc().map(|d| OutputSummary {
+            color_space: d.ColorSpace.0,
+            min_luminance: d.MinLuminance,
+            max_luminance: d.MaxLuminance,
+            max_full_frame_luminance: d.MaxFullFrameLuminance,
+            red_primary: d.RedPrimary,
+            green_primary: d.GreenPrimary,
+            blue_primary: d.BluePrimary,
+        })
+    })
+}
+
+/// D65-balanced target RGB-to-XYZ matrix derived from the active HDR display's EDID
+/// primaries (clamped to BT.2020). Falls back to [`GAMUT_BT2020`] when HDR is off or
+/// the display reports invalid/degenerate primaries.
+pub fn edid_gamut_to_xyz() -> [f32; 9] {
+    static EDID_GAMUT: OnceLock<[f32; 9]> = OnceLock::new();
+    if !hdr_enabled() {
+        return GAMUT_BT2020;
+    }
+    *EDID_GAMUT.get_or_init(|| {
+        let Some(d) = cached_output_desc() else {
+            return GAMUT_BT2020;
+        };
+        match detect_edid_gamut_from_primaries(d.red_primary, d.green_primary, d.blue_primary) {
+            Some(mat) => {
+                tracing::info!(
+                    red = ?d.red_primary,
+                    green = ?d.green_primary,
+                    blue = ?d.blue_primary,
+                    "HDR EDID gamut primaries detected and clamped to BT.2020"
+                );
+                mat
+            }
+            None => {
+                tracing::warn!(
+                    red = ?d.red_primary,
+                    green = ?d.green_primary,
+                    blue = ?d.blue_primary,
+                    "HDR EDID gamut primaries invalid; falling back to BT.2020"
+                );
+                GAMUT_BT2020
+            }
+        }
+    })
+}
+
 /// The display to go by: the first output (of any card) in HDR, else the
 /// first. Only card 0's first output was asked, so a second monitor in HDR,
 /// or a monitor on the CPU's graphics, left HDR off.
@@ -321,36 +486,36 @@ pub fn display_info() -> Option<[f32; 3]> {
         if !hdr_enabled() {
             return None;
         }
-        let Some(d) = output_desc() else {
+        let Some(d) = cached_output_desc() else {
             tracing::warn!("HDR: could not query DXGI output; falling back to SDR");
             return None;
         };
         tracing::info!(
-            color_space = d.ColorSpace.0,
-            min_nits = d.MinLuminance,
-            max_nits = d.MaxLuminance,
-            max_full_nits = d.MaxFullFrameLuminance,
+            color_space = d.color_space,
+            min_nits = d.min_luminance,
+            max_nits = d.max_luminance,
+            max_full_nits = d.max_full_frame_luminance,
             "HDR display output queried via DXGI"
         );
-        if d.ColorSpace != DXGI_COLOR_SPACE_RGB_FULL_G2084_NONE_P2020 {
+        if d.color_space != DXGI_COLOR_SPACE_RGB_FULL_G2084_NONE_P2020.0 {
             tracing::warn!(
-                color_space = d.ColorSpace.0,
+                color_space = d.color_space,
                 "HDR: Windows display is not in HDR mode; falling back to SDR"
             );
             return None;
         }
-        let min = if d.MinLuminance > 0.0 && d.MinLuminance.is_finite() {
-            d.MinLuminance
+        let min = if d.min_luminance > 0.0 && d.min_luminance.is_finite() {
+            d.min_luminance
         } else {
             0.001
         };
-        let max = if d.MaxLuminance > 100.0 && d.MaxLuminance.is_finite() {
-            d.MaxLuminance
+        let max = if d.max_luminance > 100.0 && d.max_luminance.is_finite() {
+            d.max_luminance
         } else {
             1000.0
         };
-        let max_full = if d.MaxFullFrameLuminance > 100.0 && d.MaxFullFrameLuminance.is_finite() {
-            d.MaxFullFrameLuminance
+        let max_full = if d.max_full_frame_luminance > 100.0 && d.max_full_frame_luminance.is_finite() {
+            d.max_full_frame_luminance
         } else {
             max
         };
@@ -459,7 +624,7 @@ mod tests {
         assert!(!sdr.output && !sdr.tonemap && !sdr.join && sdr.vignette_off);
         let hdr = settings_from(Some(" 1 "), None, None, None, None, None);
         assert!(hdr.output && hdr.tonemap && hdr.join && !hdr.vignette_off);
-        let legacy = settings_from(Some("1"), Some("aces"), Some("0"), None, None, Some("0.0"));
+        let legacy = settings_from(Some("1"), Some("photopic_drt"), Some("0"), None, None, Some("0.0"));
         assert!(legacy.output && legacy.tonemap && !legacy.join && legacy.vignette_off);
         let native = settings_from(Some("1"), Some(" OFF "), Some("1"), None, Some("1"), None);
         assert!(native.output && !native.tonemap && !native.join && native.vignette_off);
@@ -582,5 +747,38 @@ mod tests {
         assert_eq!(parse_peak_env(Some("-100")), None);
         assert_eq!(parse_peak_env(Some("NaN")), None);
         assert_eq!(apply_peak_override([0.001, 1000.0, 800.0], Some(400.0)), [0.001, 400.0, 400.0]);
+    }
+
+    #[test]
+    fn edid_gamut_detection_matches_standard_spaces_clamps_and_rejects_invalid() {
+        let p3 = detect_edid_gamut_from_primaries([0.680, 0.320], [0.265, 0.690], [0.150, 0.060])
+            .expect("valid DCI-P3 primaries");
+        // Display P3 red [0.680, 0.320] sits slightly outside the BT.2020 R-G edge
+        // (cb ≈ -0.0053), so clamping to BT.2020 shifts M[0] by ~2.4e-4 and M[6]/M[8] by ~1.3e-3.
+        for (got, want) in p3.iter().zip(GAMUT_DCI_P3.iter()) {
+            assert!((got - want).abs() < 2e-3, "DCI-P3 mismatch: got {got}, want {want}");
+        }
+
+        let bt2020 = detect_edid_gamut_from_primaries([0.708, 0.292], [0.170, 0.797], [0.131, 0.046])
+            .expect("valid BT.2020 primaries");
+        for (got, want) in bt2020.iter().zip(GAMUT_BT2020.iter()) {
+            assert!((got - want).abs() < 1e-4, "BT.2020 mismatch: got {got}, want {want}");
+        }
+
+        // Wider-than-BT.2020 primaries clamp cleanly and keep D65 white balanced.
+        let wide = detect_edid_gamut_from_primaries([0.730, 0.265], [0.120, 0.850], [0.100, 0.020])
+            .expect("wide primaries clamp to BT.2020");
+        let wx = wide[0] + wide[1] + wide[2];
+        let wy = wide[3] + wide[4] + wide[5];
+        let wz = wide[6] + wide[7] + wide[8];
+        assert!((wx - 0.9504559).abs() < 1e-4, "wx={wx}");
+        assert!((wy - 1.0).abs() < 1e-4, "wy={wy}");
+        assert!((wz - 1.0890578).abs() < 1e-4, "wz={wz}");
+
+        // Invalid, degenerate, and NaN primaries return None.
+        assert_eq!(detect_edid_gamut_from_primaries([f32::NAN, 0.3], [0.26, 0.69], [0.15, 0.06]), None);
+        assert_eq!(detect_edid_gamut_from_primaries([0.4, 0.3], [0.26, 0.69], [0.15, 0.06]), None);
+        assert_eq!(detect_edid_gamut_from_primaries([0.68, 0.32], [0.68, 0.32], [0.15, 0.06]), None);
+        assert_eq!(detect_edid_gamut_from_primaries([0.7, 0.4], [0.26, 0.69], [0.15, 0.06]), None);
     }
 }

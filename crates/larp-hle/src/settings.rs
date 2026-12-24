@@ -821,7 +821,7 @@ pub fn env_value(s: &Setting, text: &str) -> Option<f64> {
             } else {
                 larp_gpu::tonemap::tone_mapper_of(&t)
                     .map(f64::from)
-                    .or_else(|| t.parse::<f64>().ok().filter(|v| (-1.0..=6.0).contains(v)))
+                    .or_else(|| t.parse::<f64>().ok().filter(|v| (-1.0..=4.0).contains(v)))
             }
         }
         Target::HdrTonemap { field: 1 } => match text.trim() {
@@ -830,30 +830,13 @@ pub fn env_value(s: &Setting, text: &str) -> Option<f64> {
         },
         Target::HdrTonemap { field: 2 } => text.trim().parse::<f64>().ok().filter(|v| (80.0..=500.0).contains(v)),
         Target::HdrTonemap { field: 4 } => text.trim().parse::<f64>().ok().filter(|v| v.is_finite() && (0.05..=8.0).contains(v)),
-        Target::HdrTonemap { field: 10 | 11 | 12 | 20 | 21 | 22 } => {
+        Target::HdrTonemap { field: 9 | 10 } => {
             text.trim().parse::<f64>().ok().filter(|v| v.is_finite() && (0.0..=1.0).contains(v))
         }
-        Target::HdrTonemap { field: 13 | 14 } => {
+        Target::HdrTonemap { field: 11 | 14 } => {
             text.trim().parse::<f64>().ok().filter(|v| v.is_finite() && (0.0..=2.0).contains(v))
         }
-        Target::HdrTonemap { field: 16 } => text.trim().parse::<f64>().ok().filter(|v| (1.0..=500.0).contains(v)),
-        Target::HdrTonemap { field: 17 } => match text.trim() {
-            "0" => Some(0.0),
-            "2.2" | "1" => Some(1.0),
-            "2.4" | "2" => Some(2.0),
-            _ => None,
-        },
-        Target::HdrTonemap { field: 18 } => match text.trim() {
-            "0" => Some(0.0),
-            "1" => Some(1.0),
-            "2" => Some(2.0),
-            _ => None,
-        },
-        Target::HdrTonemap { field: 19 | 23 } => match text.trim() {
-            "0" => Some(0.0),
-            "1" => Some(1.0),
-            _ => None,
-        },
+        Target::HdrTonemap { field: 12 } => larp_gpu::tonemap::gamut_target_of(text).map(f64::from),
         Target::HdrTonemap { .. } => text.trim().parse::<f64>().ok().filter(|v| v.is_finite() && (0.0..=4.0).contains(v)),
         Target::VramLimit => match text.trim() {
             t if t.eq_ignore_ascii_case("off") || t == "0" => Some(0.0),
@@ -3072,7 +3055,7 @@ mod tests {
                 no_variable.push(s.key);
             }
         }
-        assert_eq!(no_variable, ["hdr_gamma_correction", "hdr_hue_processor", "hdr_per_channel", "hdr_renodx_upgrade"]);
+        assert_eq!(no_variable, Vec::<&str>::new());
         let restarting: Vec<&str> = SETTINGS.iter().filter(|s| super::restarts_title(s)).map(|s| s.key).collect();
         assert_eq!(restarting.len(), 4, "{restarting:?}");
         assert!(restarting.contains(&"frame_generator"));
@@ -3220,7 +3203,7 @@ mod tests {
         let game_nits = SETTINGS.iter().find(|s| s.key == "hdr_game_nits").expect("hdr_game_nits exists");
         let tonemap = SETTINGS.iter().find(|s| s.key == "hdr_tonemap").expect("hdr_tonemap exists");
         let peak_nits = SETTINGS.iter().find(|s| s.key == "hdr_peak_nits").expect("hdr_peak_nits exists");
-        let gamma = SETTINGS.iter().find(|s| s.key == "hdr_gamma_correction").expect("hdr_gamma_correction exists");
+        let gamut = SETTINGS.iter().find(|s| s.key == "hdr_gamut_target").expect("hdr_gamut_target exists");
 
         // Unset settings.ini entries seed from LARP_HDR_* env vars and clear o.env.
         let mut opts = vec![
@@ -3235,12 +3218,12 @@ mod tests {
             },
             Opt {
                 def: tonemap,
-                wanted: parse(tonemap, "aces").expect("aces choice"),
+                wanted: parse(tonemap, "photopic_drt").expect("photopic_drt choice"),
                 running: None,
                 launch_value: None,
                 queued: None,
                 title: None,
-                env: env_value(tonemap, "renodrt").map(|v| ("renodrt".to_owned(), v)),
+                env: env_value(tonemap, "vanilla_plus").map(|v| ("vanilla_plus".to_owned(), v)),
             },
             Opt {
                 def: peak_nits,
@@ -3252,13 +3235,13 @@ mod tests {
                 env: env_value(peak_nits, "1037").map(|v| ("1037".to_owned(), v)),
             },
             Opt {
-                def: gamma,
+                def: gamut,
                 wanted: None,
                 running: None,
                 launch_value: None,
                 queued: None,
                 title: None,
-                env: env_value(gamma, "2.2").map(|v| ("2.2".to_owned(), v)),
+                env: env_value(gamut, "dci_p3").map(|v| ("dci_p3".to_owned(), v)),
             },
         ];
         let mut applied = Vec::new();
@@ -3270,14 +3253,14 @@ mod tests {
                 (Target::HdrTonemap { field: 2 }, Some(200.0)),
                 (Target::HdrTonemap { field: 0 }, Some(2.0)),
                 (Target::HdrTonemap { field: 1 }, Some(1037.0)),
-                (Target::HdrTonemap { field: 17 }, Some(1.0)),
+                (Target::HdrTonemap { field: 12 }, Some(1.0)),
             ]
         );
         assert!(opts.iter().all(|o| o.env.is_none()), "all HDR options stay unlocked for F10");
         assert_eq!(opts[0].wanted, parse(game_nits, "200").unwrap());
         assert_eq!(opts[0].running, parse(game_nits, "200").unwrap());
-        assert_eq!(opts[1].wanted, parse(tonemap, "aces").unwrap(), "saved F10 tonemap wins over launcher env");
+        assert_eq!(opts[1].wanted, parse(tonemap, "photopic_drt").unwrap(), "saved F10 tonemap wins over launcher env");
         assert_eq!(opts[2].wanted, None, "off-grid peak nits passes exact startup float without snapping");
-        assert_eq!(opts[3].wanted, parse(gamma, "2.2").unwrap(), "gamma 2.2 maps to choice 1.0, not 2.2");
+        assert_eq!(opts[3].wanted, parse(gamut, "dci_p3").unwrap(), "gamut dci_p3 maps to choice 1.0");
     }
 }

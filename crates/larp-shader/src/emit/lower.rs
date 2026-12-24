@@ -7037,6 +7037,10 @@ impl<'a> Lower<'a> {
             self.mesh_prologue(mesh).map_err(|w| unsupported(0, w))?;
             self.block[order[0]] = Some(self.cur);
         }
+        if let Some(baker) = self.hdr_sites.lut_baker {
+            self.hdr_lut_baker_prologue(baker).map_err(|w| unsupported(0, w))?;
+            self.block[order[0]] = Some(self.cur);
+        }
         for &b in &order {
             self.cur = self.block[b].expect("reachable");
             self.cur_ir = b;
@@ -20204,13 +20208,193 @@ impl<'a> Lower<'a> {
         let constants = self.s.layer_constants_handle();
         let args = super::join::Args {
             inputs: vec![position, lut_f, ungraded, grade_log, scale, vec![flag]],
-            texture,
-            sampler,
+            texture: Some(texture),
+            sampler: Some(sampler),
+            params_buf: None,
+            lut_buf: None,
+            params_base: None,
+            lut_base: None,
             constants,
         };
         let (exit, out) = super::join::emit(&mut self.s, self.cur, super::join::HDR, &args)?;
         self.cur = exit;
         Ok(out[..3].iter().map(|&x| self.as_int(x)).collect())
+    }
+
+    /// Replaces the 64^3 `TonemapOnly` LUT bake body with our clean-room compute join when
+    /// HDR tone mapping is active and a non-Vanilla tone mapper is selected.
+    fn hdr_lut_baker_prologue(&mut self, baker: super::hdr_join::LutBaker) -> Result<(), Why> {
+        let hash = super::by_hash::current_hash();
+        let threads = self.s.threads.ok_or("HDR LUT baker missing thread-group size")?;
+        let params_src = self
+            .descriptors
+            .get(&(baker.params_site, false))
+            .copied()
+            .ok_or("HDR LUT baker params buffer untracked")?;
+        let lut_src = self
+            .descriptors
+            .get(&(baker.lut_site, false))
+            .copied()
+            .ok_or("HDR LUT baker coding buffer untracked")?;
+        let store_src = self
+            .descriptors
+            .get(&(baker.store_site, false))
+            .copied()
+            .ok_or("HDR LUT baker output UAV untracked")?;
+
+        let entry = self.s.entry;
+        let mut tid = [self.s.m.i32(0); 3];
+        for c in 0..3u8 {
+            let gid = match self.compute_id("groupId.i32", 94, c) {
+                Val::I32(v) => v,
+                _ => return Err("groupId"),
+            };
+            let lid = match self.thread_id(c) {
+                Val::I32(v) => v,
+                _ => return Err("threadId"),
+            };
+            let dim = self.s.m.i32(threads[usize::from(c)]);
+            let base = self.s.m.bin(entry, Bin::Mul, gid, dim);
+            tid[usize::from(c)] = self.s.m.bin(entry, Bin::Add, base, lid);
+        }
+
+        let constants = self.s.layer_constants_handle();
+        let ret = self.s.t.cbuf_ret;
+        let half = self.s.m.f32(0.5f32.to_bits());
+        let row0 = self.s.m.i32(0);
+        let r0 = self.s.op(entry, "cbufferLoadLegacy.i32", Attr::ReadOnly, ret, 59, &[constants, row0]);
+        let tm_bits = self.s.m.extract(entry, r0, 0);
+        let tm = self.s.m.cast(entry, Cast::Bitcast, tm_bits, self.s.t.f32);
+        let row3 = self.s.m.i32(3);
+        let r3 = self.s.op(entry, "cbufferLoadLegacy.i32", Attr::ReadOnly, ret, 59, &[constants, row3]);
+        let flags_bits = self.s.m.extract(entry, r3, 3);
+        let flags = self.s.m.cast(entry, Cast::Bitcast, flags_bits, self.s.t.f32);
+        let is_custom = self.s.m.cmp(entry, pred::OGT, tm, half);
+        let is_active = self.s.m.cmp(entry, pred::OGT, flags, half);
+        let use_custom = self.s.m.bin(entry, Bin::And, is_active, is_custom);
+
+        let custom_block = self.s.m.new_block();
+        let vanilla_entry = self.s.m.new_block();
+
+        // Emit custom_block before terminating `entry` so static view handles and user-data
+        // reads can still emit their declarations into `entry`. Resolve static `RootType::Table`
+        // entries directly instead of `self.handle`, because block 0 has not populated `self.vals` yet.
+        self.cur = custom_block;
+        let table_entry = |me: &mut Self, src: &Source| -> Result<(u8, u32, V), Why> {
+            let (table_slot, dword) = me
+                .table_place(src)
+                .ok_or("HDR LUT baker descriptor not a static table entry")?;
+            let entry = if uldc_flat_for(me.x.native.stage)
+                && dword.is_multiple_of(8)
+                && dword / 8 < super::shader::FLAT_TABLE_MAX_ENTRIES
+                && me.can_use_flat_table(table_slot)
+            {
+                me.load_flat_table_slot(table_slot, dword / 8)
+            } else {
+                let base = me.host_word(RootType::Table, table_slot, 0);
+                let disp = me.s.m.i32(dword * 4);
+                let addr = me.s.m.bin(me.cur, Bin::Add, base, disp);
+                me.heap_slot(RootType::Table, addr, false)
+            };
+            Ok((table_slot, dword, entry))
+        };
+        let byte_buf = |me: &mut Self, src: &Source| -> Result<(V, V), Why> {
+            let (_, _, entry) = table_entry(me, src)?;
+            let zero = me.s.m.i32(0);
+            let (in_heap, slot, offset) = me.in_heap(entry);
+            let at = me.s.m.select(me.cur, in_heap, offset, zero);
+            me.s.bounded.insert(at);
+            let h = me.heap_handle(me.cur, slot, false, false, (11, 0), false);
+            Ok((h, at))
+        };
+        let (params_h, params_base) = byte_buf(self, &params_src)?;
+        let (lut_h, lut_base) = byte_buf(self, &lut_src)?;
+        let store_props = (4 | 0x1000, 0x409);
+        let (store_slot, store_dword, store_entry) = table_entry(self, &store_src)?;
+        self.note_slot(&store_src);
+        let uav_h = if let Some(sv_key @ (table_slot, entry_idx)) = static_table_entry_of(
+            self.x.native,
+            &self.scalar,
+            &self.x.res.waterfall.loads,
+            &store_src,
+        ) && self.static_view_eligible.keys.contains(&sv_key)
+            && !self.static_view_eligible.typed_only
+        {
+            if let Some(&(existing_props, existing_h)) = self.static_view_assigned.get(&sv_key)
+                && existing_props == store_props
+            {
+                existing_h
+            } else if usize::from(self.static_uav_count) < super::MAX_STATIC_UAVS {
+                let reg = self.static_uav_count;
+                self.static_uav_count += 1;
+                let sv = super::StaticView {
+                    reg,
+                    table_slot,
+                    entry_idx,
+                    uav: true,
+                    shape: 4,
+                    comp_ty: 9,
+                    comp_count: 4,
+                };
+                let h = self.s.static_view_handle(sv, store_props);
+                self.static_view_assigned.insert(sv_key, (store_props, h));
+                h
+            } else {
+                let mask = self.s.m.i32(0x9fff_ffff);
+                let idx = self.s.m.bin(self.cur, Bin::And, store_entry, mask);
+                self.heap_handle(self.cur, idx, false, false, store_props, false)
+            }
+        } else {
+            let mask = self.s.m.i32(0x9fff_ffff);
+            let idx = self.s.m.bin(self.cur, Bin::And, store_entry, mask);
+            self.heap_handle(self.cur, idx, false, false, store_props, false)
+        };
+        let mut stores = super::StoreProvenance::no_stores();
+        if store_dword.is_multiple_of(8)
+            && store_dword / 8 < super::FLAT_TABLE_MAX_ENTRIES
+        {
+            stores.note_table(store_slot, store_dword, super::StoreKind::Image);
+        } else {
+            stores.note_dynamic(super::StoreKind::Image);
+        }
+        self.s.m.note_store_handle(uav_h, stores);
+        let args = super::join::Args {
+            inputs: vec![
+                vec![tid[0], tid[1], tid[2]],
+                vec![self.s.m.i32(u32::from(baker.gamut_compress))],
+            ],
+            texture: None,
+            sampler: None,
+            params_buf: Some(params_h),
+            lut_buf: Some(lut_h),
+            params_base: Some(params_base),
+            lut_base: Some(lut_base),
+            constants,
+        };
+        let (exit, out) = super::join::emit(&mut self.s, custom_block, super::join::HDR_LUT, &args)
+            .map_err(|why| {
+                eprintln!("HDR-JOIN {hash:016x}: LUT baker not joined: {why}");
+                "HDR LUT baker join failed"
+            })?;
+        let one_f = self.s.m.f32(1.0f32.to_bits());
+        let mask_f = self.s.m.i8(0xF);
+        let void = self.s.t.void;
+        self.s.op(
+            exit,
+            "textureStore.f32",
+            Attr::NoUnwind,
+            void,
+            67,
+            &[uav_h, tid[0], tid[1], tid[2], out[0], out[1], out[2], one_f, mask_f],
+        );
+        self.s.m.terminate(exit, Term::Ret);
+        self.s.m.terminate(entry, Term::CondBr(use_custom, custom_block, vanilla_entry));
+        self.cur = vanilla_entry;
+        eprintln!(
+            "HDR-JOIN {hash:016x}: LUT baker joined (gamut_compress={})",
+            baker.gamut_compress
+        );
+        Ok(())
     }
 
     /// Preserve the finite bloom policy before any blend, including the SDR path.
