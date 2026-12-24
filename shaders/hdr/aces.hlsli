@@ -295,7 +295,7 @@ float3 ApplyAcesChromaBoostICtCp(
     float intensity_floor_frac) {
   if (!(chroma_boost > 0.f)) return ap1;
 
-  float3 bt2020 = mul(renodx::color::XYZ_TO_BT2020_MAT, mul(renodx::color::AP1_TO_XYZ_MAT, ap1));
+  float3 bt2020 = mul(renodx::color::AP1_TO_BT2020_MAT, ap1);
   float3 lms = max(0.f, mul(BT2020_TO_ICTCP_LMS_MAT, bt2020) * chroma_nits_scale);
   float3 ictcp = mul(PQ_LMS_TO_ICTCP_MAT, PqEncode1Nit(lms));
 
@@ -311,7 +311,7 @@ float3 ApplyAcesChromaBoostICtCp(
 
   float3 pq_lms = saturate(mul(ICTCP_TO_PQ_LMS_MAT, ictcp));
   float3 bt2020_out = mul(ICTCP_LMS_TO_BT2020_MAT, PqDecode1Nit(pq_lms));
-  return mul(renodx::color::XYZ_TO_AP1_MAT, mul(renodx::color::BT2020_TO_XYZ_MAT, bt2020_out)) / chroma_nits_scale;
+  return mul(renodx::color::BT2020_TO_AP1_MAT, bt2020_out) / chroma_nits_scale;
 }
 
 float3 ApplyAcesOdtSurroundAndSat(float3 rgb, float surround_gamma, float odt_sat) {

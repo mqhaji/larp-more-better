@@ -1077,7 +1077,7 @@ fn scoped_gates(
         ("emit/by_hash/rr_raw.rs", raw),
         ("emit/lower/rr_raw.rs", raw),
         ("emit/hdr_join.rs", all || super::hdr_join::needs_layer_constants(h) || super::hdr_join::finite_composite(h)),
-        ("emit/join.rs", all || matches!(super::hdr_join::cache_tag(h), Some(41 | 44 | 46 | 47 | 48 | 49))),
+        ("emit/join.rs", all || super::hdr_join::cache_tag(h).is_some_and(super::hdr_join::uses_join_ir)),
         ("emit/alike.rs", all || lowering_of(h).alike),
         ("emit/bitcode/mesh_fold.rs", all || ms),
         ("emit/bitcode/opt/mesh_fold_v2.rs", all || ms),

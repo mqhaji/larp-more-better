@@ -3039,7 +3039,9 @@ pub fn row_disabled_reason(settings: &Settings, id: SettingId) -> Option<&'stati
         SettingId::HdrPeak if settings.known(SettingId::HdrPeakAuto) == Some(value::ON) => {
             Some("Auto peak active")
         }
-        SettingId::HdrPaperWhite if hdr_tm == Some(0) => Some("Custom mapper only"),
+        SettingId::HdrPaperWhite | SettingId::HdrUiNits if hdr_tm == Some(0) => {
+            Some("Custom mapper only")
+        }
         SettingId::HdrHighlights
         | SettingId::HdrShadows
         | SettingId::HdrContrast
@@ -3647,6 +3649,7 @@ mod tests {
         assert_eq!(row_disabled_reason(&vanilla, SettingId::HdrPeakAuto), Some("HDR mapper only"));
         assert_eq!(row_disabled_reason(&vanilla, SettingId::HdrPeak), Some("HDR mapper only"));
         assert_eq!(row_disabled_reason(&vanilla, SettingId::HdrPaperWhite), Some("Custom mapper only"));
+        assert_eq!(row_disabled_reason(&vanilla, SettingId::HdrUiNits), Some("Custom mapper only"));
         assert_eq!(row_disabled_reason(&vanilla, SettingId::HdrExposure), None);
         assert_eq!(row_disabled_reason(&vanilla, SettingId::HdrHighlights), Some("Photopic / PsychoV"));
         assert_eq!(row_disabled_reason(&vanilla, SettingId::HdrBlowout), Some("PhotopicDRT only"));
@@ -3681,9 +3684,10 @@ mod tests {
         assert_eq!(row_disabled_reason(&pv, SettingId::HdrBlowout), Some("PhotopicDRT only"));
         assert_eq!(row_disabled_reason(&pv, SettingId::HdrGamutTarget), Some("PhotopicDRT only"));
 
-        // SDR (4): diffuse white active; peak dimmed.
+        // SDR (4): diffuse white and UI brightness active; peak dimmed.
         let sdr = with_tm(4);
         assert_eq!(row_disabled_reason(&sdr, SettingId::HdrPaperWhite), None);
+        assert_eq!(row_disabled_reason(&sdr, SettingId::HdrUiNits), None);
         assert_eq!(row_disabled_reason(&sdr, SettingId::HdrPeak), Some("HDR mapper only"));
 
         // RenoDX Vignette is only available when Graphics -> Vignette is On.

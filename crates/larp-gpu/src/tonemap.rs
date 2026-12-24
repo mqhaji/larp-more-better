@@ -434,9 +434,51 @@ pub fn set_peak_auto(auto: bool) {
     }
 }
 
+fn clamp_field(field: Field, value: f32) -> f32 {
+    match field {
+        Field::ToneMapper => value.clamp(0.0, 4.0),
+        Field::PeakNits => value.clamp(48.0, 10000.0),
+        Field::GameNits | Field::UiNits => value.clamp(48.0, 500.0),
+        Field::Exposure
+        | Field::Highlights
+        | Field::Shadows
+        | Field::Contrast
+        | Field::Saturation => value.clamp(0.0, 2.0),
+        Field::Blowout
+        | Field::Flare
+        | Field::GradeStrength
+        | Field::Vignette
+        | Field::ScotopicShift
+        | Field::Bloom
+        | Field::LensFlares
+        | Field::DynamicGradient
+        | Field::LocalExposureShadowContrast
+        | Field::LocalExposureHighlightContrast
+        | Field::LocalExposureDetailContrast => value.clamp(0.0, 1.0),
+        Field::GamutTarget => value.clamp(0.0, 2.0),
+        _ => value,
+    }
+}
+
+fn clamp_field_index(index: usize, value: f32) -> f32 {
+    match index {
+        0 => value.clamp(0.0, 4.0),
+        1 => value.clamp(48.0, 10000.0),
+        2 | 13 => value.clamp(48.0, 500.0),
+        4..=8 => value.clamp(0.0, 2.0),
+        9..=11 | 14 | 27..=33 => value.clamp(0.0, 1.0),
+        12 => value.clamp(0.0, 2.0),
+        _ => value,
+    }
+}
+
 /// Changes one setting (the F10 menu); taken at the next draw.
 pub fn set(field: Field, value: f32) {
+    if !value.is_finite() {
+        return;
+    }
     start();
+    let clamped = clamp_field(field, value);
     match field {
         Field::HeapViewSlot
         | Field::Reserved24
@@ -451,26 +493,23 @@ pub fn set(field: Field, value: f32) {
         | Field::GamutToXyz22
         | Field::VignetteOverride => {}
         Field::UiNits => {
-            crate::hdr::set_paper_white(value.clamp(48.0, 500.0));
+            crate::hdr::set_paper_white(clamped);
         }
         Field::PeakNits => {
-            let clamped = value.clamp(48.0, 10000.0);
             put(field, clamped);
             if PEAK_GIVEN.load(Relaxed) {
                 crate::hdr::set_peak_nits(Some(clamped));
             }
         }
         Field::GamutTarget => {
-            let clamped = value.clamp(0.0, 2.0);
             put(Field::GamutTarget, clamped);
             crate::hdr::set_gamut_target(clamped.round() as u32);
         }
         Field::Vignette => {
-            let clamped = value.clamp(0.0, 1.0);
             put(Field::Vignette, clamped);
             put(Field::VignetteOverride, f32::from((clamped - 1.0).abs() > 0.001 || VIGNETTE_MASTER_OFF.load(Relaxed)));
         }
-        _ => put(field, value),
+        _ => put(field, clamped),
     }
 }
 
@@ -533,12 +572,12 @@ pub fn ask(field: u8, value: Option<f64>) {
         return;
     }
     if i == Field::Vignette as usize {
-        let clamped = v.clamp(0.0, 1.0);
+        let clamped = clamp_field(Field::Vignette, v);
         put(Field::Vignette, clamped);
         put(Field::VignetteOverride, f32::from((clamped - 1.0).abs() > 0.001 || VIGNETTE_MASTER_OFF.load(Relaxed)));
         return;
     }
-    VALUES[i].store(v.to_bits(), Relaxed);
+    VALUES[i].store(clamp_field_index(i, v).to_bits(), Relaxed);
 }
 
 /// For the F10 menu: whether the tone mapping runs in this run, and with what.
@@ -746,6 +785,36 @@ mod tests {
         assert_eq!(f32::from_bits(constants()[Field::UiNits as usize]), 48.0);
 
         crate::hdr::set_paper_white(prev);
+    }
+
+    #[test]
+    fn set_and_ask_clamp_ranges_and_ignore_non_finite_values() {
+        let prev_exp = value(Field::Exposure);
+        let prev_bloom = value(Field::Bloom);
+        let prev_game = value(Field::GameNits);
+
+        set(Field::Exposure, 9.0);
+        assert_eq!(value(Field::Exposure), 2.0);
+        set(Field::Exposure, f32::NAN);
+        assert_eq!(value(Field::Exposure), 2.0);
+        set(Field::Exposure, -3.0);
+        assert_eq!(value(Field::Exposure), 0.0);
+
+        ask(Field::Bloom as u8, Some(5.0));
+        assert_eq!(value(Field::Bloom), 1.0);
+        ask(Field::Bloom as u8, Some(-1.0));
+        assert_eq!(value(Field::Bloom), 0.0);
+        ask(Field::Bloom as u8, Some(f64::INFINITY));
+        assert_eq!(value(Field::Bloom), 1.0); // None-branch restores default (1.0)
+
+        ask(Field::GameNits as u8, Some(10.0));
+        assert_eq!(value(Field::GameNits), 48.0);
+        ask(Field::GameNits as u8, Some(999.0));
+        assert_eq!(value(Field::GameNits), 500.0);
+
+        set(Field::Exposure, prev_exp);
+        set(Field::Bloom, prev_bloom);
+        set(Field::GameNits, prev_game);
     }
 }
 

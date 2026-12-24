@@ -566,8 +566,7 @@ fn header(p: &mut Painter, v: &View, x: f32, right: f32) {
         .then(|| Line::<48>::format(format_args!("Search: {}{}", v.query.as_str(), if v.searching { "_" } else { "" })));
     let heading = match &search {
         Some(line) => line.as_str(),
-        None if v.tab == Tab::Achievements => "Achievements",
-        None => "Graphics",
+        None => v.tab.label(),
     };
     p.text(heading, x, 88.0, ty::TITLE_L, vd::TEXT_PRIMARY, false);
     let rate_left = rate_badge(p, v, right, 114.0);
@@ -937,7 +936,9 @@ fn rows(p: &mut Painter, v: &View, x: f32, right: f32, scroll: f32) {
         p.hit(n, Part::Label, row);
         match spec.control {
             _ if locked || disabled_reason.is_some() => {
-                p.text_right(value_label(v, id), right, cy + 6.0, ty::LABEL, vd::TEXT_TERTIARY, false);
+                let mut formatted = Line::<32>::new();
+                let label = formatted_row_value(v, id, &mut formatted);
+                p.text_right(label, right, cy + 6.0, ty::LABEL, vd::TEXT_TERTIARY, false);
             }
             Control::Toggle => {
                 let track = toggle(p, right, cy, v.settings.is_on(id));
@@ -1017,6 +1018,26 @@ fn stepper(p: &mut Painter, right: f32, cy: f32, value: &str, color: Rgba) -> (R
     (left_arrow, right_arrow)
 }
 
+fn formatted_row_value<'a>(v: &'a View, id: SettingId, buf: &'a mut Line<32>) -> &'a str {
+    let s = &v.settings;
+    if id == SettingId::HdrPeak
+        && s.known(SettingId::HdrPeakAuto) == Some(value::ON)
+        && s.known(SettingId::Hdr) != Some(value::OFF)
+    {
+        let edid = if v.display.peak_nits > 0 { v.display.peak_nits } else { 1000 };
+        *buf = Line::format(format_args!("{edid} nits"));
+        return buf.as_str();
+    }
+    let raw = value_label(v, id);
+    if matches!(id, SettingId::HdrPeak | SettingId::HdrPaperWhite | SettingId::HdrUiNits)
+        && !raw.ends_with(" nits")
+    {
+        *buf = Line::format(format_args!("{raw} nits"));
+        return buf.as_str();
+    }
+    raw
+}
+
 fn slider(
     p: &mut Painter,
     right: f32,
@@ -1026,17 +1047,8 @@ fn slider(
     color: Rgba,
 ) -> (Rect, f32) {
     let s = &v.settings;
-    let formatted: Line<32>;
-    let label = if id == SettingId::HdrPeak && s.known(SettingId::HdrPeakAuto) == Some(value::ON) {
-        let edid = if v.display.peak_nits > 0 { v.display.peak_nits } else { 1000 };
-        formatted = Line::format(format_args!("{edid} nits"));
-        formatted.as_str()
-    } else if matches!(id, SettingId::HdrPeak | SettingId::HdrPaperWhite | SettingId::HdrUiNits) {
-        formatted = Line::format(format_args!("{} nits", value_label(v, id)));
-        formatted.as_str()
-    } else {
-        value_label(v, id)
-    };
+    let mut formatted = Line::<32>::new();
+    let label = formatted_row_value(v, id, &mut formatted);
     let shown_idx = if id == SettingId::HdrPeak && s.known(SettingId::HdrPeakAuto) == Some(value::ON) {
         crate::settings::peak_nits_to_index(f32::from(v.display.peak_nits))
     } else {
@@ -3606,6 +3618,31 @@ mod tests {
         }
         packet.finish();
         assert_ne!(packet.slot_mask() & SLOT_MIDDLE, 0, "shader toast OFF must never suppress boot hold screen");
+    }
+
+    #[test]
+    fn formatted_row_value_shows_edid_peak_and_nits_units() {
+        use crate::host::DisplayInfo;
+        use crate::settings::value;
+        use crate::shell::OverlayShell;
+        use crate::showcase::display_4k;
+
+        let display = DisplayInfo { width: 3840, height: 2160, peak_nits: 1450, hdr: true, ..display_4k() };
+        let cfg = Settings::defaults()
+            .with(SettingId::Hdr, value::ON)
+            .with(SettingId::HdrPeakAuto, value::ON)
+            .with(SettingId::HdrTonemap, 2);
+        let v = OverlayShell::new(cfg, display, 0.0).view();
+        let mut buf = Line::<32>::new();
+        assert_eq!(formatted_row_value(&v, SettingId::HdrPeak, &mut buf), "1450 nits");
+        assert_eq!(formatted_row_value(&v, SettingId::HdrPaperWhite, &mut buf), "203 nits");
+        assert_eq!(formatted_row_value(&v, SettingId::HdrUiNits, &mut buf), "203 nits");
+
+        let cfg_sdr = Settings::defaults()
+            .with(SettingId::Hdr, value::OFF)
+            .with(SettingId::HdrPeakAuto, value::ON);
+        let v_sdr = OverlayShell::new(cfg_sdr, display, 0.0).view();
+        assert_eq!(formatted_row_value(&v_sdr, SettingId::HdrPeak, &mut buf), "1000 nits");
     }
 
     #[test]

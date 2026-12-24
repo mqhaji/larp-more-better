@@ -525,13 +525,37 @@ pub(crate) fn refresh_output(swap_chain: &IDXGISwapChain3) {
     }
 }
 
+fn is_hdr_color_space(color_space: i32) -> bool {
+    color_space == DXGI_COLOR_SPACE_RGB_FULL_G2084_NONE_P2020.0
+}
+
+fn edid_peak_from_summary(d: &OutputSummary) -> Option<f32> {
+    (is_hdr_color_space(d.color_space) && d.max_luminance.is_finite() && d.max_luminance > 100.0)
+        .then_some(d.max_luminance)
+}
+
+fn edid_primaries_from_snapshot(snap: &OutputSnapshot) -> Option<[[f32; 2]; 3]> {
+    if !is_hdr_color_space(snap.summary.color_space) {
+        return None;
+    }
+    snap.clamped_primaries?;
+    Some([snap.summary.red_primary, snap.summary.green_primary, snap.summary.blue_primary])
+}
+
+fn edid_gamut_from_snapshot(snap: &OutputSnapshot) -> [f32; 9] {
+    if is_hdr_color_space(snap.summary.color_space) {
+        snap.edid_gamut_to_xyz
+    } else {
+        GAMUT_BT2020
+    }
+}
+
 /// Raw EDID peak luminance in nits from the active HDR DXGI output, unaffected by manual overrides.
 pub fn edid_peak_nits() -> Option<f32> {
     if !hdr_enabled() {
         return None;
     }
-    let d = active_output_snapshot()?.summary;
-    (d.max_luminance.is_finite() && d.max_luminance > 0.0).then_some(d.max_luminance)
+    edid_peak_from_summary(&active_output_snapshot()?.summary)
 }
 
 /// Raw EDID chromaticity primaries `[red, green, blue]` as `(x, y)` pairs from the active
@@ -540,9 +564,7 @@ pub fn edid_primaries() -> Option<[[f32; 2]; 3]> {
     if !hdr_enabled() {
         return None;
     }
-    let snap = active_output_snapshot()?;
-    snap.clamped_primaries?;
-    Some([snap.summary.red_primary, snap.summary.green_primary, snap.summary.blue_primary])
+    edid_primaries_from_snapshot(&active_output_snapshot()?)
 }
 
 /// D65-balanced target RGB-to-XYZ matrix derived from the active HDR display's EDID
@@ -552,7 +574,7 @@ pub fn edid_gamut_to_xyz() -> [f32; 9] {
     if !hdr_enabled() {
         return GAMUT_BT2020;
     }
-    active_output_snapshot().map_or(GAMUT_BT2020, |s| s.edid_gamut_to_xyz)
+    active_output_snapshot().map_or(GAMUT_BT2020, |s| edid_gamut_from_snapshot(&s))
 }
 
 fn active_metadata_primaries() -> [[f64; 2]; 3] {
@@ -960,5 +982,40 @@ mod tests {
         assert_eq!(edid_meta.MaxContentLightLevel, 1200);
         assert_eq!(edid_meta.MaxFrameAverageLightLevel, 600);
         assert!(edid_meta.RedPrimary[0] > 30000 && edid_meta.RedPrimary[0] <= 35400);
+    }
+
+    #[test]
+    fn edid_helpers_require_hdr_color_space_and_valid_peak() {
+        let make = |color_space: i32, max_luminance: f32| {
+            let summary = OutputSummary {
+                device_name: [0; 32],
+                color_space,
+                min_luminance: 0.001,
+                max_luminance,
+                max_full_frame_luminance: max_luminance,
+                red_primary: [0.680, 0.320],
+                green_primary: [0.265, 0.690],
+                blue_primary: [0.150, 0.060],
+            };
+            let clamped_primaries =
+                validate_and_clamp_edid_primaries(summary.red_primary, summary.green_primary, summary.blue_primary);
+            let edid_gamut_to_xyz =
+                detect_edid_gamut_from_primaries(summary.red_primary, summary.green_primary, summary.blue_primary)
+                    .unwrap_or(GAMUT_BT2020);
+            OutputSnapshot { summary, edid_gamut_to_xyz, clamped_primaries }
+        };
+        let sdr = make(DXGI_COLOR_SPACE_RGB_FULL_G22_NONE_P709.0, 400.0);
+        assert_eq!(edid_peak_from_summary(&sdr.summary), None);
+        assert_eq!(edid_primaries_from_snapshot(&sdr), None);
+        assert_eq!(edid_gamut_from_snapshot(&sdr), GAMUT_BT2020);
+
+        let hdr_low = make(DXGI_COLOR_SPACE_RGB_FULL_G2084_NONE_P2020.0, 80.0);
+        assert_eq!(edid_peak_from_summary(&hdr_low.summary), None);
+        assert!(edid_primaries_from_snapshot(&hdr_low).is_some());
+
+        let hdr_ok = make(DXGI_COLOR_SPACE_RGB_FULL_G2084_NONE_P2020.0, 1000.0);
+        assert_eq!(edid_peak_from_summary(&hdr_ok.summary), Some(1000.0));
+        assert!(edid_primaries_from_snapshot(&hdr_ok).is_some());
+        assert_ne!(edid_gamut_from_snapshot(&hdr_ok), GAMUT_BT2020);
     }
 }

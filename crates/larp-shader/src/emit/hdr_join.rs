@@ -141,10 +141,10 @@ pub fn cache_tag(hash: u64) -> Option<u64> {
 }
 
 /// True for cache tags whose lowering replays one or more `.ll` join IRs from
-/// `shaders/hdr/` (composite, output blit SDR-effects decode, LUT baker,
-/// calibration, screenshot, UI blur, late composite, and footage blends).
+/// `shaders/hdr/` (composite, LUT baker, calibration, screenshot, UI blur,
+/// late composite, and footage blends).
 pub(super) fn uses_join_ir(tag: u64) -> bool {
-    matches!(tag, 41 | 42 | 44 | 46 | 47 | 48 | 49 | 53)
+    matches!(tag, 41 | 44 | 46 | 47 | 48 | 49 | 53)
 }
 
 type Place = (usize, usize);
@@ -1215,15 +1215,14 @@ fn find_film_grain(
             }
             let ops = operands(t);
             let dst = vreg(*ops.first()?)?;
-            let color_val = match inst.name() {
-                "v_fma_f32" => {
-                    let c_op = *ops.get(2)?;
-                    inst.read(Reg::V(vreg(c_op)?))?
-                }
-                _ => {
-                    let c_op = *ops.get(2)?;
-                    inst.read(Reg::V(vreg(c_op)?))?
-                }
+            let v1 = vreg(*ops.get(1)?).and_then(|r| inst.read(Reg::V(r)));
+            let v2 = vreg(*ops.get(2)?).and_then(|r| inst.read(Reg::V(r)));
+            let color_val = if v1 == Some(one_minus_2g) {
+                v2?
+            } else if v2 == Some(one_minus_2g) {
+                v1?
+            } else {
+                return None;
             };
             Some(((sb, i), dst, one_minus_2g, color_val, two_g))
         })

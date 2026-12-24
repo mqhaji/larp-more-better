@@ -1333,7 +1333,7 @@ impl AppState {
                 Some("HDR mapper only")
             }
             "hdr_peak_nits" if self.cfg.display.hdr_peak_auto => Some("Auto peak active"),
-            "hdr_paper_white" if tm == "vanilla" => Some("Custom mapper only"),
+            "hdr_paper_white" | "hdr_ui_nits" if tm == "vanilla" => Some("Custom mapper only"),
             "hdr_highlights" | "hdr_shadows" | "hdr_contrast" | "hdr_saturation"
                 if !matches!(tm, "photopic_drt" | "psychov") =>
             {

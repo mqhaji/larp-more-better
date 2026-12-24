@@ -1,5 +1,5 @@
 ; dxc 1.10(5607-b6a4228f)(1.10.2611.19) | -T ps_6_0 -E main -HV 2021 -O3 -Gis
-; src-fnv1a64: 3ea36a71c68984b3
+; src-fnv1a64: 0afd2530928feee3
 ; LarpHdrConfig                     cbuffer      NA          NA     CB0   cb13,space50     1
 ; b_params                          texture    byte         r/o      T0             t0     1
 ; b_lut                             texture    byte         r/o      T1             t1     1
@@ -268,7 +268,7 @@ define void @main() {
   %258 = extractvalue %dx.types.CBufRet.f32 %257, 0
   %259 = call float @dx.op.binary.f32(i32 35, float %258, float 0.000000e+00), !dx.precise !23
   %260 = icmp eq i32 %36, 2
-  br i1 %260, label %261, label %2092
+  br i1 %260, label %261, label %2074
 ; <label>:261
   %262 = fmul float %214, 0xC00A9E6A00000000
   %263 = call float @dx.op.unary.f32(i32 21, float %262), !dx.precise !23
@@ -1951,3526 +1951,3454 @@ define void @main() {
   %1881 = fmul float %1876, 4.800000e+01
   %1882 = fmul float %1879, 4.800000e+01
   %1883 = fcmp ogt float %232, 0.000000e+00
-  br i1 %1883, label %1884, label %2085
+  br i1 %1883, label %1884, label %2067
 ; <label>:1884
-  %1885 = fmul float %1880, 0x3FE532D320000000
-  %1886 = call float @dx.op.tertiary.f32(i32 46, float 0x3FC1270CC0000000, float %1881, float %1885), !dx.precise !23
-  %1887 = call float @dx.op.tertiary.f32(i32 46, float 0x3FC3FDF540000000, float %1882, float %1886), !dx.precise !23
-  %1888 = fmul float %1880, 0x3FD16C3200000000
-  %1889 = call float @dx.op.tertiary.f32(i32 46, float 0x3FE59213E0000000, float %1881, float %1888), !dx.precise !23
-  %1890 = call float @dx.op.tertiary.f32(i32 46, float 0x3FAB7D3140000000, float %1882, float %1889), !dx.precise !23
-  %1891 = fmul float %1880, 0xBF76D571A0000000
-  %1892 = call float @dx.op.tertiary.f32(i32 46, float 0x3F70A1FCE0000000, float %1881, float %1891), !dx.precise !23
-  %1893 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF02A5960000000, float %1882, float %1892), !dx.precise !23
-  %1894 = fmul float %1887, 0x3FFB776740000000
-  %1895 = call float @dx.op.tertiary.f32(i32 46, float 0xBFD6C34F60000000, float %1890, float %1894), !dx.precise !23
-  %1896 = call float @dx.op.tertiary.f32(i32 46, float 0xBFD0372740000000, float %1893, float %1895), !dx.precise !23
-  %1897 = fmul float %1887, 0xBFE5557A60000000
-  %1898 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF9DD1B60000000, float %1890, float %1897), !dx.precise !23
-  %1899 = call float @dx.op.tertiary.f32(i32 46, float 0x3F9025A140000000, float %1893, float %1898), !dx.precise !23
-  %1900 = fmul float %1887, 0x3F92102EC0000000
-  %1901 = call float @dx.op.tertiary.f32(i32 46, float 0xBFA5E607A0000000, float %1890, float %1900), !dx.precise !23
-  %1902 = call float @dx.op.tertiary.f32(i32 46, float 0x3FEE25B580000000, float %1893, float %1901), !dx.precise !23
-  %1903 = fmul float %1896, 0x3FDA600000000000
-  %1904 = call float @dx.op.tertiary.f32(i32 46, float 0x3FE0C40000000000, float %1899, float %1903), !dx.precise !23
-  %1905 = call float @dx.op.tertiary.f32(i32 46, float 0x3FB0600000000000, float %1902, float %1904), !dx.precise !23
-  %1906 = fmul float %1896, 0x3FC5580000000000
-  %1907 = call float @dx.op.tertiary.f32(i32 46, float 0x3FE70E0000000000, float %1899, float %1906), !dx.precise !23
-  %1908 = call float @dx.op.tertiary.f32(i32 46, float 0x3FBCE00000000000, float %1902, float %1907), !dx.precise !23
-  %1909 = fmul float %1896, 0x3F98C00000000000
-  %1910 = call float @dx.op.tertiary.f32(i32 46, float 0x3FB3500000000000, float %1899, float %1909), !dx.precise !23
-  %1911 = call float @dx.op.tertiary.f32(i32 46, float 0x3FECD00000000000, float %1902, float %1910), !dx.precise !23
-  %1912 = fmul float %1905, 0x4000AAAAA0000000
-  %1913 = fmul float %1908, 0x4000AAAAA0000000
-  %1914 = fmul float %1911, 0x4000AAAAA0000000
-  %1915 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %1912), !dx.precise !23
-  %1916 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %1913), !dx.precise !23
-  %1917 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %1914), !dx.precise !23
-  %1918 = call float @dx.op.binary.f32(i32 35, float %1915, float 0.000000e+00), !dx.precise !23
-  %1919 = call float @dx.op.binary.f32(i32 35, float %1916, float 0.000000e+00), !dx.precise !23
-  %1920 = call float @dx.op.binary.f32(i32 35, float %1917, float 0.000000e+00), !dx.precise !23
-  %1921 = fmul float %1918, 0x3F1A36E2E0000000
-  %1922 = fmul float %1919, 0x3F1A36E2E0000000
-  %1923 = fmul float %1920, 0x3F1A36E2E0000000
-  %1924 = call float @dx.op.unary.f32(i32 23, float %1921), !dx.precise !23
-  %1925 = call float @dx.op.unary.f32(i32 23, float %1922), !dx.precise !23
-  %1926 = call float @dx.op.unary.f32(i32 23, float %1923), !dx.precise !23
-  %1927 = fmul float %1924, 0x3FC4640000000000
-  %1928 = fmul float %1925, 0x3FC4640000000000
-  %1929 = fmul float %1926, 0x3FC4640000000000
-  %1930 = call float @dx.op.unary.f32(i32 21, float %1927), !dx.precise !23
-  %1931 = call float @dx.op.unary.f32(i32 21, float %1928), !dx.precise !23
-  %1932 = call float @dx.op.unary.f32(i32 21, float %1929), !dx.precise !23
-  %1933 = fmul float %1930, 0x4032DA0000000000
-  %1934 = fmul float %1931, 0x4032DA0000000000
-  %1935 = fmul float %1932, 0x4032DA0000000000
-  %1936 = fadd float %1933, 8.359375e-01
-  %1937 = fadd float %1934, 8.359375e-01
-  %1938 = fadd float %1935, 8.359375e-01
-  %1939 = fmul float %1930, 1.868750e+01
-  %1940 = fmul float %1931, 1.868750e+01
-  %1941 = fmul float %1932, 1.868750e+01
-  %1942 = fadd float %1939, 1.000000e+00
-  %1943 = fadd float %1940, 1.000000e+00
-  %1944 = fadd float %1941, 1.000000e+00
-  %1945 = fdiv float %1936, %1942
-  %1946 = fdiv float %1937, %1943
-  %1947 = fdiv float %1938, %1944
-  %1948 = call float @dx.op.unary.f32(i32 23, float %1945), !dx.precise !23
-  %1949 = call float @dx.op.unary.f32(i32 23, float %1946), !dx.precise !23
-  %1950 = call float @dx.op.unary.f32(i32 23, float %1947), !dx.precise !23
-  %1951 = fmul float %1948, 7.884375e+01
-  %1952 = fmul float %1949, 7.884375e+01
-  %1953 = fmul float %1950, 7.884375e+01
-  %1954 = call float @dx.op.unary.f32(i32 21, float %1951), !dx.precise !23
-  %1955 = call float @dx.op.unary.f32(i32 21, float %1952), !dx.precise !23
-  %1956 = call float @dx.op.unary.f32(i32 21, float %1953), !dx.precise !23
-  %1957 = fmul float %1954, 5.000000e-01
-  %1958 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %1955, float %1957), !dx.precise !23
-  %1959 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %1956, float %1958), !dx.precise !23
-  %1960 = fmul float %1954, 0x3FF9D20000000000
-  %1961 = call float @dx.op.tertiary.f32(i32 46, float 0xC00A968000000000, float %1955, float %1960), !dx.precise !23
-  %1962 = call float @dx.op.tertiary.f32(i32 46, float 0x3FFB5B0000000000, float %1956, float %1961), !dx.precise !23
-  %1963 = fmul float %1954, 0x4011834000000000
-  %1964 = call float @dx.op.tertiary.f32(i32 46, float 0xC010FB8000000000, float %1955, float %1963), !dx.precise !23
-  %1965 = call float @dx.op.tertiary.f32(i32 46, float 0xBFC0F80000000000, float %1956, float %1964), !dx.precise !23
-  %1966 = call float @dx.op.dot3.f32(i32 55, float %1880, float %1881, float %1882, float 0x3FD16C3200000000, float 0x3FE59213E0000000, float 0x3FAB7D3140000000), !dx.precise !23
-  %1967 = call float @dx.op.binary.f32(i32 35, float 0x3E45798EE0000000, float %1966), !dx.precise !23
-  %1968 = fdiv float %1967, 0x4013333340000000
-  %1969 = call float @dx.op.unary.f32(i32 23, float %1968), !dx.precise !23
-  %1970 = fsub float %242, %241
-  %1971 = fsub float %1969, %241
-  %1972 = fdiv float %1971, %1970
-  %1973 = call float @dx.op.unary.f32(i32 7, float %1972), !dx.precise !23
-  %1974 = fmul float %1973, 2.000000e+00
-  %1975 = fsub float 3.000000e+00, %1974
-  %1976 = fmul float %1973, %1975
-  %1977 = fmul float %1973, %1976
-  %1978 = fsub float %247, %246
-  %1979 = fsub float %1969, %246
-  %1980 = fdiv float %1979, %1978
-  %1981 = call float @dx.op.unary.f32(i32 7, float %1980), !dx.precise !23
-  %1982 = fmul float %1981, 2.000000e+00
-  %1983 = fsub float 3.000000e+00, %1982
-  %1984 = fmul float %1981, %1983
-  %1985 = fmul float %1981, %1984
-  %1986 = fsub float 1.000000e+00, %1985
-  %1987 = fmul float %1977, %1986
-  %1988 = fmul float %250, 0x3FD32E4120000000
-  %1989 = fmul float %1962, %1962
-  %1990 = fmul float %1965, %1965
-  %1991 = fadd float %1989, %1990
-  %1992 = call float @dx.op.unary.f32(i32 24, float %1991), !dx.precise !23
-  %1993 = call float @dx.op.binary.f32(i32 35, float %1959, float %1988), !dx.precise !23
-  %1994 = call float @dx.op.binary.f32(i32 35, float %1993, float 0x3F1A36E2E0000000), !dx.precise !23
-  %1995 = fdiv float %1992, %1994
-  %1996 = fsub float %237, %236
-  %1997 = fsub float %1995, %236
-  %1998 = fdiv float %1997, %1996
-  %1999 = call float @dx.op.unary.f32(i32 7, float %1998), !dx.precise !23
-  %2000 = fmul float %1999, 2.000000e+00
-  %2001 = fsub float 3.000000e+00, %2000
-  %2002 = fmul float %1999, %2001
-  %2003 = fmul float %1999, %2002
-  %2004 = fsub float 1.000000e+00, %2003
-  %2005 = fmul float %232, %1987
-  %2006 = fmul float %2005, %2004
-  %2007 = fadd float %2006, 1.000000e+00
-  %2008 = fmul float %1962, %2007
-  %2009 = fmul float %1965, %2007
-  %2010 = call float @dx.op.tertiary.f32(i32 46, float 0x3F81A19D60000000, float %2008, float %1959), !dx.precise !23
-  %2011 = call float @dx.op.tertiary.f32(i32 46, float 0x3FBC6C7000000000, float %2009, float %2010), !dx.precise !23
-  %2012 = call float @dx.op.tertiary.f32(i32 46, float 0xBF81A19D60000000, float %2008, float %1959), !dx.precise !23
-  %2013 = call float @dx.op.tertiary.f32(i32 46, float 0xBFBC6C7000000000, float %2009, float %2012), !dx.precise !23
-  %2014 = call float @dx.op.tertiary.f32(i32 46, float 0x3FE1EBC6E0000000, float %2008, float %1959), !dx.precise !23
-  %2015 = call float @dx.op.tertiary.f32(i32 46, float 0xBFD48527E0000000, float %2009, float %2014), !dx.precise !23
-  %2016 = call float @dx.op.unary.f32(i32 7, float %2011), !dx.precise !23
-  %2017 = call float @dx.op.unary.f32(i32 7, float %2013), !dx.precise !23
-  %2018 = call float @dx.op.unary.f32(i32 7, float %2015), !dx.precise !23
-  %2019 = call float @dx.op.unary.f32(i32 23, float %2016), !dx.precise !23
-  %2020 = call float @dx.op.unary.f32(i32 23, float %2017), !dx.precise !23
-  %2021 = call float @dx.op.unary.f32(i32 23, float %2018), !dx.precise !23
-  %2022 = fmul float %2019, 0x3F89F9B580000000
-  %2023 = fmul float %2020, 0x3F89F9B580000000
-  %2024 = fmul float %2021, 0x3F89F9B580000000
-  %2025 = call float @dx.op.unary.f32(i32 21, float %2022), !dx.precise !23
-  %2026 = call float @dx.op.unary.f32(i32 21, float %2023), !dx.precise !23
-  %2027 = call float @dx.op.unary.f32(i32 21, float %2024), !dx.precise !23
-  %2028 = fadd float %2025, -8.359375e-01
-  %2029 = fadd float %2026, -8.359375e-01
-  %2030 = fadd float %2027, -8.359375e-01
-  %2031 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %2028), !dx.precise !23
-  %2032 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %2029), !dx.precise !23
-  %2033 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %2030), !dx.precise !23
-  %2034 = fmul float %2025, 1.868750e+01
-  %2035 = fmul float %2026, 1.868750e+01
-  %2036 = fmul float %2027, 1.868750e+01
-  %2037 = fsub float 0x4032DA0000000000, %2034
-  %2038 = fsub float 0x4032DA0000000000, %2035
-  %2039 = fsub float 0x4032DA0000000000, %2036
-  %2040 = fdiv float %2031, %2037
-  %2041 = fdiv float %2032, %2038
-  %2042 = fdiv float %2033, %2039
-  %2043 = call float @dx.op.unary.f32(i32 23, float %2040), !dx.precise !23
-  %2044 = call float @dx.op.unary.f32(i32 23, float %2041), !dx.precise !23
-  %2045 = call float @dx.op.unary.f32(i32 23, float %2042), !dx.precise !23
-  %2046 = fmul float %2043, 0x40191C0D60000000
-  %2047 = fmul float %2044, 0x40191C0D60000000
-  %2048 = fmul float %2045, 0x40191C0D60000000
-  %2049 = call float @dx.op.unary.f32(i32 21, float %2046), !dx.precise !23
-  %2050 = call float @dx.op.unary.f32(i32 21, float %2047), !dx.precise !23
-  %2051 = call float @dx.op.unary.f32(i32 21, float %2048), !dx.precise !23
-  %2052 = fmul float %2049, 1.000000e+04
-  %2053 = fmul float %2050, 1.000000e+04
-  %2054 = fmul float %2051, 1.000000e+04
-  %2055 = fmul float %2052, 0x400B7E2BA0000000
-  %2056 = call float @dx.op.tertiary.f32(i32 46, float 0xC0040D36C0000000, float %2053, float %2055), !dx.precise !23
-  %2057 = call float @dx.op.tertiary.f32(i32 46, float 0x3FB1E163C0000000, float %2054, float %2056), !dx.precise !23
-  %2058 = fmul float %2052, 0xBFE9529260000000
-  %2059 = call float @dx.op.tertiary.f32(i32 46, float 0x3FFFBCD3E0000000, float %2053, float %2058), !dx.precise !23
-  %2060 = call float @dx.op.tertiary.f32(i32 46, float 0xBFC89C5520000000, float %2054, float %2059), !dx.precise !23
-  %2061 = fmul float %2052, 0xBF9A929C40000000
-  %2062 = call float @dx.op.tertiary.f32(i32 46, float 0xBFB95268C0000000, float %2053, float %2061), !dx.precise !23
-  %2063 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF1FF7100000000, float %2054, float %2062), !dx.precise !23
-  %2064 = fmul float %2057, 0x3FE461F5E0000000
-  %2065 = call float @dx.op.tertiary.f32(i32 46, float 0x3FC282CE80000000, float %2060, float %2064), !dx.precise !23
-  %2066 = call float @dx.op.tertiary.f32(i32 46, float 0x3FC59DE440000000, float %2063, float %2065), !dx.precise !23
-  %2067 = fmul float %2057, 0x3FD0D01480000000
-  %2068 = call float @dx.op.tertiary.f32(i32 46, float 0x3FE5B22900000000, float %2060, float %2067), !dx.precise !23
-  %2069 = call float @dx.op.tertiary.f32(i32 46, float 0x3FAE5CCB60000000, float %2063, float %2068), !dx.precise !23
-  %2070 = fmul float %2057, 0.000000e+00
-  %2071 = call float @dx.op.tertiary.f32(i32 46, float 0x3F9CBF1680000000, float %2060, float %2070), !dx.precise !23
-  %2072 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF0F9CB80000000, float %2063, float %2071), !dx.precise !23
-  %2073 = fmul float %2066, 0x3FFA41A1C0000000
-  %2074 = call float @dx.op.tertiary.f32(i32 46, float 0xBFD4C993C0000000, float %2069, float %2073), !dx.precise !23
-  %2075 = call float @dx.op.tertiary.f32(i32 46, float 0xBFCE432A20000000, float %2072, float %2074), !dx.precise !23
-  %2076 = fmul float %2066, 0xBFE53CB9E0000000
-  %2077 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF9D86600000000, float %2069, float %2076), !dx.precise !23
-  %2078 = call float @dx.op.tertiary.f32(i32 46, float 0x3F91289380000000, float %2072, float %2077), !dx.precise !23
-  %2079 = fmul float %2066, 0x3F8801A600000000
-  %2080 = call float @dx.op.tertiary.f32(i32 46, float 0xBF80F76F00000000, float %2069, float %2079), !dx.precise !23
-  %2081 = call float @dx.op.tertiary.f32(i32 46, float 0x3FEFA0EE40000000, float %2072, float %2080), !dx.precise !23
-  %2082 = fdiv float %2075, 0x4000AAAAA0000000
-  %2083 = fdiv float %2078, 0x4000AAAAA0000000
-  %2084 = fdiv float %2081, 0x4000AAAAA0000000
-  br label %2085
-; <label>:2085
-  %2086 = phi float [ %2082, %1884 ], [ %1880, %1867 ]
-  %2087 = phi float [ %2083, %1884 ], [ %1881, %1867 ]
-  %2088 = phi float [ %2084, %1884 ], [ %1882, %1867 ]
-  %2089 = fdiv float %2086, 4.800000e+01
-  %2090 = fdiv float %2087, 4.800000e+01
-  %2091 = fdiv float %2088, 4.800000e+01
-  br label %4990
-; <label>:2092
-  %2093 = icmp eq i32 %36, 3
-  br i1 %2093, label %2094, label %2934
-; <label>:2094
-  %2095 = fdiv float %217, 0x3FEDC28F60000000
-  %2096 = call %dx.types.CBufRet.f32 @dx.op.cbufferLoadLegacy.f32(i32 59, %dx.types.Handle %3, i32 2)
-  %2097 = extractvalue %dx.types.CBufRet.f32 %2096, 0
-  %2098 = fmul float %2095, %2097
-  %2099 = extractvalue %dx.types.CBufRet.f32 %257, 3
-  %2100 = extractvalue %dx.types.CBufRet.f32 %257, 2
-  %2101 = extractvalue %dx.types.CBufRet.f32 %257, 1
-  %2102 = fmul float %214, 0x3FF8E76C80000000
-  %2103 = fmul float %214, 0xC00A9E6A00000000
-  %2104 = call float @dx.op.unary.f32(i32 21, float %2103), !dx.precise !23
-  %2105 = fdiv float %256, %253
-  %2106 = call float @dx.op.binary.f32(i32 35, float %2105, float 0x3FC70A45E0000000), !dx.precise !23
-  %2107 = fdiv float %2106, 0x3FC70A3D80000000
-  %2108 = call float @dx.op.unary.f32(i32 23, float %2107), !dx.precise !23
-  %2109 = fmul float %2108, 0x3FD3441360000000
-  %2110 = fdiv float 0x3FFD9999A0000000, %2109
-  %2111 = call float @dx.op.binary.f32(i32 35, float %2110, float 1.000000e+00), !dx.precise !23
-  %2112 = fdiv float 0x3FC70A3D80000000, %2106
-  %2113 = call float @dx.op.unary.f32(i32 23, float %2112), !dx.precise !23
-  %2114 = fmul float %2111, %2113
-  %2115 = call float @dx.op.unary.f32(i32 21, float %2114), !dx.precise !23
-  %2116 = fdiv float %2104, %2106
-  %2117 = call float @dx.op.unary.f32(i32 23, float %2116), !dx.precise !23
-  %2118 = fmul float %2111, %2117
-  %2119 = call float @dx.op.unary.f32(i32 21, float %2118), !dx.precise !23
-  %2120 = fsub float 1.000000e+00, %2119
-  %2121 = fdiv float %2120, %2102
-  %2122 = fdiv float %2104, 0x3FC70A3D80000000
-  %2123 = call float @dx.op.unary.f32(i32 23, float %2122), !dx.precise !23
-  %2124 = fmul float %2121, %2123
-  %2125 = call float @dx.op.unary.f32(i32 21, float %2124), !dx.precise !23
-  %2126 = fdiv float %2121, %2111
-  %2127 = fsub float 1.000000e+00, %2115
-  %2128 = fdiv float %2127, %2120
-  %2129 = call float @dx.op.unary.f32(i32 23, float %2128), !dx.precise !23
-  %2130 = fmul float %2126, %2129
-  %2131 = call float @dx.op.unary.f32(i32 21, float %2130), !dx.precise !23
-  %2132 = fmul float %2125, %2131
-  %2133 = fmul float %259, %2132
-  %2134 = call float @dx.op.binary.f32(i32 35, float %2101, float 0x3F1A36E2E0000000), !dx.precise !23
-  %2135 = call float @dx.op.binary.f32(i32 35, float %2100, float 0.000000e+00), !dx.precise !23
-  %2136 = call float @dx.op.binary.f32(i32 35, float %2099, float 0x3F1A36E2E0000000), !dx.precise !23
-  %2137 = call float @dx.op.binary.f32(i32 35, float %2098, float 0.000000e+00), !dx.precise !23
-  %2138 = fmul float %2137, 0x3FECCCCCC0000000
-  %2139 = fmul float %2102, %2127
-  %2140 = fdiv float %2139, %2120
-  %2141 = fmul float %205, 0x40042C69E0000000
-  %2142 = call float @dx.op.tertiary.f32(i32 46, float 0xBFF22566A0000000, float %206, float %2141), !dx.precise !23
-  %2143 = call float @dx.op.tertiary.f32(i32 46, float 0xBFD8CDB440000000, float %207, float %2142), !dx.precise !23
-  %2144 = fmul float %205, 0xBFD1B1D860000000
-  %2145 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF5F6A860000000, float %206, float %2144), !dx.precise !23
-  %2146 = call float @dx.op.tertiary.f32(i32 46, float 0xBFB8A32140000000, float %207, float %2145), !dx.precise !23
-  %2147 = fmul float %205, 0xBF8F7E8AA0000000
-  %2148 = call float @dx.op.tertiary.f32(i32 46, float 0xBFC394B220000000, float %206, float %2147), !dx.precise !23
-  %2149 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF2B19360000000, float %207, float %2148), !dx.precise !23
-  %2150 = call float @dx.op.binary.f32(i32 35, float %2136, float 0x3F1A36E2E0000000), !dx.precise !23
-  %2151 = fmul float %2133, %2143
-  %2152 = fmul float %2133, %2146
-  %2153 = fmul float %2133, %2149
-  %2154 = fmul float %2151, 0x3FD16EBFE0000000
-  %2155 = call float @dx.op.tertiary.f32(i32 46, float 0x3FE4FC31E0000000, float %2152, float %2154), !dx.precise !23
-  %2156 = call float @dx.op.tertiary.f32(i32 46, float 0x3FB2637240000000, float %2153, float %2155), !dx.precise !23
-  %2157 = fmul float %2151, 0x3FB960B3A0000000
-  %2158 = call float @dx.op.tertiary.f32(i32 46, float 0x3FE8E18B60000000, float %2152, float %2157), !dx.precise !23
-  %2159 = call float @dx.op.tertiary.f32(i32 46, float 0x3FBF92F1E0000000, float %2153, float %2158), !dx.precise !23
-  %2160 = fmul float %2151, 0x3F9B777640000000
-  %2161 = call float @dx.op.tertiary.f32(i32 46, float 0x3FB7B49DE0000000, float %2152, float %2160), !dx.precise !23
-  %2162 = call float @dx.op.tertiary.f32(i32 46, float 0x3FEC2DB0A0000000, float %2153, float %2161), !dx.precise !23
-  %2163 = call float @dx.op.binary.f32(i32 35, float %2156, float 0.000000e+00), !dx.precise !23
-  %2164 = call float @dx.op.binary.f32(i32 35, float %2159, float 0.000000e+00), !dx.precise !23
-  %2165 = call float @dx.op.binary.f32(i32 35, float %2162, float 0.000000e+00), !dx.precise !23
-  %2166 = fdiv float %2163, 0x3FC70A3D80000000
-  %2167 = fdiv float %2164, 0x3FC70A3D80000000
-  %2168 = fdiv float %2165, 0x3FC70A3D80000000
-  %2169 = fcmp une float %2134, 1.000000e+00
-  %2170 = fcmp une float %2135, 1.000000e+00
-  %2171 = or i1 %2169, %2170
-  br i1 %2171, label %2172, label %2251
-; <label>:2172
-  %2173 = call float @dx.op.dot3.f32(i32 55, float 0x3FE658ABA0000000, float 0x3FD34EA860000000, float 0.000000e+00, float %2166, float %2167, float %2168), !dx.precise !23
-  %2174 = fmul float %2173, 0x3FC83385E0000000
-  br i1 %2169, label %2175, label %2203
-; <label>:2175
-  %2176 = fdiv float %2174, 0x3FC83385E0000000
-  %2177 = fcmp ogt float %2174, 0x3FC83385E0000000
-  %2178 = call float @dx.op.unary.f32(i32 23, float %2176), !dx.precise !23
-  br i1 %2177, label %2179, label %2182
-; <label>:2179
-  %2180 = fdiv float %2178, 0x40033952A0000000
-  %2181 = call float @dx.op.unary.f32(i32 7, float %2180), !dx.precise !23
-  br label %2182
-; <label>:2182
-  %2183 = phi float [ %2181, %2179 ], [ 0.000000e+00, %2175 ]
-  %2184 = fmul float %2183, %2183
-  %2185 = fmul float %2183, %2184
-  %2186 = fmul float %2183, 6.000000e+00
-  %2187 = fadd float %2186, -1.500000e+01
-  %2188 = fmul float %2183, %2187
-  %2189 = fadd float %2188, 1.000000e+01
-  %2190 = fmul float %2185, %2189
-  %2191 = fadd float %2134, -1.000000e+00
-  %2192 = call float @dx.op.unary.f32(i32 6, float %2191), !dx.precise !23
-  %2193 = fmul float %2178, %2192
-  %2194 = call float @dx.op.unary.f32(i32 21, float %2193), !dx.precise !23
-  %2195 = fcmp ogt float %2134, 1.000000e+00
-  %2196 = fadd float %2194, -1.000000e+00
-  %2197 = fmul float %2196, %2190
-  %2198 = fadd float %2197, 1.000000e+00
-  br i1 %2195, label %2199, label %2201
-; <label>:2199
-  %2200 = fmul float %2174, %2198
-  br label %2203
-; <label>:2201
-  %2202 = fdiv float %2174, %2198
-  br label %2203
-; <label>:2203
-  %2204 = phi float [ %2174, %2172 ], [ %2200, %2199 ], [ %2202, %2201 ]
-  br i1 %2170, label %2205, label %2243
-; <label>:2205
-  %2206 = fdiv float %2204, 0x3FC83385E0000000
-  %2207 = fcmp ogt float %2204, 0x3F883385E0000000
-  br i1 %2207, label %2210, label %2208
-; <label>:2208
-  %2209 = call float @dx.op.unary.f32(i32 23, float %2206), !dx.precise !23
-  br label %2214
-; <label>:2210
-  %2211 = call float @dx.op.unary.f32(i32 23, float %2206), !dx.precise !23
-  %2212 = fmul float %2211, -2.500000e-01
-  %2213 = call float @dx.op.unary.f32(i32 7, float %2212), !dx.precise !23
-  br label %2214
+  %1885 = fmul float %1880, 0x3FF069C720000000
+  %1886 = call float @dx.op.tertiary.f32(i32 46, float 0xBF9488D240000000, float %1881, float %1885), !dx.precise !23
+  %1887 = call float @dx.op.tertiary.f32(i32 46, float 0xBF77A40000000000, float %1882, float %1886), !dx.precise !23
+  %1888 = fmul float %1880, 0xBF624DE8C0000000
+  %1889 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF012C940000000, float %1881, float %1888), !dx.precise !23
+  %1890 = call float @dx.op.tertiary.f32(i32 46, float 0xBF6344C000000000, float %1882, float %1889), !dx.precise !23
+  %1891 = fmul float %1880, 0xBF7488E120000000
+  %1892 = call float @dx.op.tertiary.f32(i32 46, float 0xBF99E5A3E0000000, float %1881, float %1891), !dx.precise !23
+  %1893 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF07C1FA0000000, float %1882, float %1892), !dx.precise !23
+  %1894 = fmul float %1887, 0x3FDA600000000000
+  %1895 = call float @dx.op.tertiary.f32(i32 46, float 0x3FE0C40000000000, float %1890, float %1894), !dx.precise !23
+  %1896 = call float @dx.op.tertiary.f32(i32 46, float 0x3FB0600000000000, float %1893, float %1895), !dx.precise !23
+  %1897 = fmul float %1887, 0x3FC5580000000000
+  %1898 = call float @dx.op.tertiary.f32(i32 46, float 0x3FE70E0000000000, float %1890, float %1897), !dx.precise !23
+  %1899 = call float @dx.op.tertiary.f32(i32 46, float 0x3FBCE00000000000, float %1893, float %1898), !dx.precise !23
+  %1900 = fmul float %1887, 0x3F98C00000000000
+  %1901 = call float @dx.op.tertiary.f32(i32 46, float 0x3FB3500000000000, float %1890, float %1900), !dx.precise !23
+  %1902 = call float @dx.op.tertiary.f32(i32 46, float 0x3FECD00000000000, float %1893, float %1901), !dx.precise !23
+  %1903 = fmul float %1896, 0x4000AAAAA0000000
+  %1904 = fmul float %1899, 0x4000AAAAA0000000
+  %1905 = fmul float %1902, 0x4000AAAAA0000000
+  %1906 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %1903), !dx.precise !23
+  %1907 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %1904), !dx.precise !23
+  %1908 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %1905), !dx.precise !23
+  %1909 = call float @dx.op.binary.f32(i32 35, float %1906, float 0.000000e+00), !dx.precise !23
+  %1910 = call float @dx.op.binary.f32(i32 35, float %1907, float 0.000000e+00), !dx.precise !23
+  %1911 = call float @dx.op.binary.f32(i32 35, float %1908, float 0.000000e+00), !dx.precise !23
+  %1912 = fmul float %1909, 0x3F1A36E2E0000000
+  %1913 = fmul float %1910, 0x3F1A36E2E0000000
+  %1914 = fmul float %1911, 0x3F1A36E2E0000000
+  %1915 = call float @dx.op.unary.f32(i32 23, float %1912), !dx.precise !23
+  %1916 = call float @dx.op.unary.f32(i32 23, float %1913), !dx.precise !23
+  %1917 = call float @dx.op.unary.f32(i32 23, float %1914), !dx.precise !23
+  %1918 = fmul float %1915, 0x3FC4640000000000
+  %1919 = fmul float %1916, 0x3FC4640000000000
+  %1920 = fmul float %1917, 0x3FC4640000000000
+  %1921 = call float @dx.op.unary.f32(i32 21, float %1918), !dx.precise !23
+  %1922 = call float @dx.op.unary.f32(i32 21, float %1919), !dx.precise !23
+  %1923 = call float @dx.op.unary.f32(i32 21, float %1920), !dx.precise !23
+  %1924 = fmul float %1921, 0x4032DA0000000000
+  %1925 = fmul float %1922, 0x4032DA0000000000
+  %1926 = fmul float %1923, 0x4032DA0000000000
+  %1927 = fadd float %1924, 8.359375e-01
+  %1928 = fadd float %1925, 8.359375e-01
+  %1929 = fadd float %1926, 8.359375e-01
+  %1930 = fmul float %1921, 1.868750e+01
+  %1931 = fmul float %1922, 1.868750e+01
+  %1932 = fmul float %1923, 1.868750e+01
+  %1933 = fadd float %1930, 1.000000e+00
+  %1934 = fadd float %1931, 1.000000e+00
+  %1935 = fadd float %1932, 1.000000e+00
+  %1936 = fdiv float %1927, %1933
+  %1937 = fdiv float %1928, %1934
+  %1938 = fdiv float %1929, %1935
+  %1939 = call float @dx.op.unary.f32(i32 23, float %1936), !dx.precise !23
+  %1940 = call float @dx.op.unary.f32(i32 23, float %1937), !dx.precise !23
+  %1941 = call float @dx.op.unary.f32(i32 23, float %1938), !dx.precise !23
+  %1942 = fmul float %1939, 7.884375e+01
+  %1943 = fmul float %1940, 7.884375e+01
+  %1944 = fmul float %1941, 7.884375e+01
+  %1945 = call float @dx.op.unary.f32(i32 21, float %1942), !dx.precise !23
+  %1946 = call float @dx.op.unary.f32(i32 21, float %1943), !dx.precise !23
+  %1947 = call float @dx.op.unary.f32(i32 21, float %1944), !dx.precise !23
+  %1948 = fmul float %1945, 5.000000e-01
+  %1949 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %1946, float %1948), !dx.precise !23
+  %1950 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %1947, float %1949), !dx.precise !23
+  %1951 = fmul float %1945, 0x3FF9D20000000000
+  %1952 = call float @dx.op.tertiary.f32(i32 46, float 0xC00A968000000000, float %1946, float %1951), !dx.precise !23
+  %1953 = call float @dx.op.tertiary.f32(i32 46, float 0x3FFB5B0000000000, float %1947, float %1952), !dx.precise !23
+  %1954 = fmul float %1945, 0x4011834000000000
+  %1955 = call float @dx.op.tertiary.f32(i32 46, float 0xC010FB8000000000, float %1946, float %1954), !dx.precise !23
+  %1956 = call float @dx.op.tertiary.f32(i32 46, float 0xBFC0F80000000000, float %1947, float %1955), !dx.precise !23
+  %1957 = call float @dx.op.dot3.f32(i32 55, float %1880, float %1881, float %1882, float 0x3FD16C3200000000, float 0x3FE59213E0000000, float 0x3FAB7D3140000000), !dx.precise !23
+  %1958 = call float @dx.op.binary.f32(i32 35, float 0x3E45798EE0000000, float %1957), !dx.precise !23
+  %1959 = fdiv float %1958, 0x4013333340000000
+  %1960 = call float @dx.op.unary.f32(i32 23, float %1959), !dx.precise !23
+  %1961 = fsub float %242, %241
+  %1962 = fsub float %1960, %241
+  %1963 = fdiv float %1962, %1961
+  %1964 = call float @dx.op.unary.f32(i32 7, float %1963), !dx.precise !23
+  %1965 = fmul float %1964, 2.000000e+00
+  %1966 = fsub float 3.000000e+00, %1965
+  %1967 = fmul float %1964, %1966
+  %1968 = fmul float %1964, %1967
+  %1969 = fsub float %247, %246
+  %1970 = fsub float %1960, %246
+  %1971 = fdiv float %1970, %1969
+  %1972 = call float @dx.op.unary.f32(i32 7, float %1971), !dx.precise !23
+  %1973 = fmul float %1972, 2.000000e+00
+  %1974 = fsub float 3.000000e+00, %1973
+  %1975 = fmul float %1972, %1974
+  %1976 = fmul float %1972, %1975
+  %1977 = fsub float 1.000000e+00, %1976
+  %1978 = fmul float %1968, %1977
+  %1979 = fmul float %250, 0x3FD32E4120000000
+  %1980 = fmul float %1953, %1953
+  %1981 = fmul float %1956, %1956
+  %1982 = fadd float %1980, %1981
+  %1983 = call float @dx.op.unary.f32(i32 24, float %1982), !dx.precise !23
+  %1984 = call float @dx.op.binary.f32(i32 35, float %1950, float %1979), !dx.precise !23
+  %1985 = call float @dx.op.binary.f32(i32 35, float %1984, float 0x3F1A36E2E0000000), !dx.precise !23
+  %1986 = fdiv float %1983, %1985
+  %1987 = fsub float %237, %236
+  %1988 = fsub float %1986, %236
+  %1989 = fdiv float %1988, %1987
+  %1990 = call float @dx.op.unary.f32(i32 7, float %1989), !dx.precise !23
+  %1991 = fmul float %1990, 2.000000e+00
+  %1992 = fsub float 3.000000e+00, %1991
+  %1993 = fmul float %1990, %1992
+  %1994 = fmul float %1990, %1993
+  %1995 = fsub float 1.000000e+00, %1994
+  %1996 = fmul float %232, %1978
+  %1997 = fmul float %1996, %1995
+  %1998 = fadd float %1997, 1.000000e+00
+  %1999 = fmul float %1953, %1998
+  %2000 = fmul float %1956, %1998
+  %2001 = call float @dx.op.tertiary.f32(i32 46, float 0x3F81A19D60000000, float %1999, float %1950), !dx.precise !23
+  %2002 = call float @dx.op.tertiary.f32(i32 46, float 0x3FBC6C7000000000, float %2000, float %2001), !dx.precise !23
+  %2003 = call float @dx.op.tertiary.f32(i32 46, float 0xBF81A19D60000000, float %1999, float %1950), !dx.precise !23
+  %2004 = call float @dx.op.tertiary.f32(i32 46, float 0xBFBC6C7000000000, float %2000, float %2003), !dx.precise !23
+  %2005 = call float @dx.op.tertiary.f32(i32 46, float 0x3FE1EBC6E0000000, float %1999, float %1950), !dx.precise !23
+  %2006 = call float @dx.op.tertiary.f32(i32 46, float 0xBFD48527E0000000, float %2000, float %2005), !dx.precise !23
+  %2007 = call float @dx.op.unary.f32(i32 7, float %2002), !dx.precise !23
+  %2008 = call float @dx.op.unary.f32(i32 7, float %2004), !dx.precise !23
+  %2009 = call float @dx.op.unary.f32(i32 7, float %2006), !dx.precise !23
+  %2010 = call float @dx.op.unary.f32(i32 23, float %2007), !dx.precise !23
+  %2011 = call float @dx.op.unary.f32(i32 23, float %2008), !dx.precise !23
+  %2012 = call float @dx.op.unary.f32(i32 23, float %2009), !dx.precise !23
+  %2013 = fmul float %2010, 0x3F89F9B580000000
+  %2014 = fmul float %2011, 0x3F89F9B580000000
+  %2015 = fmul float %2012, 0x3F89F9B580000000
+  %2016 = call float @dx.op.unary.f32(i32 21, float %2013), !dx.precise !23
+  %2017 = call float @dx.op.unary.f32(i32 21, float %2014), !dx.precise !23
+  %2018 = call float @dx.op.unary.f32(i32 21, float %2015), !dx.precise !23
+  %2019 = fadd float %2016, -8.359375e-01
+  %2020 = fadd float %2017, -8.359375e-01
+  %2021 = fadd float %2018, -8.359375e-01
+  %2022 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %2019), !dx.precise !23
+  %2023 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %2020), !dx.precise !23
+  %2024 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %2021), !dx.precise !23
+  %2025 = fmul float %2016, 1.868750e+01
+  %2026 = fmul float %2017, 1.868750e+01
+  %2027 = fmul float %2018, 1.868750e+01
+  %2028 = fsub float 0x4032DA0000000000, %2025
+  %2029 = fsub float 0x4032DA0000000000, %2026
+  %2030 = fsub float 0x4032DA0000000000, %2027
+  %2031 = fdiv float %2022, %2028
+  %2032 = fdiv float %2023, %2029
+  %2033 = fdiv float %2024, %2030
+  %2034 = call float @dx.op.unary.f32(i32 23, float %2031), !dx.precise !23
+  %2035 = call float @dx.op.unary.f32(i32 23, float %2032), !dx.precise !23
+  %2036 = call float @dx.op.unary.f32(i32 23, float %2033), !dx.precise !23
+  %2037 = fmul float %2034, 0x40191C0D60000000
+  %2038 = fmul float %2035, 0x40191C0D60000000
+  %2039 = fmul float %2036, 0x40191C0D60000000
+  %2040 = call float @dx.op.unary.f32(i32 21, float %2037), !dx.precise !23
+  %2041 = call float @dx.op.unary.f32(i32 21, float %2038), !dx.precise !23
+  %2042 = call float @dx.op.unary.f32(i32 21, float %2039), !dx.precise !23
+  %2043 = fmul float %2040, 1.000000e+04
+  %2044 = fmul float %2041, 1.000000e+04
+  %2045 = fmul float %2042, 1.000000e+04
+  %2046 = fmul float %2043, 0x400B7E2BA0000000
+  %2047 = call float @dx.op.tertiary.f32(i32 46, float 0xC0040D36C0000000, float %2044, float %2046), !dx.precise !23
+  %2048 = call float @dx.op.tertiary.f32(i32 46, float 0x3FB1E163C0000000, float %2045, float %2047), !dx.precise !23
+  %2049 = fmul float %2043, 0xBFE9529260000000
+  %2050 = call float @dx.op.tertiary.f32(i32 46, float 0x3FFFBCD3E0000000, float %2044, float %2049), !dx.precise !23
+  %2051 = call float @dx.op.tertiary.f32(i32 46, float 0xBFC89C5520000000, float %2045, float %2050), !dx.precise !23
+  %2052 = fmul float %2043, 0xBF9A929C40000000
+  %2053 = call float @dx.op.tertiary.f32(i32 46, float 0xBFB95268C0000000, float %2044, float %2052), !dx.precise !23
+  %2054 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF1FF7100000000, float %2045, float %2053), !dx.precise !23
+  %2055 = fmul float %2048, 0x3FEF325720000000
+  %2056 = call float @dx.op.tertiary.f32(i32 46, float 0x3F9411CAC0000000, float %2051, float %2055), !dx.precise !23
+  %2057 = call float @dx.op.tertiary.f32(i32 46, float 0x3F768D5800000000, float %2054, float %2056), !dx.precise !23
+  %2058 = fmul float %2048, 0x3F61DAC740000000
+  %2059 = call float @dx.op.tertiary.f32(i32 46, float 0x3FEFDB6D40000000, float %2051, float %2058), !dx.precise !23
+  %2060 = call float @dx.op.tertiary.f32(i32 46, float 0x3F62B7F400000000, float %2054, float %2059), !dx.precise !23
+  %2061 = fmul float %2048, 0x3F73A64540000000
+  %2062 = call float @dx.op.tertiary.f32(i32 46, float 0x3F991EEBA0000000, float %2051, float %2061), !dx.precise !23
+  %2063 = call float @dx.op.tertiary.f32(i32 46, float 0x3FEF0FBC40000000, float %2054, float %2062), !dx.precise !23
+  %2064 = fdiv float %2057, 0x4000AAAAA0000000
+  %2065 = fdiv float %2060, 0x4000AAAAA0000000
+  %2066 = fdiv float %2063, 0x4000AAAAA0000000
+  br label %2067
+; <label>:2067
+  %2068 = phi float [ %2064, %1884 ], [ %1880, %1867 ]
+  %2069 = phi float [ %2065, %1884 ], [ %1881, %1867 ]
+  %2070 = phi float [ %2066, %1884 ], [ %1882, %1867 ]
+  %2071 = fdiv float %2068, 4.800000e+01
+  %2072 = fdiv float %2069, 4.800000e+01
+  %2073 = fdiv float %2070, 4.800000e+01
+  br label %4918
+; <label>:2074
+  %2075 = icmp eq i32 %36, 3
+  br i1 %2075, label %2076, label %2898
+; <label>:2076
+  %2077 = fdiv float %217, 0x3FEDC28F60000000
+  %2078 = call %dx.types.CBufRet.f32 @dx.op.cbufferLoadLegacy.f32(i32 59, %dx.types.Handle %3, i32 2)
+  %2079 = extractvalue %dx.types.CBufRet.f32 %2078, 0
+  %2080 = fmul float %2077, %2079
+  %2081 = extractvalue %dx.types.CBufRet.f32 %257, 3
+  %2082 = extractvalue %dx.types.CBufRet.f32 %257, 2
+  %2083 = extractvalue %dx.types.CBufRet.f32 %257, 1
+  %2084 = fmul float %214, 0x3FF8E76C80000000
+  %2085 = fmul float %214, 0xC00A9E6A00000000
+  %2086 = call float @dx.op.unary.f32(i32 21, float %2085), !dx.precise !23
+  %2087 = fdiv float %256, %253
+  %2088 = call float @dx.op.binary.f32(i32 35, float %2087, float 0x3FC70A45E0000000), !dx.precise !23
+  %2089 = fdiv float %2088, 0x3FC70A3D80000000
+  %2090 = call float @dx.op.unary.f32(i32 23, float %2089), !dx.precise !23
+  %2091 = fmul float %2090, 0x3FD3441360000000
+  %2092 = fdiv float 0x3FFD9999A0000000, %2091
+  %2093 = call float @dx.op.binary.f32(i32 35, float %2092, float 1.000000e+00), !dx.precise !23
+  %2094 = fdiv float 0x3FC70A3D80000000, %2088
+  %2095 = call float @dx.op.unary.f32(i32 23, float %2094), !dx.precise !23
+  %2096 = fmul float %2093, %2095
+  %2097 = call float @dx.op.unary.f32(i32 21, float %2096), !dx.precise !23
+  %2098 = fdiv float %2086, %2088
+  %2099 = call float @dx.op.unary.f32(i32 23, float %2098), !dx.precise !23
+  %2100 = fmul float %2093, %2099
+  %2101 = call float @dx.op.unary.f32(i32 21, float %2100), !dx.precise !23
+  %2102 = fsub float 1.000000e+00, %2101
+  %2103 = fdiv float %2102, %2084
+  %2104 = fdiv float %2086, 0x3FC70A3D80000000
+  %2105 = call float @dx.op.unary.f32(i32 23, float %2104), !dx.precise !23
+  %2106 = fmul float %2103, %2105
+  %2107 = call float @dx.op.unary.f32(i32 21, float %2106), !dx.precise !23
+  %2108 = fdiv float %2103, %2093
+  %2109 = fsub float 1.000000e+00, %2097
+  %2110 = fdiv float %2109, %2102
+  %2111 = call float @dx.op.unary.f32(i32 23, float %2110), !dx.precise !23
+  %2112 = fmul float %2108, %2111
+  %2113 = call float @dx.op.unary.f32(i32 21, float %2112), !dx.precise !23
+  %2114 = fmul float %2107, %2113
+  %2115 = fmul float %259, %2114
+  %2116 = call float @dx.op.binary.f32(i32 35, float %2083, float 0x3F1A36E2E0000000), !dx.precise !23
+  %2117 = call float @dx.op.binary.f32(i32 35, float %2082, float 0.000000e+00), !dx.precise !23
+  %2118 = call float @dx.op.binary.f32(i32 35, float %2081, float 0x3F1A36E2E0000000), !dx.precise !23
+  %2119 = call float @dx.op.binary.f32(i32 35, float %2080, float 0.000000e+00), !dx.precise !23
+  %2120 = fmul float %2119, 0x3FECCCCCC0000000
+  %2121 = fmul float %2084, %2109
+  %2122 = fdiv float %2121, %2102
+  %2123 = fmul float %205, 0x40042C69E0000000
+  %2124 = call float @dx.op.tertiary.f32(i32 46, float 0xBFF22566A0000000, float %206, float %2123), !dx.precise !23
+  %2125 = call float @dx.op.tertiary.f32(i32 46, float 0xBFD8CDB440000000, float %207, float %2124), !dx.precise !23
+  %2126 = fmul float %205, 0xBFD1B1D860000000
+  %2127 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF5F6A860000000, float %206, float %2126), !dx.precise !23
+  %2128 = call float @dx.op.tertiary.f32(i32 46, float 0xBFB8A32140000000, float %207, float %2127), !dx.precise !23
+  %2129 = fmul float %205, 0xBF8F7E8AA0000000
+  %2130 = call float @dx.op.tertiary.f32(i32 46, float 0xBFC394B220000000, float %206, float %2129), !dx.precise !23
+  %2131 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF2B19360000000, float %207, float %2130), !dx.precise !23
+  %2132 = call float @dx.op.binary.f32(i32 35, float %2118, float 0x3F1A36E2E0000000), !dx.precise !23
+  %2133 = fmul float %2115, %2125
+  %2134 = fmul float %2115, %2128
+  %2135 = fmul float %2115, %2131
+  %2136 = fmul float %2133, 0x3FD16EBFE0000000
+  %2137 = call float @dx.op.tertiary.f32(i32 46, float 0x3FE4FC31E0000000, float %2134, float %2136), !dx.precise !23
+  %2138 = call float @dx.op.tertiary.f32(i32 46, float 0x3FB2637240000000, float %2135, float %2137), !dx.precise !23
+  %2139 = fmul float %2133, 0x3FB960B3A0000000
+  %2140 = call float @dx.op.tertiary.f32(i32 46, float 0x3FE8E18B60000000, float %2134, float %2139), !dx.precise !23
+  %2141 = call float @dx.op.tertiary.f32(i32 46, float 0x3FBF92F1E0000000, float %2135, float %2140), !dx.precise !23
+  %2142 = fmul float %2133, 0x3F9B777640000000
+  %2143 = call float @dx.op.tertiary.f32(i32 46, float 0x3FB7B49DE0000000, float %2134, float %2142), !dx.precise !23
+  %2144 = call float @dx.op.tertiary.f32(i32 46, float 0x3FEC2DB0A0000000, float %2135, float %2143), !dx.precise !23
+  %2145 = call float @dx.op.binary.f32(i32 35, float %2138, float 0.000000e+00), !dx.precise !23
+  %2146 = call float @dx.op.binary.f32(i32 35, float %2141, float 0.000000e+00), !dx.precise !23
+  %2147 = call float @dx.op.binary.f32(i32 35, float %2144, float 0.000000e+00), !dx.precise !23
+  %2148 = fdiv float %2145, 0x3FC70A3D80000000
+  %2149 = fdiv float %2146, 0x3FC70A3D80000000
+  %2150 = fdiv float %2147, 0x3FC70A3D80000000
+  %2151 = fcmp une float %2116, 1.000000e+00
+  %2152 = fcmp une float %2117, 1.000000e+00
+  %2153 = or i1 %2151, %2152
+  br i1 %2153, label %2154, label %2233
+; <label>:2154
+  %2155 = call float @dx.op.dot3.f32(i32 55, float 0x3FE658ABA0000000, float 0x3FD34EA860000000, float 0.000000e+00, float %2148, float %2149, float %2150), !dx.precise !23
+  %2156 = fmul float %2155, 0x3FC83385E0000000
+  br i1 %2151, label %2157, label %2185
+; <label>:2157
+  %2158 = fdiv float %2156, 0x3FC83385E0000000
+  %2159 = fcmp ogt float %2156, 0x3FC83385E0000000
+  %2160 = call float @dx.op.unary.f32(i32 23, float %2158), !dx.precise !23
+  br i1 %2159, label %2161, label %2164
+; <label>:2161
+  %2162 = fdiv float %2160, 0x40033952A0000000
+  %2163 = call float @dx.op.unary.f32(i32 7, float %2162), !dx.precise !23
+  br label %2164
+; <label>:2164
+  %2165 = phi float [ %2163, %2161 ], [ 0.000000e+00, %2157 ]
+  %2166 = fmul float %2165, %2165
+  %2167 = fmul float %2165, %2166
+  %2168 = fmul float %2165, 6.000000e+00
+  %2169 = fadd float %2168, -1.500000e+01
+  %2170 = fmul float %2165, %2169
+  %2171 = fadd float %2170, 1.000000e+01
+  %2172 = fmul float %2167, %2171
+  %2173 = fadd float %2116, -1.000000e+00
+  %2174 = call float @dx.op.unary.f32(i32 6, float %2173), !dx.precise !23
+  %2175 = fmul float %2160, %2174
+  %2176 = call float @dx.op.unary.f32(i32 21, float %2175), !dx.precise !23
+  %2177 = fcmp ogt float %2116, 1.000000e+00
+  %2178 = fadd float %2176, -1.000000e+00
+  %2179 = fmul float %2178, %2172
+  %2180 = fadd float %2179, 1.000000e+00
+  br i1 %2177, label %2181, label %2183
+; <label>:2181
+  %2182 = fmul float %2156, %2180
+  br label %2185
+; <label>:2183
+  %2184 = fdiv float %2156, %2180
+  br label %2185
+; <label>:2185
+  %2186 = phi float [ %2156, %2154 ], [ %2182, %2181 ], [ %2184, %2183 ]
+  br i1 %2152, label %2187, label %2225
+; <label>:2187
+  %2188 = fdiv float %2186, 0x3FC83385E0000000
+  %2189 = fcmp ogt float %2186, 0x3F883385E0000000
+  br i1 %2189, label %2192, label %2190
+; <label>:2190
+  %2191 = call float @dx.op.unary.f32(i32 23, float %2188), !dx.precise !23
+  br label %2196
+; <label>:2192
+  %2193 = call float @dx.op.unary.f32(i32 23, float %2188), !dx.precise !23
+  %2194 = fmul float %2193, -2.500000e-01
+  %2195 = call float @dx.op.unary.f32(i32 7, float %2194), !dx.precise !23
+  br label %2196
+; <label>:2196
+  %2197 = phi float [ %2191, %2190 ], [ %2193, %2192 ]
+  %2198 = phi float [ 1.000000e+00, %2190 ], [ %2195, %2192 ]
+  %2199 = fmul float %2198, %2198
+  %2200 = fmul float %2198, %2199
+  %2201 = fmul float %2198, 6.000000e+00
+  %2202 = fadd float %2201, -1.500000e+01
+  %2203 = fmul float %2198, %2202
+  %2204 = fadd float %2203, 1.000000e+01
+  %2205 = fmul float %2200, %2204
+  %2206 = fcmp ogt float %2117, 1.000000e+00
+  br i1 %2206, label %2207, label %2214
+; <label>:2207
+  %2208 = fmul float %2186, 0x3FEEDB2640000000
+  %2209 = fsub float 2.000000e+00, %2117
+  %2210 = fmul float %2209, %2197
+  %2211 = call float @dx.op.unary.f32(i32 21, float %2210), !dx.precise !23
+  %2212 = fmul float %2211, 0x3F7BAF5A20000000
+  %2213 = fadd float %2208, %2212
+  br label %2220
 ; <label>:2214
-  %2215 = phi float [ %2209, %2208 ], [ %2211, %2210 ]
-  %2216 = phi float [ 1.000000e+00, %2208 ], [ %2213, %2210 ]
-  %2217 = fmul float %2216, %2216
-  %2218 = fmul float %2216, %2217
-  %2219 = fmul float %2216, 6.000000e+00
-  %2220 = fadd float %2219, -1.500000e+01
-  %2221 = fmul float %2216, %2220
-  %2222 = fadd float %2221, 1.000000e+01
-  %2223 = fmul float %2218, %2222
-  %2224 = fcmp ogt float %2135, 1.000000e+00
-  br i1 %2224, label %2225, label %2232
+  %2215 = fmul float %2186, 0x3FF0926CE0000000
+  %2216 = fmul float %2117, %2197
+  %2217 = call float @dx.op.unary.f32(i32 21, float %2216), !dx.precise !23
+  %2218 = fmul float %2217, 0x3F7BAF5A20000000
+  %2219 = fsub float %2215, %2218
+  br label %2220
+; <label>:2220
+  %2221 = phi float [ %2213, %2207 ], [ %2219, %2214 ]
+  %2222 = fsub float %2221, %2186
+  %2223 = fmul float %2205, %2222
+  %2224 = fadd float %2186, %2223
+  br label %2225
 ; <label>:2225
-  %2226 = fmul float %2204, 0x3FEEDB2640000000
-  %2227 = fsub float 2.000000e+00, %2135
-  %2228 = fmul float %2227, %2215
-  %2229 = call float @dx.op.unary.f32(i32 21, float %2228), !dx.precise !23
-  %2230 = fmul float %2229, 0x3F7BAF5A20000000
-  %2231 = fadd float %2226, %2230
-  br label %2238
-; <label>:2232
-  %2233 = fmul float %2204, 0x3FF0926CE0000000
-  %2234 = fmul float %2135, %2215
-  %2235 = call float @dx.op.unary.f32(i32 21, float %2234), !dx.precise !23
-  %2236 = fmul float %2235, 0x3F7BAF5A20000000
-  %2237 = fsub float %2233, %2236
-  br label %2238
+  %2226 = phi float [ %2224, %2220 ], [ %2186, %2185 ]
+  %2227 = fcmp une float %2156, 0.000000e+00
+  br i1 %2227, label %2228, label %2233
+; <label>:2228
+  %2229 = fdiv float %2226, %2156
+  %2230 = fmul float %2148, %2229
+  %2231 = fmul float %2149, %2229
+  %2232 = fmul float %2150, %2229
+  br label %2233
+; <label>:2233
+  %2234 = phi float [ %2230, %2228 ], [ %2148, %2225 ], [ %2148, %2076 ]
+  %2235 = phi float [ %2231, %2228 ], [ %2149, %2225 ], [ %2149, %2076 ]
+  %2236 = phi float [ %2232, %2228 ], [ %2150, %2225 ], [ %2150, %2076 ]
+  %2237 = fcmp une float %2120, %2132
+  br i1 %2237, label %2238, label %2250
 ; <label>:2238
-  %2239 = phi float [ %2231, %2225 ], [ %2237, %2232 ]
-  %2240 = fsub float %2239, %2204
-  %2241 = fmul float %2223, %2240
-  %2242 = fadd float %2204, %2241
-  br label %2243
-; <label>:2243
-  %2244 = phi float [ %2242, %2238 ], [ %2204, %2203 ]
-  %2245 = fcmp une float %2174, 0.000000e+00
-  br i1 %2245, label %2246, label %2251
-; <label>:2246
-  %2247 = fdiv float %2244, %2174
-  %2248 = fmul float %2166, %2247
-  %2249 = fmul float %2167, %2247
-  %2250 = fmul float %2168, %2247
-  br label %2251
-; <label>:2251
-  %2252 = phi float [ %2248, %2246 ], [ %2166, %2243 ], [ %2166, %2094 ]
-  %2253 = phi float [ %2249, %2246 ], [ %2167, %2243 ], [ %2167, %2094 ]
-  %2254 = phi float [ %2250, %2246 ], [ %2168, %2243 ], [ %2168, %2094 ]
-  %2255 = fcmp une float %2138, %2150
-  br i1 %2255, label %2256, label %2268
-; <label>:2256
-  %2257 = call float @dx.op.dot3.f32(i32 55, float 0x3FE658ABA0000000, float 0x3FD34EA860000000, float 0.000000e+00, float %2252, float %2253, float %2254), !dx.precise !23
-  %2258 = fsub float %2252, %2257
-  %2259 = fsub float %2253, %2257
-  %2260 = fsub float %2254, %2257
-  %2261 = fdiv float %2138, %2150
-  %2262 = fmul float %2261, %2258
-  %2263 = fmul float %2261, %2259
-  %2264 = fmul float %2261, %2260
-  %2265 = fadd float %2257, %2262
-  %2266 = fadd float %2257, %2263
-  %2267 = fadd float %2257, %2264
-  br label %2268
-; <label>:2268
-  %2269 = phi float [ %2265, %2256 ], [ %2252, %2251 ]
-  %2270 = phi float [ %2266, %2256 ], [ %2253, %2251 ]
-  %2271 = phi float [ %2267, %2256 ], [ %2254, %2251 ]
-  %2272 = fcmp oeq float %2269, 0.000000e+00
-  %2273 = fcmp oeq float %2270, 0.000000e+00
-  %2274 = fcmp oeq float %2271, 0.000000e+00
-  %2275 = and i1 %2272, %2273
-  %2276 = and i1 %2275, %2274
-  br i1 %2276, label %2709, label %2277
-; <label>:2277
-  br i1 %2255, label %2278, label %2302
-; <label>:2278
-  %2279 = fcmp ole float %2269, 0.000000e+00
-  %2280 = fcmp ole float %2270, 0.000000e+00
-  %2281 = fcmp ole float %2271, 0.000000e+00
-  %2282 = or i1 %2279, %2280
-  %2283 = or i1 %2282, %2281
-  br i1 %2283, label %2284, label %2306, !dx.controlflow.hints !32
+  %2239 = call float @dx.op.dot3.f32(i32 55, float 0x3FE658ABA0000000, float 0x3FD34EA860000000, float 0.000000e+00, float %2234, float %2235, float %2236), !dx.precise !23
+  %2240 = fsub float %2234, %2239
+  %2241 = fsub float %2235, %2239
+  %2242 = fsub float %2236, %2239
+  %2243 = fdiv float %2120, %2132
+  %2244 = fmul float %2243, %2240
+  %2245 = fmul float %2243, %2241
+  %2246 = fmul float %2243, %2242
+  %2247 = fadd float %2239, %2244
+  %2248 = fadd float %2239, %2245
+  %2249 = fadd float %2239, %2246
+  br label %2250
+; <label>:2250
+  %2251 = phi float [ %2247, %2238 ], [ %2234, %2233 ]
+  %2252 = phi float [ %2248, %2238 ], [ %2235, %2233 ]
+  %2253 = phi float [ %2249, %2238 ], [ %2236, %2233 ]
+  %2254 = fcmp oeq float %2251, 0.000000e+00
+  %2255 = fcmp oeq float %2252, 0.000000e+00
+  %2256 = fcmp oeq float %2253, 0.000000e+00
+  %2257 = and i1 %2254, %2255
+  %2258 = and i1 %2257, %2256
+  br i1 %2258, label %2691, label %2259
+; <label>:2259
+  br i1 %2237, label %2260, label %2284
+; <label>:2260
+  %2261 = fcmp ole float %2251, 0.000000e+00
+  %2262 = fcmp ole float %2252, 0.000000e+00
+  %2263 = fcmp ole float %2253, 0.000000e+00
+  %2264 = or i1 %2261, %2262
+  %2265 = or i1 %2264, %2263
+  br i1 %2265, label %2266, label %2288, !dx.controlflow.hints !32
+; <label>:2266
+  %2267 = call float @dx.op.binary.f32(i32 36, float %2252, float %2253), !dx.precise !23
+  %2268 = call float @dx.op.binary.f32(i32 36, float %2251, float %2267), !dx.precise !23
+  %2269 = fsub float %2251, %2268
+  %2270 = fsub float %2252, %2268
+  %2271 = fsub float %2253, %2268
+  %2272 = fsub float 1.000000e+00, %2268
+  %2273 = fdiv float %2269, %2272
+  %2274 = fdiv float %2270, %2272
+  %2275 = fdiv float %2271, %2272
+  %2276 = fsub float -0.000000e+00, %2268
+  %2277 = call float @dx.op.binary.f32(i32 35, float %2276, float 0.000000e+00), !dx.precise !23
+  %2278 = fadd float %2273, %2277
+  %2279 = fadd float %2274, %2277
+  %2280 = fadd float %2275, %2277
+  %2281 = call float @dx.op.binary.f32(i32 35, float %2278, float 0x3810000000000000), !dx.precise !23
+  %2282 = call float @dx.op.binary.f32(i32 35, float %2279, float 0x3810000000000000), !dx.precise !23
+  %2283 = call float @dx.op.binary.f32(i32 35, float %2280, float 0x3810000000000000), !dx.precise !23
+  br label %2288
 ; <label>:2284
-  %2285 = call float @dx.op.binary.f32(i32 36, float %2270, float %2271), !dx.precise !23
-  %2286 = call float @dx.op.binary.f32(i32 36, float %2269, float %2285), !dx.precise !23
-  %2287 = fsub float %2269, %2286
-  %2288 = fsub float %2270, %2286
-  %2289 = fsub float %2271, %2286
-  %2290 = fsub float 1.000000e+00, %2286
-  %2291 = fdiv float %2287, %2290
-  %2292 = fdiv float %2288, %2290
-  %2293 = fdiv float %2289, %2290
-  %2294 = fsub float -0.000000e+00, %2286
-  %2295 = call float @dx.op.binary.f32(i32 35, float %2294, float 0.000000e+00), !dx.precise !23
-  %2296 = fadd float %2291, %2295
-  %2297 = fadd float %2292, %2295
-  %2298 = fadd float %2293, %2295
-  %2299 = call float @dx.op.binary.f32(i32 35, float %2296, float 0x3810000000000000), !dx.precise !23
-  %2300 = call float @dx.op.binary.f32(i32 35, float %2297, float 0x3810000000000000), !dx.precise !23
-  %2301 = call float @dx.op.binary.f32(i32 35, float %2298, float 0x3810000000000000), !dx.precise !23
-  br label %2306
-; <label>:2302
-  %2303 = call float @dx.op.binary.f32(i32 35, float %2269, float 0x3810000000000000), !dx.precise !23
-  %2304 = call float @dx.op.binary.f32(i32 35, float %2270, float 0x3810000000000000), !dx.precise !23
-  %2305 = call float @dx.op.binary.f32(i32 35, float %2271, float 0x3810000000000000), !dx.precise !23
-  br label %2306
-; <label>:2306
-  %2307 = phi float [ %2299, %2284 ], [ %2269, %2278 ], [ %2303, %2302 ]
-  %2308 = phi float [ %2300, %2284 ], [ %2270, %2278 ], [ %2304, %2302 ]
-  %2309 = phi float [ %2301, %2284 ], [ %2271, %2278 ], [ %2305, %2302 ]
-  %2310 = fmul float %2140, %2150
-  %2311 = call float @dx.op.unary.f32(i32 21, float %2113), !dx.precise !23
-  %2312 = fsub float 1.000000e+00, %2311
-  %2313 = fdiv float %2310, %2312
-  %2314 = fcmp olt float %2307, %2308
-  br i1 %2314, label %2315, label %2316
-; <label>:2315
-  br label %2316
-; <label>:2316
-  %2317 = phi float [ 0xC001948840000000, %2315 ], [ 0x4008BE1FE0000000, %2306 ]
-  %2318 = phi float [ 0x3FF6801160000000, %2315 ], [ 0xBFCEF7E420000000, %2306 ]
-  %2319 = phi float [ 0x3FA312CA40000000, %2315 ], [ 0xBFAB5DBE00000000, %2306 ]
-  %2320 = phi float [ 0x4008BE1FE0000000, %2315 ], [ 0xC001948840000000, %2306 ]
-  %2321 = phi float [ 0xBFCEF7E420000000, %2315 ], [ 0x3FF6801160000000, %2306 ]
-  %2322 = phi float [ 0xBFAB5DBE00000000, %2315 ], [ 0x3FA312CA40000000, %2306 ]
-  %2323 = phi float [ %2308, %2315 ], [ %2307, %2306 ]
-  %2324 = phi float [ %2307, %2315 ], [ %2308, %2306 ]
-  %2325 = phi float [ 0x3FD34EA860000000, %2315 ], [ 0x3FE658ABA0000000, %2306 ]
-  %2326 = phi float [ 0x3FE658ABA0000000, %2315 ], [ 0x3FD34EA860000000, %2306 ]
-  %2327 = fcmp olt float %2323, %2309
-  br i1 %2327, label %2328, label %2329
-; <label>:2328
-  br label %2329
-; <label>:2329
-  %2330 = phi float [ 0x3FBACD0EC0000000, %2328 ], [ %2317, %2316 ]
-  %2331 = phi float [ 0xBFC508A8A0000000, %2328 ], [ %2318, %2316 ]
-  %2332 = phi float [ 0x3FF04257C0000000, %2328 ], [ %2319, %2316 ]
-  %2333 = phi float [ %2317, %2328 ], [ 0x3FBACD0EC0000000, %2316 ]
-  %2334 = phi float [ %2318, %2328 ], [ 0xBFC508A8A0000000, %2316 ]
-  %2335 = phi float [ %2319, %2328 ], [ 0x3FF04257C0000000, %2316 ]
-  %2336 = phi float [ %2309, %2328 ], [ %2323, %2316 ]
-  %2337 = phi float [ %2323, %2328 ], [ %2309, %2316 ]
-  %2338 = phi float [ 0.000000e+00, %2328 ], [ %2325, %2316 ]
-  %2339 = phi float [ %2325, %2328 ], [ 0.000000e+00, %2316 ]
-  %2340 = fdiv float 1.000000e+00, %2336
-  %2341 = fmul float %2324, %2340
-  %2342 = fmul float %2337, %2340
-  %2343 = fmul float %2326, %2341
-  %2344 = fadd float %2338, %2343
-  %2345 = fmul float %2339, %2342
-  %2346 = fadd float %2345, %2344
-  %2347 = fmul float %2336, %2346
-  %2348 = fcmp ogt float %2347, 0x39B4484C00000000
-  %2349 = fcmp olt float %2347, 0x46293E5940000000
-  %2350 = and i1 %2348, %2349
-  br i1 %2350, label %2351, label %2353
-; <label>:2351
-  %2352 = call float @dx.op.unary.f32(i32 23, float %2347), !dx.precise !23
-  br label %2357
-; <label>:2353
-  %2354 = call float @dx.op.unary.f32(i32 23, float %2346), !dx.precise !23
-  %2355 = call float @dx.op.unary.f32(i32 23, float %2336), !dx.precise !23
-  %2356 = fadd float %2354, %2355
-  br label %2357
+  %2285 = call float @dx.op.binary.f32(i32 35, float %2251, float 0x3810000000000000), !dx.precise !23
+  %2286 = call float @dx.op.binary.f32(i32 35, float %2252, float 0x3810000000000000), !dx.precise !23
+  %2287 = call float @dx.op.binary.f32(i32 35, float %2253, float 0x3810000000000000), !dx.precise !23
+  br label %2288
+; <label>:2288
+  %2289 = phi float [ %2281, %2266 ], [ %2251, %2260 ], [ %2285, %2284 ]
+  %2290 = phi float [ %2282, %2266 ], [ %2252, %2260 ], [ %2286, %2284 ]
+  %2291 = phi float [ %2283, %2266 ], [ %2253, %2260 ], [ %2287, %2284 ]
+  %2292 = fmul float %2122, %2132
+  %2293 = call float @dx.op.unary.f32(i32 21, float %2095), !dx.precise !23
+  %2294 = fsub float 1.000000e+00, %2293
+  %2295 = fdiv float %2292, %2294
+  %2296 = fcmp olt float %2289, %2290
+  br i1 %2296, label %2297, label %2298
+; <label>:2297
+  br label %2298
+; <label>:2298
+  %2299 = phi float [ 0xC001948840000000, %2297 ], [ 0x4008BE1FE0000000, %2288 ]
+  %2300 = phi float [ 0x3FF6801160000000, %2297 ], [ 0xBFCEF7E420000000, %2288 ]
+  %2301 = phi float [ 0x3FA312CA40000000, %2297 ], [ 0xBFAB5DBE00000000, %2288 ]
+  %2302 = phi float [ 0x4008BE1FE0000000, %2297 ], [ 0xC001948840000000, %2288 ]
+  %2303 = phi float [ 0xBFCEF7E420000000, %2297 ], [ 0x3FF6801160000000, %2288 ]
+  %2304 = phi float [ 0xBFAB5DBE00000000, %2297 ], [ 0x3FA312CA40000000, %2288 ]
+  %2305 = phi float [ %2290, %2297 ], [ %2289, %2288 ]
+  %2306 = phi float [ %2289, %2297 ], [ %2290, %2288 ]
+  %2307 = phi float [ 0x3FD34EA860000000, %2297 ], [ 0x3FE658ABA0000000, %2288 ]
+  %2308 = phi float [ 0x3FE658ABA0000000, %2297 ], [ 0x3FD34EA860000000, %2288 ]
+  %2309 = fcmp olt float %2305, %2291
+  br i1 %2309, label %2310, label %2311
+; <label>:2310
+  br label %2311
+; <label>:2311
+  %2312 = phi float [ 0x3FBACD0EC0000000, %2310 ], [ %2299, %2298 ]
+  %2313 = phi float [ 0xBFC508A8A0000000, %2310 ], [ %2300, %2298 ]
+  %2314 = phi float [ 0x3FF04257C0000000, %2310 ], [ %2301, %2298 ]
+  %2315 = phi float [ %2299, %2310 ], [ 0x3FBACD0EC0000000, %2298 ]
+  %2316 = phi float [ %2300, %2310 ], [ 0xBFC508A8A0000000, %2298 ]
+  %2317 = phi float [ %2301, %2310 ], [ 0x3FF04257C0000000, %2298 ]
+  %2318 = phi float [ %2291, %2310 ], [ %2305, %2298 ]
+  %2319 = phi float [ %2305, %2310 ], [ %2291, %2298 ]
+  %2320 = phi float [ 0.000000e+00, %2310 ], [ %2307, %2298 ]
+  %2321 = phi float [ %2307, %2310 ], [ 0.000000e+00, %2298 ]
+  %2322 = fdiv float 1.000000e+00, %2318
+  %2323 = fmul float %2306, %2322
+  %2324 = fmul float %2319, %2322
+  %2325 = fmul float %2308, %2323
+  %2326 = fadd float %2320, %2325
+  %2327 = fmul float %2321, %2324
+  %2328 = fadd float %2327, %2326
+  %2329 = fmul float %2318, %2328
+  %2330 = fcmp ogt float %2329, 0x39B4484C00000000
+  %2331 = fcmp olt float %2329, 0x46293E5940000000
+  %2332 = and i1 %2330, %2331
+  br i1 %2332, label %2333, label %2335
+; <label>:2333
+  %2334 = call float @dx.op.unary.f32(i32 23, float %2329), !dx.precise !23
+  br label %2339
+; <label>:2335
+  %2336 = call float @dx.op.unary.f32(i32 23, float %2328), !dx.precise !23
+  %2337 = call float @dx.op.unary.f32(i32 23, float %2318), !dx.precise !23
+  %2338 = fadd float %2336, %2337
+  br label %2339
+; <label>:2339
+  %2340 = phi float [ %2334, %2333 ], [ %2338, %2335 ]
+  %2341 = call float @dx.op.unary.f32(i32 23, float %2293), !dx.precise !23
+  %2342 = call float @dx.op.unary.f32(i32 23, float %2294), !dx.precise !23
+  %2343 = fsub float %2341, %2342
+  %2344 = fmul float %2295, %2340
+  %2345 = fadd float %2344, %2343
+  %2346 = call float @dx.op.unary.f32(i32 6, float %2345), !dx.precise !23
+  %2347 = fsub float -0.000000e+00, %2346
+  %2348 = call float @dx.op.unary.f32(i32 21, float %2347), !dx.precise !23
+  %2349 = fadd float %2348, 1.000000e+00
+  %2350 = fdiv float 1.000000e+00, %2349
+  %2351 = fmul float %2348, %2350
+  %2352 = fcmp oge float %2345, 0.000000e+00
+  %2353 = select i1 %2352, float %2350, float %2351
+  %2354 = fcmp oeq float %2353, 0.000000e+00
+  %2355 = fcmp oeq float %2353, 1.000000e+00
+  %2356 = or i1 %2354, %2355
+  br i1 %2356, label %2357, label %2359
 ; <label>:2357
-  %2358 = phi float [ %2352, %2351 ], [ %2356, %2353 ]
-  %2359 = call float @dx.op.unary.f32(i32 23, float %2311), !dx.precise !23
-  %2360 = call float @dx.op.unary.f32(i32 23, float %2312), !dx.precise !23
-  %2361 = fsub float %2359, %2360
-  %2362 = fmul float %2313, %2358
-  %2363 = fadd float %2362, %2361
-  %2364 = call float @dx.op.unary.f32(i32 6, float %2363), !dx.precise !23
-  %2365 = fsub float -0.000000e+00, %2364
-  %2366 = call float @dx.op.unary.f32(i32 21, float %2365), !dx.precise !23
-  %2367 = fadd float %2366, 1.000000e+00
-  %2368 = fdiv float 1.000000e+00, %2367
-  %2369 = fmul float %2366, %2368
-  %2370 = fcmp oge float %2363, 0.000000e+00
-  %2371 = select i1 %2370, float %2368, float %2369
-  %2372 = fcmp oeq float %2371, 0.000000e+00
-  %2373 = fcmp oeq float %2371, 1.000000e+00
-  %2374 = or i1 %2372, %2373
-  br i1 %2374, label %2375, label %2377
-; <label>:2375
-  %2376 = fmul float %2106, %2371
-  br label %2709
-; <label>:2377
-  %2378 = select i1 %2370, float %2369, float %2368
-  %2379 = fmul float %2313, %2378
-  %2380 = fcmp oge float %2341, 0x3810000000000000
-  %2381 = fcmp oge float %2342, 0x3810000000000000
-  %2382 = and i1 %2380, %2381
-  br i1 %2382, label %2383, label %2386
-; <label>:2383
-  %2384 = call float @dx.op.unary.f32(i32 23, float %2341), !dx.precise !23
-  %2385 = call float @dx.op.unary.f32(i32 23, float %2342), !dx.precise !23
-  br label %2392
+  %2358 = fmul float %2088, %2353
+  br label %2691
+; <label>:2359
+  %2360 = select i1 %2352, float %2351, float %2350
+  %2361 = fmul float %2295, %2360
+  %2362 = fcmp oge float %2323, 0x3810000000000000
+  %2363 = fcmp oge float %2324, 0x3810000000000000
+  %2364 = and i1 %2362, %2363
+  br i1 %2364, label %2365, label %2368
+; <label>:2365
+  %2366 = call float @dx.op.unary.f32(i32 23, float %2323), !dx.precise !23
+  %2367 = call float @dx.op.unary.f32(i32 23, float %2324), !dx.precise !23
+  br label %2374
+; <label>:2368
+  %2369 = call float @dx.op.unary.f32(i32 23, float %2306), !dx.precise !23
+  %2370 = call float @dx.op.unary.f32(i32 23, float %2319), !dx.precise !23
+  %2371 = call float @dx.op.unary.f32(i32 23, float %2318), !dx.precise !23
+  %2372 = fsub float %2369, %2371
+  %2373 = fsub float %2370, %2371
+  br label %2374
+; <label>:2374
+  %2375 = phi float [ %2366, %2365 ], [ %2372, %2368 ]
+  %2376 = phi float [ %2367, %2365 ], [ %2373, %2368 ]
+  %2377 = fmul float %2361, %2375
+  %2378 = fmul float %2361, %2376
+  %2379 = call float @dx.op.unary.f32(i32 21, float %2377), !dx.precise !23
+  %2380 = call float @dx.op.unary.f32(i32 21, float %2378), !dx.precise !23
+  %2381 = fmul float %2308, %2379
+  %2382 = fadd float %2320, %2381
+  %2383 = fmul float %2321, %2380
+  %2384 = fadd float %2382, %2383
+  %2385 = fcmp ogt float %2384, 0x3BC79CA100000000
+  br i1 %2385, label %2386, label %2403, !dx.controlflow.hints !33
 ; <label>:2386
-  %2387 = call float @dx.op.unary.f32(i32 23, float %2324), !dx.precise !23
-  %2388 = call float @dx.op.unary.f32(i32 23, float %2337), !dx.precise !23
-  %2389 = call float @dx.op.unary.f32(i32 23, float %2336), !dx.precise !23
-  %2390 = fsub float %2387, %2389
-  %2391 = fsub float %2388, %2389
-  br label %2392
-; <label>:2392
-  %2393 = phi float [ %2384, %2383 ], [ %2390, %2386 ]
-  %2394 = phi float [ %2385, %2383 ], [ %2391, %2386 ]
-  %2395 = fmul float %2379, %2393
-  %2396 = fmul float %2379, %2394
-  %2397 = call float @dx.op.unary.f32(i32 21, float %2395), !dx.precise !23
-  %2398 = call float @dx.op.unary.f32(i32 21, float %2396), !dx.precise !23
-  %2399 = fmul float %2326, %2397
-  %2400 = fadd float %2338, %2399
-  %2401 = fmul float %2339, %2398
-  %2402 = fadd float %2400, %2401
-  %2403 = fcmp ogt float %2402, 0x3BC79CA100000000
-  br i1 %2403, label %2404, label %2421, !dx.controlflow.hints !33
-; <label>:2404
-  %2405 = fdiv float %2371, %2402
-  %2406 = fmul float %2320, %2397
-  %2407 = fmul float %2321, %2397
-  %2408 = fmul float %2322, %2397
-  %2409 = fadd float %2330, %2406
-  %2410 = fadd float %2331, %2407
-  %2411 = fadd float %2332, %2408
-  %2412 = fmul float %2333, %2398
-  %2413 = fmul float %2334, %2398
-  %2414 = fmul float %2335, %2398
-  %2415 = fadd float %2409, %2412
-  %2416 = fadd float %2410, %2413
-  %2417 = fadd float %2411, %2414
-  %2418 = fmul float %2415, %2405
-  %2419 = fmul float %2416, %2405
-  %2420 = fmul float %2417, %2405
-  br label %2477
-; <label>:2421
-  %2422 = fcmp ogt float %2338, 0.000000e+00
-  br i1 %2422, label %2423, label %2425
-; <label>:2423
-  %2424 = call float @dx.op.unary.f32(i32 23, float %2338), !dx.precise !23
-  br label %2425
-; <label>:2425
-  %2426 = phi float [ %2424, %2423 ], [ 0xC7EFFFFFE0000000, %2421 ]
-  %2427 = call float @dx.op.unary.f32(i32 23, float %2326), !dx.precise !23
-  %2428 = fcmp ogt float %2339, 0.000000e+00
-  br i1 %2428, label %2429, label %2431
-; <label>:2429
-  %2430 = call float @dx.op.unary.f32(i32 23, float %2339), !dx.precise !23
-  br label %2431
-; <label>:2431
-  %2432 = phi float [ %2430, %2429 ], [ 0xC7EFFFFFE0000000, %2425 ]
-  %2433 = fadd float %2426, 0.000000e+00
-  %2434 = fadd float %2395, %2427
-  %2435 = fadd float %2396, %2432
-  %2436 = call float @dx.op.binary.f32(i32 35, float %2434, float %2435), !dx.precise !23
-  %2437 = call float @dx.op.binary.f32(i32 35, float %2433, float %2436), !dx.precise !23
-  %2438 = fsub float %2433, %2437
-  %2439 = fsub float %2434, %2437
-  %2440 = fsub float %2435, %2437
+  %2387 = fdiv float %2353, %2384
+  %2388 = fmul float %2302, %2379
+  %2389 = fmul float %2303, %2379
+  %2390 = fmul float %2304, %2379
+  %2391 = fadd float %2312, %2388
+  %2392 = fadd float %2313, %2389
+  %2393 = fadd float %2314, %2390
+  %2394 = fmul float %2315, %2380
+  %2395 = fmul float %2316, %2380
+  %2396 = fmul float %2317, %2380
+  %2397 = fadd float %2391, %2394
+  %2398 = fadd float %2392, %2395
+  %2399 = fadd float %2393, %2396
+  %2400 = fmul float %2397, %2387
+  %2401 = fmul float %2398, %2387
+  %2402 = fmul float %2399, %2387
+  br label %2459
+; <label>:2403
+  %2404 = fcmp ogt float %2320, 0.000000e+00
+  br i1 %2404, label %2405, label %2407
+; <label>:2405
+  %2406 = call float @dx.op.unary.f32(i32 23, float %2320), !dx.precise !23
+  br label %2407
+; <label>:2407
+  %2408 = phi float [ %2406, %2405 ], [ 0xC7EFFFFFE0000000, %2403 ]
+  %2409 = call float @dx.op.unary.f32(i32 23, float %2308), !dx.precise !23
+  %2410 = fcmp ogt float %2321, 0.000000e+00
+  br i1 %2410, label %2411, label %2413
+; <label>:2411
+  %2412 = call float @dx.op.unary.f32(i32 23, float %2321), !dx.precise !23
+  br label %2413
+; <label>:2413
+  %2414 = phi float [ %2412, %2411 ], [ 0xC7EFFFFFE0000000, %2407 ]
+  %2415 = fadd float %2408, 0.000000e+00
+  %2416 = fadd float %2377, %2409
+  %2417 = fadd float %2378, %2414
+  %2418 = call float @dx.op.binary.f32(i32 35, float %2416, float %2417), !dx.precise !23
+  %2419 = call float @dx.op.binary.f32(i32 35, float %2415, float %2418), !dx.precise !23
+  %2420 = fsub float %2415, %2419
+  %2421 = fsub float %2416, %2419
+  %2422 = fsub float %2417, %2419
+  %2423 = call float @dx.op.unary.f32(i32 21, float %2420), !dx.precise !23
+  %2424 = call float @dx.op.unary.f32(i32 21, float %2421), !dx.precise !23
+  %2425 = call float @dx.op.unary.f32(i32 21, float %2422), !dx.precise !23
+  %2426 = fadd float %2423, %2424
+  %2427 = fadd float %2426, %2425
+  %2428 = call float @dx.op.binary.f32(i32 36, float %2345, float 0.000000e+00), !dx.precise !23
+  %2429 = call float @dx.op.unary.f32(i32 23, float %2349), !dx.precise !23
+  %2430 = fsub float %2428, %2429
+  %2431 = fadd float %2430, 0.000000e+00
+  %2432 = fadd float %2377, %2430
+  %2433 = fadd float %2378, %2430
+  %2434 = fsub float %2431, %2419
+  %2435 = fsub float %2432, %2419
+  %2436 = fsub float %2433, %2419
+  %2437 = call float @dx.op.unary.f32(i32 23, float %2427), !dx.precise !23
+  %2438 = fsub float %2434, %2437
+  %2439 = fsub float %2435, %2437
+  %2440 = fsub float %2436, %2437
   %2441 = call float @dx.op.unary.f32(i32 21, float %2438), !dx.precise !23
   %2442 = call float @dx.op.unary.f32(i32 21, float %2439), !dx.precise !23
   %2443 = call float @dx.op.unary.f32(i32 21, float %2440), !dx.precise !23
-  %2444 = fadd float %2441, %2442
-  %2445 = fadd float %2444, %2443
-  %2446 = call float @dx.op.binary.f32(i32 36, float %2363, float 0.000000e+00), !dx.precise !23
-  %2447 = call float @dx.op.unary.f32(i32 23, float %2367), !dx.precise !23
-  %2448 = fsub float %2446, %2447
-  %2449 = fadd float %2448, 0.000000e+00
-  %2450 = fadd float %2395, %2448
-  %2451 = fadd float %2396, %2448
-  %2452 = fsub float %2449, %2437
-  %2453 = fsub float %2450, %2437
-  %2454 = fsub float %2451, %2437
-  %2455 = call float @dx.op.unary.f32(i32 23, float %2445), !dx.precise !23
-  %2456 = fsub float %2452, %2455
-  %2457 = fsub float %2453, %2455
-  %2458 = fsub float %2454, %2455
-  %2459 = call float @dx.op.unary.f32(i32 21, float %2456), !dx.precise !23
-  %2460 = call float @dx.op.unary.f32(i32 21, float %2457), !dx.precise !23
-  %2461 = call float @dx.op.unary.f32(i32 21, float %2458), !dx.precise !23
-  %2462 = fmul float %2330, %2459
-  %2463 = fmul float %2331, %2459
-  %2464 = fmul float %2332, %2459
-  %2465 = fmul float %2320, %2460
-  %2466 = fmul float %2321, %2460
-  %2467 = fmul float %2322, %2460
-  %2468 = fadd float %2462, %2465
-  %2469 = fadd float %2463, %2466
-  %2470 = fadd float %2464, %2467
-  %2471 = fmul float %2333, %2461
-  %2472 = fmul float %2334, %2461
-  %2473 = fmul float %2335, %2461
-  %2474 = fadd float %2468, %2471
-  %2475 = fadd float %2469, %2472
-  %2476 = fadd float %2470, %2473
-  br label %2477
-; <label>:2477
-  %2478 = phi float [ %2418, %2404 ], [ %2474, %2431 ]
-  %2479 = phi float [ %2419, %2404 ], [ %2475, %2431 ]
-  %2480 = phi float [ %2420, %2404 ], [ %2476, %2431 ]
-  %2481 = call float @dx.op.binary.f32(i32 35, float %2479, float %2480), !dx.precise !23
-  %2482 = call float @dx.op.binary.f32(i32 35, float %2478, float %2481), !dx.precise !23
-  %2483 = fsub float %2482, %2371
-  %2484 = fcmp ogt float %2483, 0.000000e+00
-  br i1 %2484, label %2485, label %2690, !dx.controlflow.hints !34
-; <label>:2485
-  %2486 = fsub float 1.000000e+00, %2371
-  %2487 = call float @dx.op.binary.f32(i32 35, float %2486, float 0.000000e+00), !dx.precise !23
-  %2488 = fcmp ogt float %2487, 0.000000e+00
-  br i1 %2488, label %2489, label %2499
-; <label>:2489
-  %2490 = call float @dx.op.binary.f32(i32 35, float %2483, float %2487), !dx.precise !23
-  %2491 = fdiv float %2483, %2490
-  %2492 = fdiv float %2487, %2490
-  %2493 = fmul float %2487, %2491
-  %2494 = fmul float %2491, %2491
-  %2495 = fmul float %2492, %2492
-  %2496 = fadd float %2494, %2495
-  %2497 = call float @dx.op.unary.f32(i32 25, float %2496), !dx.precise !23
-  %2498 = fmul float %2493, %2497
-  br label %2499
-; <label>:2499
-  %2500 = phi float [ %2498, %2489 ], [ 0.000000e+00, %2485 ]
-  %2501 = call float @dx.op.binary.f32(i32 35, float %2371, float 0x380B38FB80000000), !dx.precise !23
-  %2502 = fdiv float 1.000000e+00, %2501
-  %2503 = fmul float %2500, %2502
-  %2504 = fadd float %2503, 1.000000e+00
-  %2505 = fmul float %2371, 0x3F1A36E2E0000000
-  %2506 = fcmp ogt float %2483, %2505
-  %2507 = fcmp ogt float %2371, 0x3D71979980000000
-  %2508 = and i1 %2507, %2506
-  br i1 %2508, label %2509, label %2518
-; <label>:2509
-  %2510 = call float @dx.op.binary.f32(i32 35, float %2504, float 0x3D71979980000000), !dx.precise !23
-  %2511 = call float @dx.op.unary.f32(i32 23, float %2510), !dx.precise !23
-  %2512 = fmul float %2482, %2502
-  %2513 = call float @dx.op.unary.f32(i32 23, float %2512), !dx.precise !23
-  %2514 = call float @dx.op.binary.f32(i32 35, float %2513, float 0x3E7AD7F2A0000000), !dx.precise !23
-  %2515 = fdiv float %2511, %2514
-  %2516 = call float @dx.op.binary.f32(i32 35, float %2515, float 0.000000e+00), !dx.precise !23
-  %2517 = call float @dx.op.binary.f32(i32 36, float %2516, float 1.000000e+00), !dx.precise !23
-  br label %2521
-; <label>:2518
-  %2519 = fdiv float %2500, %2483
-  %2520 = call float @dx.op.unary.f32(i32 7, float %2519), !dx.precise !23
-  br label %2521
-; <label>:2521
-  %2522 = phi float [ %2517, %2509 ], [ %2520, %2518 ]
-  %2523 = fmul float %2395, %2522
-  %2524 = fmul float %2396, %2522
-  %2525 = call float @dx.op.unary.f32(i32 21, float %2523), !dx.precise !23
-  %2526 = call float @dx.op.unary.f32(i32 21, float %2524), !dx.precise !23
-  %2527 = fmul float %2326, %2525
-  %2528 = fadd float %2338, %2527
-  %2529 = fmul float %2339, %2526
-  %2530 = fadd float %2528, %2529
-  %2531 = fcmp ogt float %2530, 0x3BC79CA100000000
-  br i1 %2531, label %2532, label %2603, !dx.controlflow.hints !35
-; <label>:2532
-  %2533 = fmul float %2320, %2525
-  %2534 = fmul float %2321, %2525
-  %2535 = fmul float %2322, %2525
-  %2536 = fadd float %2330, %2533
-  %2537 = fadd float %2331, %2534
-  %2538 = fadd float %2332, %2535
-  %2539 = fmul float %2333, %2526
-  %2540 = fmul float %2334, %2526
-  %2541 = fmul float %2335, %2526
-  %2542 = fadd float %2536, %2539
-  %2543 = fadd float %2537, %2540
-  %2544 = fadd float %2538, %2541
-  %2545 = fmul float %2504, %2530
-  %2546 = fsub float %2542, %2545
-  %2547 = fsub float %2543, %2545
-  %2548 = fsub float %2544, %2545
-  %2549 = fcmp ogt float %2547, %2546
-  %2550 = select i1 %2549, float %2547, float %2546
-  %2551 = select i1 %2549, float %2321, float %2320
-  %2552 = select i1 %2549, float %2334, float %2333
-  %2553 = fcmp ogt float %2548, %2550
-  %2554 = select i1 %2553, float %2548, float %2550
-  %2555 = select i1 %2553, float %2322, float %2551
-  %2556 = select i1 %2553, float %2335, float %2552
-  %2557 = fmul float %2326, %2504
+  %2444 = fmul float %2312, %2441
+  %2445 = fmul float %2313, %2441
+  %2446 = fmul float %2314, %2441
+  %2447 = fmul float %2302, %2442
+  %2448 = fmul float %2303, %2442
+  %2449 = fmul float %2304, %2442
+  %2450 = fadd float %2444, %2447
+  %2451 = fadd float %2445, %2448
+  %2452 = fadd float %2446, %2449
+  %2453 = fmul float %2315, %2443
+  %2454 = fmul float %2316, %2443
+  %2455 = fmul float %2317, %2443
+  %2456 = fadd float %2450, %2453
+  %2457 = fadd float %2451, %2454
+  %2458 = fadd float %2452, %2455
+  br label %2459
+; <label>:2459
+  %2460 = phi float [ %2400, %2386 ], [ %2456, %2413 ]
+  %2461 = phi float [ %2401, %2386 ], [ %2457, %2413 ]
+  %2462 = phi float [ %2402, %2386 ], [ %2458, %2413 ]
+  %2463 = call float @dx.op.binary.f32(i32 35, float %2461, float %2462), !dx.precise !23
+  %2464 = call float @dx.op.binary.f32(i32 35, float %2460, float %2463), !dx.precise !23
+  %2465 = fsub float %2464, %2353
+  %2466 = fcmp ogt float %2465, 0.000000e+00
+  br i1 %2466, label %2467, label %2672, !dx.controlflow.hints !34
+; <label>:2467
+  %2468 = fsub float 1.000000e+00, %2353
+  %2469 = call float @dx.op.binary.f32(i32 35, float %2468, float 0.000000e+00), !dx.precise !23
+  %2470 = fcmp ogt float %2469, 0.000000e+00
+  br i1 %2470, label %2471, label %2481
+; <label>:2471
+  %2472 = call float @dx.op.binary.f32(i32 35, float %2465, float %2469), !dx.precise !23
+  %2473 = fdiv float %2465, %2472
+  %2474 = fdiv float %2469, %2472
+  %2475 = fmul float %2469, %2473
+  %2476 = fmul float %2473, %2473
+  %2477 = fmul float %2474, %2474
+  %2478 = fadd float %2476, %2477
+  %2479 = call float @dx.op.unary.f32(i32 25, float %2478), !dx.precise !23
+  %2480 = fmul float %2475, %2479
+  br label %2481
+; <label>:2481
+  %2482 = phi float [ %2480, %2471 ], [ 0.000000e+00, %2467 ]
+  %2483 = call float @dx.op.binary.f32(i32 35, float %2353, float 0x380B38FB80000000), !dx.precise !23
+  %2484 = fdiv float 1.000000e+00, %2483
+  %2485 = fmul float %2482, %2484
+  %2486 = fadd float %2485, 1.000000e+00
+  %2487 = fmul float %2353, 0x3F1A36E2E0000000
+  %2488 = fcmp ogt float %2465, %2487
+  %2489 = fcmp ogt float %2353, 0x3D71979980000000
+  %2490 = and i1 %2489, %2488
+  br i1 %2490, label %2491, label %2500
+; <label>:2491
+  %2492 = call float @dx.op.binary.f32(i32 35, float %2486, float 0x3D71979980000000), !dx.precise !23
+  %2493 = call float @dx.op.unary.f32(i32 23, float %2492), !dx.precise !23
+  %2494 = fmul float %2464, %2484
+  %2495 = call float @dx.op.unary.f32(i32 23, float %2494), !dx.precise !23
+  %2496 = call float @dx.op.binary.f32(i32 35, float %2495, float 0x3E7AD7F2A0000000), !dx.precise !23
+  %2497 = fdiv float %2493, %2496
+  %2498 = call float @dx.op.binary.f32(i32 35, float %2497, float 0.000000e+00), !dx.precise !23
+  %2499 = call float @dx.op.binary.f32(i32 36, float %2498, float 1.000000e+00), !dx.precise !23
+  br label %2503
+; <label>:2500
+  %2501 = fdiv float %2482, %2465
+  %2502 = call float @dx.op.unary.f32(i32 7, float %2501), !dx.precise !23
+  br label %2503
+; <label>:2503
+  %2504 = phi float [ %2499, %2491 ], [ %2502, %2500 ]
+  %2505 = fmul float %2377, %2504
+  %2506 = fmul float %2378, %2504
+  %2507 = call float @dx.op.unary.f32(i32 21, float %2505), !dx.precise !23
+  %2508 = call float @dx.op.unary.f32(i32 21, float %2506), !dx.precise !23
+  %2509 = fmul float %2308, %2507
+  %2510 = fadd float %2320, %2509
+  %2511 = fmul float %2321, %2508
+  %2512 = fadd float %2510, %2511
+  %2513 = fcmp ogt float %2512, 0x3BC79CA100000000
+  br i1 %2513, label %2514, label %2585, !dx.controlflow.hints !35
+; <label>:2514
+  %2515 = fmul float %2302, %2507
+  %2516 = fmul float %2303, %2507
+  %2517 = fmul float %2304, %2507
+  %2518 = fadd float %2312, %2515
+  %2519 = fadd float %2313, %2516
+  %2520 = fadd float %2314, %2517
+  %2521 = fmul float %2315, %2508
+  %2522 = fmul float %2316, %2508
+  %2523 = fmul float %2317, %2508
+  %2524 = fadd float %2518, %2521
+  %2525 = fadd float %2519, %2522
+  %2526 = fadd float %2520, %2523
+  %2527 = fmul float %2486, %2512
+  %2528 = fsub float %2524, %2527
+  %2529 = fsub float %2525, %2527
+  %2530 = fsub float %2526, %2527
+  %2531 = fcmp ogt float %2529, %2528
+  %2532 = select i1 %2531, float %2529, float %2528
+  %2533 = select i1 %2531, float %2303, float %2302
+  %2534 = select i1 %2531, float %2316, float %2315
+  %2535 = fcmp ogt float %2530, %2532
+  %2536 = select i1 %2535, float %2530, float %2532
+  %2537 = select i1 %2535, float %2304, float %2533
+  %2538 = select i1 %2535, float %2317, float %2534
+  %2539 = fmul float %2308, %2486
+  %2540 = fsub float %2537, %2539
+  %2541 = fmul float %2321, %2486
+  %2542 = fsub float %2538, %2541
+  %2543 = fmul float %2377, %2507
+  %2544 = fmul float %2378, %2508
+  %2545 = fmul float %2543, %2540
+  %2546 = fmul float %2544, %2542
+  %2547 = fadd float %2545, %2546
+  %2548 = fmul float %2377, %2543
+  %2549 = fmul float %2548, %2540
+  %2550 = fmul float %2378, %2544
+  %2551 = fmul float %2550, %2542
+  %2552 = fadd float %2549, %2551
+  %2553 = fcmp ogt float %2547, 0.000000e+00
+  br i1 %2553, label %2554, label %2585
+; <label>:2554
+  %2555 = fmul float %2547, %2547
+  %2556 = fmul float %2536, 2.000000e+00
+  %2557 = fmul float %2556, %2552
   %2558 = fsub float %2555, %2557
-  %2559 = fmul float %2339, %2504
-  %2560 = fsub float %2556, %2559
-  %2561 = fmul float %2395, %2525
-  %2562 = fmul float %2396, %2526
-  %2563 = fmul float %2561, %2558
-  %2564 = fmul float %2562, %2560
-  %2565 = fadd float %2563, %2564
-  %2566 = fmul float %2395, %2561
-  %2567 = fmul float %2566, %2558
-  %2568 = fmul float %2396, %2562
-  %2569 = fmul float %2568, %2560
-  %2570 = fadd float %2567, %2569
-  %2571 = fcmp ogt float %2565, 0.000000e+00
-  br i1 %2571, label %2572, label %2603
-; <label>:2572
-  %2573 = fmul float %2565, %2565
-  %2574 = fmul float %2554, 2.000000e+00
-  %2575 = fmul float %2574, %2570
-  %2576 = fsub float %2573, %2575
-  %2577 = fcmp ult float %2576, 0.000000e+00
-  br i1 %2577, label %2596, label %2578
+  %2559 = fcmp ult float %2558, 0.000000e+00
+  br i1 %2559, label %2578, label %2560
+; <label>:2560
+  %2561 = call float @dx.op.unary.f32(i32 24, float %2558), !dx.precise !23
+  %2562 = fadd float %2547, %2561
+  %2563 = fcmp ogt float %2536, 0.000000e+00
+  %2564 = fcmp olt float %2552, 0.000000e+00
+  %2565 = and i1 %2563, %2564
+  br i1 %2565, label %2566, label %2571
+; <label>:2566
+  %2567 = fmul float %2547, 2.000000e+00
+  %2568 = call float @dx.op.binary.f32(i32 35, float %2561, float 0x39B4484C00000000), !dx.precise !23
+  %2569 = fdiv float %2567, %2568
+  %2570 = call float @dx.op.unary.f32(i32 7, float %2569), !dx.precise !23
+  br label %2571
+; <label>:2571
+  %2572 = phi float [ %2570, %2566 ], [ 1.000000e+00, %2560 ]
+  %2573 = fcmp ogt float %2562, 0x39B4484C00000000
+  br i1 %2573, label %2574, label %2581
+; <label>:2574
+  %2575 = fmul float %2536, 0x4007154760000000
+  %2576 = fmul float %2575, %2572
+  %2577 = fdiv float %2576, %2562
+  br label %2581
 ; <label>:2578
-  %2579 = call float @dx.op.unary.f32(i32 24, float %2576), !dx.precise !23
-  %2580 = fadd float %2565, %2579
-  %2581 = fcmp ogt float %2554, 0.000000e+00
-  %2582 = fcmp olt float %2570, 0.000000e+00
-  %2583 = and i1 %2581, %2582
-  br i1 %2583, label %2584, label %2589
-; <label>:2584
-  %2585 = fmul float %2565, 2.000000e+00
-  %2586 = call float @dx.op.binary.f32(i32 35, float %2579, float 0x39B4484C00000000), !dx.precise !23
-  %2587 = fdiv float %2585, %2586
-  %2588 = call float @dx.op.unary.f32(i32 7, float %2587), !dx.precise !23
-  br label %2589
-; <label>:2589
-  %2590 = phi float [ %2588, %2584 ], [ 1.000000e+00, %2578 ]
-  %2591 = fcmp ogt float %2580, 0x39B4484C00000000
-  br i1 %2591, label %2592, label %2599
-; <label>:2592
-  %2593 = fmul float %2554, 0x4007154760000000
-  %2594 = fmul float %2593, %2590
-  %2595 = fdiv float %2594, %2580
-  br label %2599
-; <label>:2596
-  %2597 = fmul float %2565, 0x3FF7154760000000
-  %2598 = fdiv float %2597, %2570
-  br label %2599
-; <label>:2599
-  %2600 = phi float [ %2598, %2596 ], [ %2595, %2592 ], [ 0.000000e+00, %2589 ]
-  %2601 = fsub float %2522, %2600
-  %2602 = call float @dx.op.unary.f32(i32 7, float %2601), !dx.precise !23
-  br label %2603
-; <label>:2603
-  %2604 = phi float [ %2602, %2599 ], [ %2522, %2532 ], [ %2522, %2521 ]
-  %2605 = fadd float %2604, -1.000000e+00
-  %2606 = fadd float %2605, 1.000000e+00
-  %2607 = fmul float %2395, %2606
-  %2608 = fmul float %2396, %2606
-  %2609 = call float @dx.op.unary.f32(i32 21, float %2607), !dx.precise !23
-  %2610 = call float @dx.op.unary.f32(i32 21, float %2608), !dx.precise !23
-  %2611 = fmul float %2326, %2609
-  %2612 = fadd float %2338, %2611
-  %2613 = fmul float %2339, %2610
-  %2614 = fadd float %2612, %2613
-  %2615 = fcmp ogt float %2614, 0x3BC79CA100000000
-  br i1 %2615, label %2616, label %2633, !dx.controlflow.hints !36
-; <label>:2616
-  %2617 = fdiv float %2371, %2614
-  %2618 = fmul float %2320, %2609
-  %2619 = fmul float %2321, %2609
-  %2620 = fmul float %2322, %2609
-  %2621 = fadd float %2330, %2618
-  %2622 = fadd float %2331, %2619
-  %2623 = fadd float %2332, %2620
-  %2624 = fmul float %2333, %2610
-  %2625 = fmul float %2334, %2610
-  %2626 = fmul float %2335, %2610
-  %2627 = fadd float %2621, %2624
-  %2628 = fadd float %2622, %2625
-  %2629 = fadd float %2623, %2626
-  %2630 = fmul float %2627, %2617
-  %2631 = fmul float %2628, %2617
-  %2632 = fmul float %2629, %2617
-  br label %2690
-; <label>:2633
-  %2634 = fcmp ogt float %2338, 0.000000e+00
-  br i1 %2634, label %2635, label %2637
-; <label>:2635
-  %2636 = call float @dx.op.unary.f32(i32 23, float %2338), !dx.precise !23
-  br label %2637
-; <label>:2637
-  %2638 = phi float [ %2636, %2635 ], [ 0xC7EFFFFFE0000000, %2633 ]
-  %2639 = call float @dx.op.unary.f32(i32 23, float %2326), !dx.precise !23
-  %2640 = fcmp ogt float %2339, 0.000000e+00
-  br i1 %2640, label %2641, label %2643
-; <label>:2641
-  %2642 = call float @dx.op.unary.f32(i32 23, float %2339), !dx.precise !23
-  br label %2643
-; <label>:2643
-  %2644 = phi float [ %2642, %2641 ], [ 0xC7EFFFFFE0000000, %2637 ]
-  %2645 = fmul float %2606, 0.000000e+00
-  %2646 = fadd float %2645, %2638
-  %2647 = fadd float %2607, %2639
-  %2648 = fadd float %2608, %2644
-  %2649 = call float @dx.op.binary.f32(i32 35, float %2647, float %2648), !dx.precise !23
-  %2650 = call float @dx.op.binary.f32(i32 35, float %2646, float %2649), !dx.precise !23
-  %2651 = fsub float %2646, %2650
-  %2652 = fsub float %2647, %2650
-  %2653 = fsub float %2648, %2650
+  %2579 = fmul float %2547, 0x3FF7154760000000
+  %2580 = fdiv float %2579, %2552
+  br label %2581
+; <label>:2581
+  %2582 = phi float [ %2580, %2578 ], [ %2577, %2574 ], [ 0.000000e+00, %2571 ]
+  %2583 = fsub float %2504, %2582
+  %2584 = call float @dx.op.unary.f32(i32 7, float %2583), !dx.precise !23
+  br label %2585
+; <label>:2585
+  %2586 = phi float [ %2584, %2581 ], [ %2504, %2514 ], [ %2504, %2503 ]
+  %2587 = fadd float %2586, -1.000000e+00
+  %2588 = fadd float %2587, 1.000000e+00
+  %2589 = fmul float %2377, %2588
+  %2590 = fmul float %2378, %2588
+  %2591 = call float @dx.op.unary.f32(i32 21, float %2589), !dx.precise !23
+  %2592 = call float @dx.op.unary.f32(i32 21, float %2590), !dx.precise !23
+  %2593 = fmul float %2308, %2591
+  %2594 = fadd float %2320, %2593
+  %2595 = fmul float %2321, %2592
+  %2596 = fadd float %2594, %2595
+  %2597 = fcmp ogt float %2596, 0x3BC79CA100000000
+  br i1 %2597, label %2598, label %2615, !dx.controlflow.hints !36
+; <label>:2598
+  %2599 = fdiv float %2353, %2596
+  %2600 = fmul float %2302, %2591
+  %2601 = fmul float %2303, %2591
+  %2602 = fmul float %2304, %2591
+  %2603 = fadd float %2312, %2600
+  %2604 = fadd float %2313, %2601
+  %2605 = fadd float %2314, %2602
+  %2606 = fmul float %2315, %2592
+  %2607 = fmul float %2316, %2592
+  %2608 = fmul float %2317, %2592
+  %2609 = fadd float %2603, %2606
+  %2610 = fadd float %2604, %2607
+  %2611 = fadd float %2605, %2608
+  %2612 = fmul float %2609, %2599
+  %2613 = fmul float %2610, %2599
+  %2614 = fmul float %2611, %2599
+  br label %2672
+; <label>:2615
+  %2616 = fcmp ogt float %2320, 0.000000e+00
+  br i1 %2616, label %2617, label %2619
+; <label>:2617
+  %2618 = call float @dx.op.unary.f32(i32 23, float %2320), !dx.precise !23
+  br label %2619
+; <label>:2619
+  %2620 = phi float [ %2618, %2617 ], [ 0xC7EFFFFFE0000000, %2615 ]
+  %2621 = call float @dx.op.unary.f32(i32 23, float %2308), !dx.precise !23
+  %2622 = fcmp ogt float %2321, 0.000000e+00
+  br i1 %2622, label %2623, label %2625
+; <label>:2623
+  %2624 = call float @dx.op.unary.f32(i32 23, float %2321), !dx.precise !23
+  br label %2625
+; <label>:2625
+  %2626 = phi float [ %2624, %2623 ], [ 0xC7EFFFFFE0000000, %2619 ]
+  %2627 = fmul float %2588, 0.000000e+00
+  %2628 = fadd float %2627, %2620
+  %2629 = fadd float %2589, %2621
+  %2630 = fadd float %2590, %2626
+  %2631 = call float @dx.op.binary.f32(i32 35, float %2629, float %2630), !dx.precise !23
+  %2632 = call float @dx.op.binary.f32(i32 35, float %2628, float %2631), !dx.precise !23
+  %2633 = fsub float %2628, %2632
+  %2634 = fsub float %2629, %2632
+  %2635 = fsub float %2630, %2632
+  %2636 = call float @dx.op.unary.f32(i32 21, float %2633), !dx.precise !23
+  %2637 = call float @dx.op.unary.f32(i32 21, float %2634), !dx.precise !23
+  %2638 = call float @dx.op.unary.f32(i32 21, float %2635), !dx.precise !23
+  %2639 = fadd float %2636, %2637
+  %2640 = fadd float %2639, %2638
+  %2641 = call float @dx.op.binary.f32(i32 36, float %2345, float 0.000000e+00), !dx.precise !23
+  %2642 = call float @dx.op.unary.f32(i32 23, float %2349), !dx.precise !23
+  %2643 = fsub float %2641, %2642
+  %2644 = fadd float %2627, %2643
+  %2645 = fadd float %2589, %2643
+  %2646 = fadd float %2590, %2643
+  %2647 = fsub float %2644, %2632
+  %2648 = fsub float %2645, %2632
+  %2649 = fsub float %2646, %2632
+  %2650 = call float @dx.op.unary.f32(i32 23, float %2640), !dx.precise !23
+  %2651 = fsub float %2647, %2650
+  %2652 = fsub float %2648, %2650
+  %2653 = fsub float %2649, %2650
   %2654 = call float @dx.op.unary.f32(i32 21, float %2651), !dx.precise !23
   %2655 = call float @dx.op.unary.f32(i32 21, float %2652), !dx.precise !23
   %2656 = call float @dx.op.unary.f32(i32 21, float %2653), !dx.precise !23
-  %2657 = fadd float %2654, %2655
-  %2658 = fadd float %2657, %2656
-  %2659 = call float @dx.op.binary.f32(i32 36, float %2363, float 0.000000e+00), !dx.precise !23
-  %2660 = call float @dx.op.unary.f32(i32 23, float %2367), !dx.precise !23
-  %2661 = fsub float %2659, %2660
-  %2662 = fadd float %2645, %2661
-  %2663 = fadd float %2607, %2661
-  %2664 = fadd float %2608, %2661
-  %2665 = fsub float %2662, %2650
-  %2666 = fsub float %2663, %2650
-  %2667 = fsub float %2664, %2650
-  %2668 = call float @dx.op.unary.f32(i32 23, float %2658), !dx.precise !23
-  %2669 = fsub float %2665, %2668
-  %2670 = fsub float %2666, %2668
-  %2671 = fsub float %2667, %2668
-  %2672 = call float @dx.op.unary.f32(i32 21, float %2669), !dx.precise !23
-  %2673 = call float @dx.op.unary.f32(i32 21, float %2670), !dx.precise !23
-  %2674 = call float @dx.op.unary.f32(i32 21, float %2671), !dx.precise !23
-  %2675 = fmul float %2330, %2672
-  %2676 = fmul float %2331, %2672
-  %2677 = fmul float %2332, %2672
-  %2678 = fmul float %2320, %2673
-  %2679 = fmul float %2321, %2673
-  %2680 = fmul float %2322, %2673
-  %2681 = fadd float %2675, %2678
-  %2682 = fadd float %2676, %2679
-  %2683 = fadd float %2677, %2680
-  %2684 = fmul float %2333, %2674
-  %2685 = fmul float %2334, %2674
-  %2686 = fmul float %2335, %2674
-  %2687 = fadd float %2681, %2684
-  %2688 = fadd float %2682, %2685
-  %2689 = fadd float %2683, %2686
-  br label %2690
-; <label>:2690
-  %2691 = phi float [ %2630, %2616 ], [ %2687, %2643 ], [ %2478, %2477 ]
-  %2692 = phi float [ %2631, %2616 ], [ %2688, %2643 ], [ %2479, %2477 ]
-  %2693 = phi float [ %2632, %2616 ], [ %2689, %2643 ], [ %2480, %2477 ]
-  %2694 = call float @dx.op.unary.f32(i32 7, float %2691), !dx.precise !23
-  %2695 = call float @dx.op.unary.f32(i32 7, float %2692), !dx.precise !23
-  %2696 = call float @dx.op.unary.f32(i32 7, float %2693), !dx.precise !23
-  %2697 = fmul float %2694, 0x3FFA915F00000000
-  %2698 = call float @dx.op.tertiary.f32(i32 46, float 0xBFE2CDF4C0000000, float %2695, float %2697), !dx.precise !23
-  %2699 = call float @dx.op.tertiary.f32(i32 46, float 0xBFB2A64B00000000, float %2696, float %2698), !dx.precise !23
-  %2700 = fmul float %2694, 0xBFBFE28B00000000
-  %2701 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF2205BA0000000, float %2695, float %2700), !dx.precise !23
-  %2702 = call float @dx.op.tertiary.f32(i32 46, float 0xBF81198080000000, float %2696, float %2701), !dx.precise !23
-  %2703 = fmul float %2694, 0xBF92961CC0000000
-  %2704 = call float @dx.op.tertiary.f32(i32 46, float 0xBFB9BF89C0000000, float %2695, float %2703), !dx.precise !23
-  %2705 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF1E65140000000, float %2696, float %2704), !dx.precise !23
-  %2706 = fmul float %2106, %2699
-  %2707 = fmul float %2106, %2702
-  %2708 = fmul float %2106, %2705
-  br label %2709
-; <label>:2709
-  %2710 = phi float [ %2376, %2375 ], [ %2706, %2690 ], [ 0.000000e+00, %2268 ]
-  %2711 = phi float [ %2376, %2375 ], [ %2707, %2690 ], [ 0.000000e+00, %2268 ]
-  %2712 = phi float [ %2376, %2375 ], [ %2708, %2690 ], [ 0.000000e+00, %2268 ]
-  %2713 = fmul float %2710, 4.800000e+01
-  %2714 = fmul float %2711, 4.800000e+01
-  %2715 = fmul float %2712, 4.800000e+01
-  %2716 = fmul float %2713, 0x3FE39E7E60000000
-  %2717 = call float @dx.op.tertiary.f32(i32 46, float 0x3FD5BABF40000000, float %2714, float %2716), !dx.precise !23
-  %2718 = call float @dx.op.tertiary.f32(i32 46, float 0x3FA8421D80000000, float %2715, float %2717), !dx.precise !23
-  %2719 = fmul float %2713, 0x3FB1F83740000000
-  %2720 = call float @dx.op.tertiary.f32(i32 46, float 0x3FED52C560000000, float %2714, float %2719), !dx.precise !23
-  %2721 = call float @dx.op.tertiary.f32(i32 46, float 0x3F8B8CF180000000, float %2715, float %2720), !dx.precise !23
-  %2722 = fmul float %2713, 0x3F951C4100000000
-  %2723 = call float @dx.op.tertiary.f32(i32 46, float 0x3FBC0CC3E0000000, float %2714, float %2722), !dx.precise !23
-  %2724 = call float @dx.op.tertiary.f32(i32 46, float 0x3FEBD58560000000, float %2715, float %2723), !dx.precise !23
-  %2725 = fcmp ogt float %232, 0.000000e+00
-  br i1 %2725, label %2726, label %2927
-; <label>:2726
-  %2727 = fmul float %2718, 0x3FE532D320000000
-  %2728 = call float @dx.op.tertiary.f32(i32 46, float 0x3FC1270CC0000000, float %2721, float %2727), !dx.precise !23
-  %2729 = call float @dx.op.tertiary.f32(i32 46, float 0x3FC3FDF540000000, float %2724, float %2728), !dx.precise !23
-  %2730 = fmul float %2718, 0x3FD16C3200000000
-  %2731 = call float @dx.op.tertiary.f32(i32 46, float 0x3FE59213E0000000, float %2721, float %2730), !dx.precise !23
-  %2732 = call float @dx.op.tertiary.f32(i32 46, float 0x3FAB7D3140000000, float %2724, float %2731), !dx.precise !23
-  %2733 = fmul float %2718, 0xBF76D571A0000000
-  %2734 = call float @dx.op.tertiary.f32(i32 46, float 0x3F70A1FCE0000000, float %2721, float %2733), !dx.precise !23
-  %2735 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF02A5960000000, float %2724, float %2734), !dx.precise !23
-  %2736 = fmul float %2729, 0x3FFB776740000000
-  %2737 = call float @dx.op.tertiary.f32(i32 46, float 0xBFD6C34F60000000, float %2732, float %2736), !dx.precise !23
-  %2738 = call float @dx.op.tertiary.f32(i32 46, float 0xBFD0372740000000, float %2735, float %2737), !dx.precise !23
-  %2739 = fmul float %2729, 0xBFE5557A60000000
-  %2740 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF9DD1B60000000, float %2732, float %2739), !dx.precise !23
-  %2741 = call float @dx.op.tertiary.f32(i32 46, float 0x3F9025A140000000, float %2735, float %2740), !dx.precise !23
-  %2742 = fmul float %2729, 0x3F92102EC0000000
-  %2743 = call float @dx.op.tertiary.f32(i32 46, float 0xBFA5E607A0000000, float %2732, float %2742), !dx.precise !23
-  %2744 = call float @dx.op.tertiary.f32(i32 46, float 0x3FEE25B580000000, float %2735, float %2743), !dx.precise !23
-  %2745 = fmul float %2738, 0x3FDA600000000000
-  %2746 = call float @dx.op.tertiary.f32(i32 46, float 0x3FE0C40000000000, float %2741, float %2745), !dx.precise !23
-  %2747 = call float @dx.op.tertiary.f32(i32 46, float 0x3FB0600000000000, float %2744, float %2746), !dx.precise !23
-  %2748 = fmul float %2738, 0x3FC5580000000000
-  %2749 = call float @dx.op.tertiary.f32(i32 46, float 0x3FE70E0000000000, float %2741, float %2748), !dx.precise !23
-  %2750 = call float @dx.op.tertiary.f32(i32 46, float 0x3FBCE00000000000, float %2744, float %2749), !dx.precise !23
-  %2751 = fmul float %2738, 0x3F98C00000000000
-  %2752 = call float @dx.op.tertiary.f32(i32 46, float 0x3FB3500000000000, float %2741, float %2751), !dx.precise !23
-  %2753 = call float @dx.op.tertiary.f32(i32 46, float 0x3FECD00000000000, float %2744, float %2752), !dx.precise !23
-  %2754 = fmul float %2747, 0x4000AAAAA0000000
-  %2755 = fmul float %2750, 0x4000AAAAA0000000
-  %2756 = fmul float %2753, 0x4000AAAAA0000000
-  %2757 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %2754), !dx.precise !23
-  %2758 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %2755), !dx.precise !23
-  %2759 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %2756), !dx.precise !23
-  %2760 = call float @dx.op.binary.f32(i32 35, float %2757, float 0.000000e+00), !dx.precise !23
-  %2761 = call float @dx.op.binary.f32(i32 35, float %2758, float 0.000000e+00), !dx.precise !23
-  %2762 = call float @dx.op.binary.f32(i32 35, float %2759, float 0.000000e+00), !dx.precise !23
-  %2763 = fmul float %2760, 0x3F1A36E2E0000000
-  %2764 = fmul float %2761, 0x3F1A36E2E0000000
-  %2765 = fmul float %2762, 0x3F1A36E2E0000000
-  %2766 = call float @dx.op.unary.f32(i32 23, float %2763), !dx.precise !23
-  %2767 = call float @dx.op.unary.f32(i32 23, float %2764), !dx.precise !23
-  %2768 = call float @dx.op.unary.f32(i32 23, float %2765), !dx.precise !23
-  %2769 = fmul float %2766, 0x3FC4640000000000
-  %2770 = fmul float %2767, 0x3FC4640000000000
-  %2771 = fmul float %2768, 0x3FC4640000000000
-  %2772 = call float @dx.op.unary.f32(i32 21, float %2769), !dx.precise !23
-  %2773 = call float @dx.op.unary.f32(i32 21, float %2770), !dx.precise !23
-  %2774 = call float @dx.op.unary.f32(i32 21, float %2771), !dx.precise !23
-  %2775 = fmul float %2772, 0x4032DA0000000000
-  %2776 = fmul float %2773, 0x4032DA0000000000
-  %2777 = fmul float %2774, 0x4032DA0000000000
-  %2778 = fadd float %2775, 8.359375e-01
-  %2779 = fadd float %2776, 8.359375e-01
-  %2780 = fadd float %2777, 8.359375e-01
-  %2781 = fmul float %2772, 1.868750e+01
-  %2782 = fmul float %2773, 1.868750e+01
-  %2783 = fmul float %2774, 1.868750e+01
-  %2784 = fadd float %2781, 1.000000e+00
-  %2785 = fadd float %2782, 1.000000e+00
-  %2786 = fadd float %2783, 1.000000e+00
-  %2787 = fdiv float %2778, %2784
-  %2788 = fdiv float %2779, %2785
-  %2789 = fdiv float %2780, %2786
-  %2790 = call float @dx.op.unary.f32(i32 23, float %2787), !dx.precise !23
-  %2791 = call float @dx.op.unary.f32(i32 23, float %2788), !dx.precise !23
-  %2792 = call float @dx.op.unary.f32(i32 23, float %2789), !dx.precise !23
-  %2793 = fmul float %2790, 7.884375e+01
-  %2794 = fmul float %2791, 7.884375e+01
-  %2795 = fmul float %2792, 7.884375e+01
-  %2796 = call float @dx.op.unary.f32(i32 21, float %2793), !dx.precise !23
-  %2797 = call float @dx.op.unary.f32(i32 21, float %2794), !dx.precise !23
-  %2798 = call float @dx.op.unary.f32(i32 21, float %2795), !dx.precise !23
-  %2799 = fmul float %2796, 5.000000e-01
-  %2800 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %2797, float %2799), !dx.precise !23
-  %2801 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %2798, float %2800), !dx.precise !23
-  %2802 = fmul float %2796, 0x3FF9D20000000000
-  %2803 = call float @dx.op.tertiary.f32(i32 46, float 0xC00A968000000000, float %2797, float %2802), !dx.precise !23
-  %2804 = call float @dx.op.tertiary.f32(i32 46, float 0x3FFB5B0000000000, float %2798, float %2803), !dx.precise !23
-  %2805 = fmul float %2796, 0x4011834000000000
-  %2806 = call float @dx.op.tertiary.f32(i32 46, float 0xC010FB8000000000, float %2797, float %2805), !dx.precise !23
-  %2807 = call float @dx.op.tertiary.f32(i32 46, float 0xBFC0F80000000000, float %2798, float %2806), !dx.precise !23
-  %2808 = call float @dx.op.dot3.f32(i32 55, float %2718, float %2721, float %2724, float 0x3FD16C3200000000, float 0x3FE59213E0000000, float 0x3FAB7D3140000000), !dx.precise !23
-  %2809 = call float @dx.op.binary.f32(i32 35, float 0x3E45798EE0000000, float %2808), !dx.precise !23
-  %2810 = fdiv float %2809, 0x4013333340000000
-  %2811 = call float @dx.op.unary.f32(i32 23, float %2810), !dx.precise !23
-  %2812 = fsub float %242, %241
-  %2813 = fsub float %2811, %241
-  %2814 = fdiv float %2813, %2812
-  %2815 = call float @dx.op.unary.f32(i32 7, float %2814), !dx.precise !23
-  %2816 = fmul float %2815, 2.000000e+00
-  %2817 = fsub float 3.000000e+00, %2816
-  %2818 = fmul float %2815, %2817
-  %2819 = fmul float %2815, %2818
-  %2820 = fsub float %247, %246
-  %2821 = fsub float %2811, %246
-  %2822 = fdiv float %2821, %2820
-  %2823 = call float @dx.op.unary.f32(i32 7, float %2822), !dx.precise !23
-  %2824 = fmul float %2823, 2.000000e+00
-  %2825 = fsub float 3.000000e+00, %2824
-  %2826 = fmul float %2823, %2825
-  %2827 = fmul float %2823, %2826
-  %2828 = fsub float 1.000000e+00, %2827
-  %2829 = fmul float %2819, %2828
-  %2830 = fmul float %250, 0x3FD32E4120000000
-  %2831 = fmul float %2804, %2804
-  %2832 = fmul float %2807, %2807
-  %2833 = fadd float %2831, %2832
-  %2834 = call float @dx.op.unary.f32(i32 24, float %2833), !dx.precise !23
-  %2835 = call float @dx.op.binary.f32(i32 35, float %2801, float %2830), !dx.precise !23
-  %2836 = call float @dx.op.binary.f32(i32 35, float %2835, float 0x3F1A36E2E0000000), !dx.precise !23
-  %2837 = fdiv float %2834, %2836
-  %2838 = fsub float %237, %236
-  %2839 = fsub float %2837, %236
-  %2840 = fdiv float %2839, %2838
-  %2841 = call float @dx.op.unary.f32(i32 7, float %2840), !dx.precise !23
-  %2842 = fmul float %2841, 2.000000e+00
-  %2843 = fsub float 3.000000e+00, %2842
-  %2844 = fmul float %2841, %2843
-  %2845 = fmul float %2841, %2844
-  %2846 = fsub float 1.000000e+00, %2845
-  %2847 = fmul float %232, %2829
-  %2848 = fmul float %2847, %2846
-  %2849 = fadd float %2848, 1.000000e+00
-  %2850 = fmul float %2804, %2849
-  %2851 = fmul float %2807, %2849
-  %2852 = call float @dx.op.tertiary.f32(i32 46, float 0x3F81A19D60000000, float %2850, float %2801), !dx.precise !23
-  %2853 = call float @dx.op.tertiary.f32(i32 46, float 0x3FBC6C7000000000, float %2851, float %2852), !dx.precise !23
-  %2854 = call float @dx.op.tertiary.f32(i32 46, float 0xBF81A19D60000000, float %2850, float %2801), !dx.precise !23
-  %2855 = call float @dx.op.tertiary.f32(i32 46, float 0xBFBC6C7000000000, float %2851, float %2854), !dx.precise !23
-  %2856 = call float @dx.op.tertiary.f32(i32 46, float 0x3FE1EBC6E0000000, float %2850, float %2801), !dx.precise !23
-  %2857 = call float @dx.op.tertiary.f32(i32 46, float 0xBFD48527E0000000, float %2851, float %2856), !dx.precise !23
-  %2858 = call float @dx.op.unary.f32(i32 7, float %2853), !dx.precise !23
-  %2859 = call float @dx.op.unary.f32(i32 7, float %2855), !dx.precise !23
-  %2860 = call float @dx.op.unary.f32(i32 7, float %2857), !dx.precise !23
-  %2861 = call float @dx.op.unary.f32(i32 23, float %2858), !dx.precise !23
-  %2862 = call float @dx.op.unary.f32(i32 23, float %2859), !dx.precise !23
-  %2863 = call float @dx.op.unary.f32(i32 23, float %2860), !dx.precise !23
-  %2864 = fmul float %2861, 0x3F89F9B580000000
-  %2865 = fmul float %2862, 0x3F89F9B580000000
-  %2866 = fmul float %2863, 0x3F89F9B580000000
-  %2867 = call float @dx.op.unary.f32(i32 21, float %2864), !dx.precise !23
-  %2868 = call float @dx.op.unary.f32(i32 21, float %2865), !dx.precise !23
-  %2869 = call float @dx.op.unary.f32(i32 21, float %2866), !dx.precise !23
-  %2870 = fadd float %2867, -8.359375e-01
-  %2871 = fadd float %2868, -8.359375e-01
-  %2872 = fadd float %2869, -8.359375e-01
-  %2873 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %2870), !dx.precise !23
-  %2874 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %2871), !dx.precise !23
-  %2875 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %2872), !dx.precise !23
-  %2876 = fmul float %2867, 1.868750e+01
-  %2877 = fmul float %2868, 1.868750e+01
-  %2878 = fmul float %2869, 1.868750e+01
-  %2879 = fsub float 0x4032DA0000000000, %2876
-  %2880 = fsub float 0x4032DA0000000000, %2877
-  %2881 = fsub float 0x4032DA0000000000, %2878
-  %2882 = fdiv float %2873, %2879
-  %2883 = fdiv float %2874, %2880
-  %2884 = fdiv float %2875, %2881
-  %2885 = call float @dx.op.unary.f32(i32 23, float %2882), !dx.precise !23
-  %2886 = call float @dx.op.unary.f32(i32 23, float %2883), !dx.precise !23
-  %2887 = call float @dx.op.unary.f32(i32 23, float %2884), !dx.precise !23
-  %2888 = fmul float %2885, 0x40191C0D60000000
-  %2889 = fmul float %2886, 0x40191C0D60000000
-  %2890 = fmul float %2887, 0x40191C0D60000000
-  %2891 = call float @dx.op.unary.f32(i32 21, float %2888), !dx.precise !23
-  %2892 = call float @dx.op.unary.f32(i32 21, float %2889), !dx.precise !23
-  %2893 = call float @dx.op.unary.f32(i32 21, float %2890), !dx.precise !23
-  %2894 = fmul float %2891, 1.000000e+04
-  %2895 = fmul float %2892, 1.000000e+04
-  %2896 = fmul float %2893, 1.000000e+04
-  %2897 = fmul float %2894, 0x400B7E2BA0000000
-  %2898 = call float @dx.op.tertiary.f32(i32 46, float 0xC0040D36C0000000, float %2895, float %2897), !dx.precise !23
-  %2899 = call float @dx.op.tertiary.f32(i32 46, float 0x3FB1E163C0000000, float %2896, float %2898), !dx.precise !23
-  %2900 = fmul float %2894, 0xBFE9529260000000
-  %2901 = call float @dx.op.tertiary.f32(i32 46, float 0x3FFFBCD3E0000000, float %2895, float %2900), !dx.precise !23
-  %2902 = call float @dx.op.tertiary.f32(i32 46, float 0xBFC89C5520000000, float %2896, float %2901), !dx.precise !23
-  %2903 = fmul float %2894, 0xBF9A929C40000000
-  %2904 = call float @dx.op.tertiary.f32(i32 46, float 0xBFB95268C0000000, float %2895, float %2903), !dx.precise !23
-  %2905 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF1FF7100000000, float %2896, float %2904), !dx.precise !23
-  %2906 = fmul float %2899, 0x3FE461F5E0000000
-  %2907 = call float @dx.op.tertiary.f32(i32 46, float 0x3FC282CE80000000, float %2902, float %2906), !dx.precise !23
-  %2908 = call float @dx.op.tertiary.f32(i32 46, float 0x3FC59DE440000000, float %2905, float %2907), !dx.precise !23
-  %2909 = fmul float %2899, 0x3FD0D01480000000
-  %2910 = call float @dx.op.tertiary.f32(i32 46, float 0x3FE5B22900000000, float %2902, float %2909), !dx.precise !23
-  %2911 = call float @dx.op.tertiary.f32(i32 46, float 0x3FAE5CCB60000000, float %2905, float %2910), !dx.precise !23
-  %2912 = fmul float %2899, 0.000000e+00
-  %2913 = call float @dx.op.tertiary.f32(i32 46, float 0x3F9CBF1680000000, float %2902, float %2912), !dx.precise !23
-  %2914 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF0F9CB80000000, float %2905, float %2913), !dx.precise !23
-  %2915 = fmul float %2908, 0x3FFA41A1C0000000
-  %2916 = call float @dx.op.tertiary.f32(i32 46, float 0xBFD4C993C0000000, float %2911, float %2915), !dx.precise !23
-  %2917 = call float @dx.op.tertiary.f32(i32 46, float 0xBFCE432A20000000, float %2914, float %2916), !dx.precise !23
-  %2918 = fmul float %2908, 0xBFE53CB9E0000000
-  %2919 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF9D86600000000, float %2911, float %2918), !dx.precise !23
-  %2920 = call float @dx.op.tertiary.f32(i32 46, float 0x3F91289380000000, float %2914, float %2919), !dx.precise !23
-  %2921 = fmul float %2908, 0x3F8801A600000000
-  %2922 = call float @dx.op.tertiary.f32(i32 46, float 0xBF80F76F00000000, float %2911, float %2921), !dx.precise !23
-  %2923 = call float @dx.op.tertiary.f32(i32 46, float 0x3FEFA0EE40000000, float %2914, float %2922), !dx.precise !23
-  %2924 = fdiv float %2917, 0x4000AAAAA0000000
-  %2925 = fdiv float %2920, 0x4000AAAAA0000000
-  %2926 = fdiv float %2923, 0x4000AAAAA0000000
-  br label %2927
-; <label>:2927
-  %2928 = phi float [ %2924, %2726 ], [ %2718, %2709 ]
-  %2929 = phi float [ %2925, %2726 ], [ %2721, %2709 ]
-  %2930 = phi float [ %2926, %2726 ], [ %2724, %2709 ]
-  %2931 = fdiv float %2928, 4.800000e+01
-  %2932 = fdiv float %2929, 4.800000e+01
-  %2933 = fdiv float %2930, 4.800000e+01
-  br label %4990
-; <label>:2934
-  %2935 = fmul float %205, %259
-  %2936 = fmul float %206, %259
-  %2937 = fmul float %207, %259
-  %2938 = icmp eq i32 %36, 4
-  %2939 = call float @dx.op.binary.f32(i32 36, float %2935, float %2936), !dx.precise !23
-  %2940 = call float @dx.op.binary.f32(i32 36, float %2939, float %2937), !dx.precise !23
-  %2941 = call float @dx.op.binary.f32(i32 35, float %2935, float %2936), !dx.precise !23
-  %2942 = call float @dx.op.binary.f32(i32 35, float %2941, float %2937), !dx.precise !23
-  %2943 = call float @dx.op.binary.f32(i32 35, float %2942, float 0x3DDB7CDFE0000000), !dx.precise !23
-  %2944 = call float @dx.op.binary.f32(i32 35, float %2940, float 0x3DDB7CDFE0000000), !dx.precise !23
-  %2945 = fsub float %2943, %2944
-  %2946 = call float @dx.op.binary.f32(i32 35, float %2942, float 0x3F847AE140000000), !dx.precise !23
-  %2947 = fdiv float %2945, %2946
-  %2948 = fadd float %2947, 0xBFD99999A0000000
-  %2949 = fdiv float %2948, 0x3FC99999A0000000
-  %2950 = fmul float %2949, 5.000000e-01
-  %2951 = call float @dx.op.unary.f32(i32 6, float %2950), !dx.precise !23
-  %2952 = fsub float 1.000000e+00, %2951
-  %2953 = call float @dx.op.binary.f32(i32 35, float %2952, float 0.000000e+00), !dx.precise !23
-  %2954 = fcmp ogt float %2949, 0.000000e+00
-  %2955 = fcmp olt float %2949, 0.000000e+00
-  %2956 = zext i1 %2954 to i32
-  %2957 = zext i1 %2955 to i32
-  %2958 = sub nsw i32 %2956, %2957
-  %2959 = sitofp i32 %2958 to float
-  %2960 = fmul float %2953, %2953
-  %2961 = fsub float 1.000000e+00, %2960
-  %2962 = fmul float %2959, %2961
-  %2963 = fadd float %2962, 1.000000e+00
-  %2964 = fmul float %2963, 5.000000e-01
-  %2965 = fmul float %2964, 0x3FA99999A0000000
-  %2966 = fsub float %2937, %2936
-  %2967 = fmul float %2937, %2966
-  %2968 = fsub float %2936, %2935
-  %2969 = fmul float %2936, %2968
-  %2970 = fadd float %2967, %2969
-  %2971 = fsub float %2935, %2937
-  %2972 = fmul float %2935, %2971
-  %2973 = fadd float %2972, %2970
-  %2974 = call float @dx.op.binary.f32(i32 35, float %2973, float 0.000000e+00), !dx.precise !23
-  %2975 = call float @dx.op.unary.f32(i32 24, float %2974), !dx.precise !23
-  %2976 = fadd float %2937, %2936
-  %2977 = fadd float %2935, %2976
-  %2978 = fmul float %2975, 1.750000e+00
-  %2979 = fadd float %2977, %2978
-  %2980 = fdiv float %2979, 3.000000e+00
-  %2981 = fcmp ugt float %2980, 0x3FAB4E81C0000000
-  br i1 %2981, label %2982, label %2988
-; <label>:2982
-  %2983 = fcmp ult float %2980, 0x3FC47AE140000000
-  br i1 %2983, label %2984, label %2988
-; <label>:2984
-  %2985 = fdiv float 0x3FB47AE140000000, %2980
-  %2986 = fadd float %2985, -5.000000e-01
-  %2987 = fmul float %2965, %2986
-  br label %2988
-; <label>:2988
-  %2989 = phi float [ %2987, %2984 ], [ %2965, %2934 ], [ 0.000000e+00, %2982 ]
-  %2990 = fmul float %229, %2989
-  %2991 = fadd float %2990, 1.000000e+00
-  %2992 = fmul float %2935, %2991
-  %2993 = fmul float %2936, %2991
-  %2994 = fmul float %2937, %2991
-  %2995 = fcmp oeq float %2992, %2993
-  %2996 = fcmp oeq float %2993, %2994
-  %2997 = and i1 %2995, %2996
-  br i1 %2997, label %3021, label %2998
-; <label>:2998
-  %2999 = fmul float %2992, 2.000000e+00
-  %3000 = fsub float %2999, %2993
-  %3001 = fsub float %3000, %2994
-  %3002 = fsub float %2993, %2994
-  %3003 = fmul float %3002, 0x3FFBB67AE0000000
-  %3004 = fdiv float %3003, %3001
-  %3005 = call float @dx.op.unary.f32(i32 17, float %3004), !dx.precise !23
-  %3006 = fadd float %3005, 0x400921FB60000000
-  %3007 = fadd float %3005, 0xC00921FB60000000
-  %3008 = fcmp olt float %3001, 0.000000e+00
-  %3009 = fcmp oeq float %3001, 0.000000e+00
-  %3010 = fcmp oge float %3003, 0.000000e+00
-  %3011 = fcmp olt float %3003, 0.000000e+00
-  %3012 = and i1 %3010, %3008
-  %3013 = select i1 %3012, float %3006, float %3005
-  %3014 = and i1 %3011, %3008
-  %3015 = select i1 %3014, float %3007, float %3013
-  %3016 = and i1 %3011, %3009
-  %3017 = and i1 %3010, %3009
-  %3018 = fmul float %3015, 0x404CA5DC00000000
-  %3019 = select i1 %3016, float -9.000000e+01, float %3018
-  %3020 = select i1 %3017, float 9.000000e+01, float %3019
-  br label %3021
-; <label>:3021
-  %3022 = phi float [ %3020, %2998 ], [ 0.000000e+00, %2988 ]
-  %3023 = fcmp olt float %3022, 0.000000e+00
-  %3024 = fadd float %3022, 3.600000e+02
-  %3025 = select i1 %3023, float %3024, float %3022
-  %3026 = call float @dx.op.binary.f32(i32 35, float %3025, float 0.000000e+00), !dx.precise !23
-  %3027 = call float @dx.op.binary.f32(i32 36, float %3026, float 3.600000e+02), !dx.precise !23
-  %3028 = fcmp olt float %3027, -1.800000e+02
-  br i1 %3028, label %3029, label %3031
-; <label>:3029
-  %3030 = fadd float %3027, 3.600000e+02
-  br label %3035
-; <label>:3031
-  %3032 = fcmp ogt float %3027, 1.800000e+02
-  br i1 %3032, label %3033, label %3035
-; <label>:3033
-  %3034 = fadd float %3027, -3.600000e+02
-  br label %3035
-; <label>:3035
-  %3036 = phi float [ %3030, %3029 ], [ %3034, %3033 ], [ %3027, %3031 ]
-  %3037 = fcmp ogt float %3036, -6.750000e+01
-  %3038 = fcmp olt float %3036, 6.750000e+01
-  %3039 = and i1 %3037, %3038
-  br i1 %3039, label %3040, label %3080
-; <label>:3040
-  %3041 = fadd float %3036, 6.750000e+01
-  %3042 = fmul float %3041, 4.000000e+00
-  %3043 = fdiv float %3042, 1.350000e+02
-  %3044 = fptosi float %3043 to i32
-  %3045 = sitofp i32 %3044 to float
-  %3046 = fsub float %3043, %3045
-  %3047 = fmul float %3046, %3046
-  %3048 = fmul float %3046, %3047
-  %3049 = icmp eq i32 %3044, 3
-  br i1 %3049, label %3050, label %3058
-; <label>:3050
-  %3051 = fsub float -0.000000e+00, %3048
-  %3052 = fdiv float %3051, 6.000000e+00
-  %3053 = fmul float %3047, 5.000000e-01
-  %3054 = fadd float %3053, %3052
-  %3055 = fmul float %3046, 5.000000e-01
-  %3056 = fsub float %3054, %3055
-  %3057 = fadd float %3056, 0x3FC5555560000000
-  br label %3077
-; <label>:3058
-  %3059 = icmp eq i32 %3044, 2
-  br i1 %3059, label %3060, label %3064
-; <label>:3060
-  %3061 = fmul float %3048, 5.000000e-01
-  %3062 = fsub float %3061, %3047
-  %3063 = fadd float %3062, 0x3FE5555560000000
-  br label %3077
-; <label>:3064
-  %3065 = icmp eq i32 %3044, 1
-  br i1 %3065, label %3066, label %3073
-; <label>:3066
-  %3067 = fmul float %3048, 5.000000e-01
-  %3068 = fmul float %3047, 5.000000e-01
-  %3069 = fsub float %3068, %3067
-  %3070 = fmul float %3046, 5.000000e-01
-  %3071 = fadd float %3070, %3069
-  %3072 = fadd float %3071, 0x3FC5555560000000
-  br label %3077
-; <label>:3073
-  %3074 = icmp eq i32 %3044, 0
-  %3075 = fdiv float %3048, 6.000000e+00
-  %3076 = select i1 %3074, float %3075, float 0.000000e+00
-  br label %3077
-; <label>:3077
-  %3078 = phi float [ %3057, %3050 ], [ %3063, %3060 ], [ %3072, %3066 ], [ %3076, %3073 ]
-  %3079 = fmul float %3078, 1.500000e+00
-  br label %3080
-; <label>:3080
-  %3081 = phi float [ %3079, %3077 ], [ 0.000000e+00, %3035 ]
-  %3082 = fmul float %2947, %3081
-  %3083 = fsub float 0x3F9EB851E0000000, %2992
-  %3084 = fmul float %3083, %3082
-  %3085 = fmul float %3084, 0x3FC70A3D80000000
-  %3086 = fmul float %226, %3085
-  %3087 = fadd float %2992, %3086
-  %3088 = call float @dx.op.binary.f32(i32 35, float %3087, float 0.000000e+00), !dx.precise !23
-  %3089 = call float @dx.op.binary.f32(i32 35, float %2993, float 0.000000e+00), !dx.precise !23
-  %3090 = call float @dx.op.binary.f32(i32 35, float %2994, float 0.000000e+00), !dx.precise !23
-  %3091 = fmul float %3088, 0x3FF7391880000000
-  %3092 = call float @dx.op.tertiary.f32(i32 46, float 0xBFCE45FC00000000, float %3089, float %3091), !dx.precise !23
-  %3093 = call float @dx.op.tertiary.f32(i32 46, float 0xBFCB82C780000000, float %3090, float %3092), !dx.precise !23
-  %3094 = fmul float %3088, 0xBFB3990600000000
-  %3095 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF2D1D640000000, float %3089, float %3094), !dx.precise !23
-  %3096 = call float @dx.op.tertiary.f32(i32 46, float 0xBFB9845C60000000, float %3090, float %3095), !dx.precise !23
-  %3097 = fmul float %3088, 0x3F81080E80000000
-  %3098 = call float @dx.op.tertiary.f32(i32 46, float 0xBF78B57B80000000, float %3089, float %3097), !dx.precise !23
-  %3099 = call float @dx.op.tertiary.f32(i32 46, float 0x3FEFED4AC0000000, float %3090, float %3098), !dx.precise !23
-  %3100 = call float @dx.op.binary.f32(i32 35, float %3093, float 0.000000e+00), !dx.precise !23
-  %3101 = call float @dx.op.binary.f32(i32 35, float %3096, float 0.000000e+00), !dx.precise !23
-  %3102 = call float @dx.op.binary.f32(i32 35, float %3099, float 0.000000e+00), !dx.precise !23
-  %3103 = call float @dx.op.binary.f32(i32 36, float %3100, float 6.550400e+04), !dx.precise !23
-  %3104 = call float @dx.op.binary.f32(i32 36, float %3101, float 6.550400e+04), !dx.precise !23
-  %3105 = call float @dx.op.binary.f32(i32 36, float %3102, float 6.550400e+04), !dx.precise !23
-  %3106 = fmul float %3103, 0x3FEF1185C0000000
-  %3107 = call float @dx.op.tertiary.f32(i32 46, float 0x3F9B9C4460000000, float %3104, float %3106), !dx.precise !23
-  %3108 = call float @dx.op.tertiary.f32(i32 46, float 0x3F6197CD40000000, float %3105, float %3107), !dx.precise !23
-  %3109 = fmul float %3103, 0x3F864D13A0000000
-  %3110 = call float @dx.op.tertiary.f32(i32 46, float 0x3FEF953360000000, float %3104, float %3109), !dx.precise !23
-  %3111 = call float @dx.op.tertiary.f32(i32 46, float 0x3F6197CD40000000, float %3105, float %3110), !dx.precise !23
-  %3112 = call float @dx.op.tertiary.f32(i32 46, float 0x3F9B9C4460000000, float %3104, float %3109), !dx.precise !23
-  %3113 = call float @dx.op.tertiary.f32(i32 46, float 0x3FEEC9EAA0000000, float %3105, float %3112), !dx.precise !23
-  br i1 %2938, label %3114, label %3271
-; <label>:3114
-  %3115 = fcmp ogt float %3108, 0.000000e+00
-  %3116 = select i1 %3115, float %3108, float 0x3F10000000000000
-  %3117 = call float @dx.op.unary.f32(i32 23, float %3116), !dx.precise !23
-  %3118 = fmul float %3117, 0x3FD3441360000000
-  %3119 = fcmp ugt float %3118, 0xC0150A6C00000000
-  br i1 %3119, label %3120, label %3163
-; <label>:3120
-  %3121 = fcmp olt float %3118, 0x4012B1FBE0000000
-  br i1 %3121, label %3122, label %3163
-; <label>:3122
-  %3123 = fcmp olt float %3118, 0xBFE7D4CEC0000000
-  br i1 %3123, label %3124, label %3128
-; <label>:3124
-  %3125 = fadd float %3118, 0x40150A6C00000000
-  %3126 = fmul float %3125, 3.000000e+00
-  %3127 = fdiv float %3126, 0x40120FD220000000
-  br label %3132
-; <label>:3128
-  %3129 = fadd float %3118, 0x3FE7D4CEC0000000
-  %3130 = fmul float %3129, 3.000000e+00
-  %3131 = fdiv float %3130, 0x4015AC95C0000000
-  br label %3132
-; <label>:3132
-  %3133 = phi float [ %3127, %3124 ], [ %3131, %3128 ]
-  %3134 = fptosi float %3133 to i32
-  %3135 = sitofp i32 %3134 to float
-  %3136 = fsub float %3133, %3135
-  %3137 = icmp eq i32 %3134, 0
-  br i1 %3123, label %3138, label %3144
+  %2657 = fmul float %2312, %2654
+  %2658 = fmul float %2313, %2654
+  %2659 = fmul float %2314, %2654
+  %2660 = fmul float %2302, %2655
+  %2661 = fmul float %2303, %2655
+  %2662 = fmul float %2304, %2655
+  %2663 = fadd float %2657, %2660
+  %2664 = fadd float %2658, %2661
+  %2665 = fadd float %2659, %2662
+  %2666 = fmul float %2315, %2656
+  %2667 = fmul float %2316, %2656
+  %2668 = fmul float %2317, %2656
+  %2669 = fadd float %2663, %2666
+  %2670 = fadd float %2664, %2667
+  %2671 = fadd float %2665, %2668
+  br label %2672
+; <label>:2672
+  %2673 = phi float [ %2612, %2598 ], [ %2669, %2625 ], [ %2460, %2459 ]
+  %2674 = phi float [ %2613, %2598 ], [ %2670, %2625 ], [ %2461, %2459 ]
+  %2675 = phi float [ %2614, %2598 ], [ %2671, %2625 ], [ %2462, %2459 ]
+  %2676 = call float @dx.op.unary.f32(i32 7, float %2673), !dx.precise !23
+  %2677 = call float @dx.op.unary.f32(i32 7, float %2674), !dx.precise !23
+  %2678 = call float @dx.op.unary.f32(i32 7, float %2675), !dx.precise !23
+  %2679 = fmul float %2676, 0x3FFA915F00000000
+  %2680 = call float @dx.op.tertiary.f32(i32 46, float 0xBFE2CDF4C0000000, float %2677, float %2679), !dx.precise !23
+  %2681 = call float @dx.op.tertiary.f32(i32 46, float 0xBFB2A64B00000000, float %2678, float %2680), !dx.precise !23
+  %2682 = fmul float %2676, 0xBFBFE28B00000000
+  %2683 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF2205BA0000000, float %2677, float %2682), !dx.precise !23
+  %2684 = call float @dx.op.tertiary.f32(i32 46, float 0xBF81198080000000, float %2678, float %2683), !dx.precise !23
+  %2685 = fmul float %2676, 0xBF92961CC0000000
+  %2686 = call float @dx.op.tertiary.f32(i32 46, float 0xBFB9BF89C0000000, float %2677, float %2685), !dx.precise !23
+  %2687 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF1E65140000000, float %2678, float %2686), !dx.precise !23
+  %2688 = fmul float %2088, %2681
+  %2689 = fmul float %2088, %2684
+  %2690 = fmul float %2088, %2687
+  br label %2691
+; <label>:2691
+  %2692 = phi float [ %2358, %2357 ], [ %2688, %2672 ], [ 0.000000e+00, %2250 ]
+  %2693 = phi float [ %2358, %2357 ], [ %2689, %2672 ], [ 0.000000e+00, %2250 ]
+  %2694 = phi float [ %2358, %2357 ], [ %2690, %2672 ], [ 0.000000e+00, %2250 ]
+  %2695 = fmul float %2692, 4.800000e+01
+  %2696 = fmul float %2693, 4.800000e+01
+  %2697 = fmul float %2694, 4.800000e+01
+  %2698 = fmul float %2695, 0x3FE39E7E60000000
+  %2699 = call float @dx.op.tertiary.f32(i32 46, float 0x3FD5BABF40000000, float %2696, float %2698), !dx.precise !23
+  %2700 = call float @dx.op.tertiary.f32(i32 46, float 0x3FA8421D80000000, float %2697, float %2699), !dx.precise !23
+  %2701 = fmul float %2695, 0x3FB1F83740000000
+  %2702 = call float @dx.op.tertiary.f32(i32 46, float 0x3FED52C560000000, float %2696, float %2701), !dx.precise !23
+  %2703 = call float @dx.op.tertiary.f32(i32 46, float 0x3F8B8CF180000000, float %2697, float %2702), !dx.precise !23
+  %2704 = fmul float %2695, 0x3F951C4100000000
+  %2705 = call float @dx.op.tertiary.f32(i32 46, float 0x3FBC0CC3E0000000, float %2696, float %2704), !dx.precise !23
+  %2706 = call float @dx.op.tertiary.f32(i32 46, float 0x3FEBD58560000000, float %2697, float %2705), !dx.precise !23
+  %2707 = fcmp ogt float %232, 0.000000e+00
+  br i1 %2707, label %2708, label %2891
+; <label>:2708
+  %2709 = fmul float %2700, 0x3FF069C720000000
+  %2710 = call float @dx.op.tertiary.f32(i32 46, float 0xBF9488D240000000, float %2703, float %2709), !dx.precise !23
+  %2711 = call float @dx.op.tertiary.f32(i32 46, float 0xBF77A40000000000, float %2706, float %2710), !dx.precise !23
+  %2712 = fmul float %2700, 0xBF624DE8C0000000
+  %2713 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF012C940000000, float %2703, float %2712), !dx.precise !23
+  %2714 = call float @dx.op.tertiary.f32(i32 46, float 0xBF6344C000000000, float %2706, float %2713), !dx.precise !23
+  %2715 = fmul float %2700, 0xBF7488E120000000
+  %2716 = call float @dx.op.tertiary.f32(i32 46, float 0xBF99E5A3E0000000, float %2703, float %2715), !dx.precise !23
+  %2717 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF07C1FA0000000, float %2706, float %2716), !dx.precise !23
+  %2718 = fmul float %2711, 0x3FDA600000000000
+  %2719 = call float @dx.op.tertiary.f32(i32 46, float 0x3FE0C40000000000, float %2714, float %2718), !dx.precise !23
+  %2720 = call float @dx.op.tertiary.f32(i32 46, float 0x3FB0600000000000, float %2717, float %2719), !dx.precise !23
+  %2721 = fmul float %2711, 0x3FC5580000000000
+  %2722 = call float @dx.op.tertiary.f32(i32 46, float 0x3FE70E0000000000, float %2714, float %2721), !dx.precise !23
+  %2723 = call float @dx.op.tertiary.f32(i32 46, float 0x3FBCE00000000000, float %2717, float %2722), !dx.precise !23
+  %2724 = fmul float %2711, 0x3F98C00000000000
+  %2725 = call float @dx.op.tertiary.f32(i32 46, float 0x3FB3500000000000, float %2714, float %2724), !dx.precise !23
+  %2726 = call float @dx.op.tertiary.f32(i32 46, float 0x3FECD00000000000, float %2717, float %2725), !dx.precise !23
+  %2727 = fmul float %2720, 0x4000AAAAA0000000
+  %2728 = fmul float %2723, 0x4000AAAAA0000000
+  %2729 = fmul float %2726, 0x4000AAAAA0000000
+  %2730 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %2727), !dx.precise !23
+  %2731 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %2728), !dx.precise !23
+  %2732 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %2729), !dx.precise !23
+  %2733 = call float @dx.op.binary.f32(i32 35, float %2730, float 0.000000e+00), !dx.precise !23
+  %2734 = call float @dx.op.binary.f32(i32 35, float %2731, float 0.000000e+00), !dx.precise !23
+  %2735 = call float @dx.op.binary.f32(i32 35, float %2732, float 0.000000e+00), !dx.precise !23
+  %2736 = fmul float %2733, 0x3F1A36E2E0000000
+  %2737 = fmul float %2734, 0x3F1A36E2E0000000
+  %2738 = fmul float %2735, 0x3F1A36E2E0000000
+  %2739 = call float @dx.op.unary.f32(i32 23, float %2736), !dx.precise !23
+  %2740 = call float @dx.op.unary.f32(i32 23, float %2737), !dx.precise !23
+  %2741 = call float @dx.op.unary.f32(i32 23, float %2738), !dx.precise !23
+  %2742 = fmul float %2739, 0x3FC4640000000000
+  %2743 = fmul float %2740, 0x3FC4640000000000
+  %2744 = fmul float %2741, 0x3FC4640000000000
+  %2745 = call float @dx.op.unary.f32(i32 21, float %2742), !dx.precise !23
+  %2746 = call float @dx.op.unary.f32(i32 21, float %2743), !dx.precise !23
+  %2747 = call float @dx.op.unary.f32(i32 21, float %2744), !dx.precise !23
+  %2748 = fmul float %2745, 0x4032DA0000000000
+  %2749 = fmul float %2746, 0x4032DA0000000000
+  %2750 = fmul float %2747, 0x4032DA0000000000
+  %2751 = fadd float %2748, 8.359375e-01
+  %2752 = fadd float %2749, 8.359375e-01
+  %2753 = fadd float %2750, 8.359375e-01
+  %2754 = fmul float %2745, 1.868750e+01
+  %2755 = fmul float %2746, 1.868750e+01
+  %2756 = fmul float %2747, 1.868750e+01
+  %2757 = fadd float %2754, 1.000000e+00
+  %2758 = fadd float %2755, 1.000000e+00
+  %2759 = fadd float %2756, 1.000000e+00
+  %2760 = fdiv float %2751, %2757
+  %2761 = fdiv float %2752, %2758
+  %2762 = fdiv float %2753, %2759
+  %2763 = call float @dx.op.unary.f32(i32 23, float %2760), !dx.precise !23
+  %2764 = call float @dx.op.unary.f32(i32 23, float %2761), !dx.precise !23
+  %2765 = call float @dx.op.unary.f32(i32 23, float %2762), !dx.precise !23
+  %2766 = fmul float %2763, 7.884375e+01
+  %2767 = fmul float %2764, 7.884375e+01
+  %2768 = fmul float %2765, 7.884375e+01
+  %2769 = call float @dx.op.unary.f32(i32 21, float %2766), !dx.precise !23
+  %2770 = call float @dx.op.unary.f32(i32 21, float %2767), !dx.precise !23
+  %2771 = call float @dx.op.unary.f32(i32 21, float %2768), !dx.precise !23
+  %2772 = fmul float %2769, 5.000000e-01
+  %2773 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %2770, float %2772), !dx.precise !23
+  %2774 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %2771, float %2773), !dx.precise !23
+  %2775 = fmul float %2769, 0x3FF9D20000000000
+  %2776 = call float @dx.op.tertiary.f32(i32 46, float 0xC00A968000000000, float %2770, float %2775), !dx.precise !23
+  %2777 = call float @dx.op.tertiary.f32(i32 46, float 0x3FFB5B0000000000, float %2771, float %2776), !dx.precise !23
+  %2778 = fmul float %2769, 0x4011834000000000
+  %2779 = call float @dx.op.tertiary.f32(i32 46, float 0xC010FB8000000000, float %2770, float %2778), !dx.precise !23
+  %2780 = call float @dx.op.tertiary.f32(i32 46, float 0xBFC0F80000000000, float %2771, float %2779), !dx.precise !23
+  %2781 = call float @dx.op.dot3.f32(i32 55, float %2700, float %2703, float %2706, float 0x3FD16C3200000000, float 0x3FE59213E0000000, float 0x3FAB7D3140000000), !dx.precise !23
+  %2782 = call float @dx.op.binary.f32(i32 35, float 0x3E45798EE0000000, float %2781), !dx.precise !23
+  %2783 = fdiv float %2782, 0x4013333340000000
+  %2784 = call float @dx.op.unary.f32(i32 23, float %2783), !dx.precise !23
+  %2785 = fsub float %242, %241
+  %2786 = fsub float %2784, %241
+  %2787 = fdiv float %2786, %2785
+  %2788 = call float @dx.op.unary.f32(i32 7, float %2787), !dx.precise !23
+  %2789 = fmul float %2788, 2.000000e+00
+  %2790 = fsub float 3.000000e+00, %2789
+  %2791 = fmul float %2788, %2790
+  %2792 = fmul float %2788, %2791
+  %2793 = fsub float %247, %246
+  %2794 = fsub float %2784, %246
+  %2795 = fdiv float %2794, %2793
+  %2796 = call float @dx.op.unary.f32(i32 7, float %2795), !dx.precise !23
+  %2797 = fmul float %2796, 2.000000e+00
+  %2798 = fsub float 3.000000e+00, %2797
+  %2799 = fmul float %2796, %2798
+  %2800 = fmul float %2796, %2799
+  %2801 = fsub float 1.000000e+00, %2800
+  %2802 = fmul float %2792, %2801
+  %2803 = fmul float %250, 0x3FD32E4120000000
+  %2804 = fmul float %2777, %2777
+  %2805 = fmul float %2780, %2780
+  %2806 = fadd float %2804, %2805
+  %2807 = call float @dx.op.unary.f32(i32 24, float %2806), !dx.precise !23
+  %2808 = call float @dx.op.binary.f32(i32 35, float %2774, float %2803), !dx.precise !23
+  %2809 = call float @dx.op.binary.f32(i32 35, float %2808, float 0x3F1A36E2E0000000), !dx.precise !23
+  %2810 = fdiv float %2807, %2809
+  %2811 = fsub float %237, %236
+  %2812 = fsub float %2810, %236
+  %2813 = fdiv float %2812, %2811
+  %2814 = call float @dx.op.unary.f32(i32 7, float %2813), !dx.precise !23
+  %2815 = fmul float %2814, 2.000000e+00
+  %2816 = fsub float 3.000000e+00, %2815
+  %2817 = fmul float %2814, %2816
+  %2818 = fmul float %2814, %2817
+  %2819 = fsub float 1.000000e+00, %2818
+  %2820 = fmul float %232, %2802
+  %2821 = fmul float %2820, %2819
+  %2822 = fadd float %2821, 1.000000e+00
+  %2823 = fmul float %2777, %2822
+  %2824 = fmul float %2780, %2822
+  %2825 = call float @dx.op.tertiary.f32(i32 46, float 0x3F81A19D60000000, float %2823, float %2774), !dx.precise !23
+  %2826 = call float @dx.op.tertiary.f32(i32 46, float 0x3FBC6C7000000000, float %2824, float %2825), !dx.precise !23
+  %2827 = call float @dx.op.tertiary.f32(i32 46, float 0xBF81A19D60000000, float %2823, float %2774), !dx.precise !23
+  %2828 = call float @dx.op.tertiary.f32(i32 46, float 0xBFBC6C7000000000, float %2824, float %2827), !dx.precise !23
+  %2829 = call float @dx.op.tertiary.f32(i32 46, float 0x3FE1EBC6E0000000, float %2823, float %2774), !dx.precise !23
+  %2830 = call float @dx.op.tertiary.f32(i32 46, float 0xBFD48527E0000000, float %2824, float %2829), !dx.precise !23
+  %2831 = call float @dx.op.unary.f32(i32 7, float %2826), !dx.precise !23
+  %2832 = call float @dx.op.unary.f32(i32 7, float %2828), !dx.precise !23
+  %2833 = call float @dx.op.unary.f32(i32 7, float %2830), !dx.precise !23
+  %2834 = call float @dx.op.unary.f32(i32 23, float %2831), !dx.precise !23
+  %2835 = call float @dx.op.unary.f32(i32 23, float %2832), !dx.precise !23
+  %2836 = call float @dx.op.unary.f32(i32 23, float %2833), !dx.precise !23
+  %2837 = fmul float %2834, 0x3F89F9B580000000
+  %2838 = fmul float %2835, 0x3F89F9B580000000
+  %2839 = fmul float %2836, 0x3F89F9B580000000
+  %2840 = call float @dx.op.unary.f32(i32 21, float %2837), !dx.precise !23
+  %2841 = call float @dx.op.unary.f32(i32 21, float %2838), !dx.precise !23
+  %2842 = call float @dx.op.unary.f32(i32 21, float %2839), !dx.precise !23
+  %2843 = fadd float %2840, -8.359375e-01
+  %2844 = fadd float %2841, -8.359375e-01
+  %2845 = fadd float %2842, -8.359375e-01
+  %2846 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %2843), !dx.precise !23
+  %2847 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %2844), !dx.precise !23
+  %2848 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %2845), !dx.precise !23
+  %2849 = fmul float %2840, 1.868750e+01
+  %2850 = fmul float %2841, 1.868750e+01
+  %2851 = fmul float %2842, 1.868750e+01
+  %2852 = fsub float 0x4032DA0000000000, %2849
+  %2853 = fsub float 0x4032DA0000000000, %2850
+  %2854 = fsub float 0x4032DA0000000000, %2851
+  %2855 = fdiv float %2846, %2852
+  %2856 = fdiv float %2847, %2853
+  %2857 = fdiv float %2848, %2854
+  %2858 = call float @dx.op.unary.f32(i32 23, float %2855), !dx.precise !23
+  %2859 = call float @dx.op.unary.f32(i32 23, float %2856), !dx.precise !23
+  %2860 = call float @dx.op.unary.f32(i32 23, float %2857), !dx.precise !23
+  %2861 = fmul float %2858, 0x40191C0D60000000
+  %2862 = fmul float %2859, 0x40191C0D60000000
+  %2863 = fmul float %2860, 0x40191C0D60000000
+  %2864 = call float @dx.op.unary.f32(i32 21, float %2861), !dx.precise !23
+  %2865 = call float @dx.op.unary.f32(i32 21, float %2862), !dx.precise !23
+  %2866 = call float @dx.op.unary.f32(i32 21, float %2863), !dx.precise !23
+  %2867 = fmul float %2864, 1.000000e+04
+  %2868 = fmul float %2865, 1.000000e+04
+  %2869 = fmul float %2866, 1.000000e+04
+  %2870 = fmul float %2867, 0x400B7E2BA0000000
+  %2871 = call float @dx.op.tertiary.f32(i32 46, float 0xC0040D36C0000000, float %2868, float %2870), !dx.precise !23
+  %2872 = call float @dx.op.tertiary.f32(i32 46, float 0x3FB1E163C0000000, float %2869, float %2871), !dx.precise !23
+  %2873 = fmul float %2867, 0xBFE9529260000000
+  %2874 = call float @dx.op.tertiary.f32(i32 46, float 0x3FFFBCD3E0000000, float %2868, float %2873), !dx.precise !23
+  %2875 = call float @dx.op.tertiary.f32(i32 46, float 0xBFC89C5520000000, float %2869, float %2874), !dx.precise !23
+  %2876 = fmul float %2867, 0xBF9A929C40000000
+  %2877 = call float @dx.op.tertiary.f32(i32 46, float 0xBFB95268C0000000, float %2868, float %2876), !dx.precise !23
+  %2878 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF1FF7100000000, float %2869, float %2877), !dx.precise !23
+  %2879 = fmul float %2872, 0x3FEF325720000000
+  %2880 = call float @dx.op.tertiary.f32(i32 46, float 0x3F9411CAC0000000, float %2875, float %2879), !dx.precise !23
+  %2881 = call float @dx.op.tertiary.f32(i32 46, float 0x3F768D5800000000, float %2878, float %2880), !dx.precise !23
+  %2882 = fmul float %2872, 0x3F61DAC740000000
+  %2883 = call float @dx.op.tertiary.f32(i32 46, float 0x3FEFDB6D40000000, float %2875, float %2882), !dx.precise !23
+  %2884 = call float @dx.op.tertiary.f32(i32 46, float 0x3F62B7F400000000, float %2878, float %2883), !dx.precise !23
+  %2885 = fmul float %2872, 0x3F73A64540000000
+  %2886 = call float @dx.op.tertiary.f32(i32 46, float 0x3F991EEBA0000000, float %2875, float %2885), !dx.precise !23
+  %2887 = call float @dx.op.tertiary.f32(i32 46, float 0x3FEF0FBC40000000, float %2878, float %2886), !dx.precise !23
+  %2888 = fdiv float %2881, 0x4000AAAAA0000000
+  %2889 = fdiv float %2884, 0x4000AAAAA0000000
+  %2890 = fdiv float %2887, 0x4000AAAAA0000000
+  br label %2891
+; <label>:2891
+  %2892 = phi float [ %2888, %2708 ], [ %2700, %2691 ]
+  %2893 = phi float [ %2889, %2708 ], [ %2703, %2691 ]
+  %2894 = phi float [ %2890, %2708 ], [ %2706, %2691 ]
+  %2895 = fdiv float %2892, 4.800000e+01
+  %2896 = fdiv float %2893, 4.800000e+01
+  %2897 = fdiv float %2894, 4.800000e+01
+  br label %4918
+; <label>:2898
+  %2899 = fmul float %205, %259
+  %2900 = fmul float %206, %259
+  %2901 = fmul float %207, %259
+  %2902 = icmp eq i32 %36, 4
+  %2903 = call float @dx.op.binary.f32(i32 36, float %2899, float %2900), !dx.precise !23
+  %2904 = call float @dx.op.binary.f32(i32 36, float %2903, float %2901), !dx.precise !23
+  %2905 = call float @dx.op.binary.f32(i32 35, float %2899, float %2900), !dx.precise !23
+  %2906 = call float @dx.op.binary.f32(i32 35, float %2905, float %2901), !dx.precise !23
+  %2907 = call float @dx.op.binary.f32(i32 35, float %2906, float 0x3DDB7CDFE0000000), !dx.precise !23
+  %2908 = call float @dx.op.binary.f32(i32 35, float %2904, float 0x3DDB7CDFE0000000), !dx.precise !23
+  %2909 = fsub float %2907, %2908
+  %2910 = call float @dx.op.binary.f32(i32 35, float %2906, float 0x3F847AE140000000), !dx.precise !23
+  %2911 = fdiv float %2909, %2910
+  %2912 = fadd float %2911, 0xBFD99999A0000000
+  %2913 = fdiv float %2912, 0x3FC99999A0000000
+  %2914 = fmul float %2913, 5.000000e-01
+  %2915 = call float @dx.op.unary.f32(i32 6, float %2914), !dx.precise !23
+  %2916 = fsub float 1.000000e+00, %2915
+  %2917 = call float @dx.op.binary.f32(i32 35, float %2916, float 0.000000e+00), !dx.precise !23
+  %2918 = fcmp ogt float %2913, 0.000000e+00
+  %2919 = fcmp olt float %2913, 0.000000e+00
+  %2920 = zext i1 %2918 to i32
+  %2921 = zext i1 %2919 to i32
+  %2922 = sub nsw i32 %2920, %2921
+  %2923 = sitofp i32 %2922 to float
+  %2924 = fmul float %2917, %2917
+  %2925 = fsub float 1.000000e+00, %2924
+  %2926 = fmul float %2923, %2925
+  %2927 = fadd float %2926, 1.000000e+00
+  %2928 = fmul float %2927, 5.000000e-01
+  %2929 = fmul float %2928, 0x3FA99999A0000000
+  %2930 = fsub float %2901, %2900
+  %2931 = fmul float %2901, %2930
+  %2932 = fsub float %2900, %2899
+  %2933 = fmul float %2900, %2932
+  %2934 = fadd float %2931, %2933
+  %2935 = fsub float %2899, %2901
+  %2936 = fmul float %2899, %2935
+  %2937 = fadd float %2936, %2934
+  %2938 = call float @dx.op.binary.f32(i32 35, float %2937, float 0.000000e+00), !dx.precise !23
+  %2939 = call float @dx.op.unary.f32(i32 24, float %2938), !dx.precise !23
+  %2940 = fadd float %2901, %2900
+  %2941 = fadd float %2899, %2940
+  %2942 = fmul float %2939, 1.750000e+00
+  %2943 = fadd float %2941, %2942
+  %2944 = fdiv float %2943, 3.000000e+00
+  %2945 = fcmp ugt float %2944, 0x3FAB4E81C0000000
+  br i1 %2945, label %2946, label %2952
+; <label>:2946
+  %2947 = fcmp ult float %2944, 0x3FC47AE140000000
+  br i1 %2947, label %2948, label %2952
+; <label>:2948
+  %2949 = fdiv float 0x3FB47AE140000000, %2944
+  %2950 = fadd float %2949, -5.000000e-01
+  %2951 = fmul float %2929, %2950
+  br label %2952
+; <label>:2952
+  %2953 = phi float [ %2951, %2948 ], [ %2929, %2898 ], [ 0.000000e+00, %2946 ]
+  %2954 = fmul float %229, %2953
+  %2955 = fadd float %2954, 1.000000e+00
+  %2956 = fmul float %2899, %2955
+  %2957 = fmul float %2900, %2955
+  %2958 = fmul float %2901, %2955
+  %2959 = fcmp oeq float %2956, %2957
+  %2960 = fcmp oeq float %2957, %2958
+  %2961 = and i1 %2959, %2960
+  br i1 %2961, label %2985, label %2962
+; <label>:2962
+  %2963 = fmul float %2956, 2.000000e+00
+  %2964 = fsub float %2963, %2957
+  %2965 = fsub float %2964, %2958
+  %2966 = fsub float %2957, %2958
+  %2967 = fmul float %2966, 0x3FFBB67AE0000000
+  %2968 = fdiv float %2967, %2965
+  %2969 = call float @dx.op.unary.f32(i32 17, float %2968), !dx.precise !23
+  %2970 = fadd float %2969, 0x400921FB60000000
+  %2971 = fadd float %2969, 0xC00921FB60000000
+  %2972 = fcmp olt float %2965, 0.000000e+00
+  %2973 = fcmp oeq float %2965, 0.000000e+00
+  %2974 = fcmp oge float %2967, 0.000000e+00
+  %2975 = fcmp olt float %2967, 0.000000e+00
+  %2976 = and i1 %2974, %2972
+  %2977 = select i1 %2976, float %2970, float %2969
+  %2978 = and i1 %2975, %2972
+  %2979 = select i1 %2978, float %2971, float %2977
+  %2980 = and i1 %2975, %2973
+  %2981 = and i1 %2974, %2973
+  %2982 = fmul float %2979, 0x404CA5DC00000000
+  %2983 = select i1 %2980, float -9.000000e+01, float %2982
+  %2984 = select i1 %2981, float 9.000000e+01, float %2983
+  br label %2985
+; <label>:2985
+  %2986 = phi float [ %2984, %2962 ], [ 0.000000e+00, %2952 ]
+  %2987 = fcmp olt float %2986, 0.000000e+00
+  %2988 = fadd float %2986, 3.600000e+02
+  %2989 = select i1 %2987, float %2988, float %2986
+  %2990 = call float @dx.op.binary.f32(i32 35, float %2989, float 0.000000e+00), !dx.precise !23
+  %2991 = call float @dx.op.binary.f32(i32 36, float %2990, float 3.600000e+02), !dx.precise !23
+  %2992 = fcmp olt float %2991, -1.800000e+02
+  br i1 %2992, label %2993, label %2995
+; <label>:2993
+  %2994 = fadd float %2991, 3.600000e+02
+  br label %2999
+; <label>:2995
+  %2996 = fcmp ogt float %2991, 1.800000e+02
+  br i1 %2996, label %2997, label %2999
+; <label>:2997
+  %2998 = fadd float %2991, -3.600000e+02
+  br label %2999
+; <label>:2999
+  %3000 = phi float [ %2994, %2993 ], [ %2998, %2997 ], [ %2991, %2995 ]
+  %3001 = fcmp ogt float %3000, -6.750000e+01
+  %3002 = fcmp olt float %3000, 6.750000e+01
+  %3003 = and i1 %3001, %3002
+  br i1 %3003, label %3004, label %3044
+; <label>:3004
+  %3005 = fadd float %3000, 6.750000e+01
+  %3006 = fmul float %3005, 4.000000e+00
+  %3007 = fdiv float %3006, 1.350000e+02
+  %3008 = fptosi float %3007 to i32
+  %3009 = sitofp i32 %3008 to float
+  %3010 = fsub float %3007, %3009
+  %3011 = fmul float %3010, %3010
+  %3012 = fmul float %3010, %3011
+  %3013 = icmp eq i32 %3008, 3
+  br i1 %3013, label %3014, label %3022
+; <label>:3014
+  %3015 = fsub float -0.000000e+00, %3012
+  %3016 = fdiv float %3015, 6.000000e+00
+  %3017 = fmul float %3011, 5.000000e-01
+  %3018 = fadd float %3017, %3016
+  %3019 = fmul float %3010, 5.000000e-01
+  %3020 = fsub float %3018, %3019
+  %3021 = fadd float %3020, 0x3FC5555560000000
+  br label %3041
+; <label>:3022
+  %3023 = icmp eq i32 %3008, 2
+  br i1 %3023, label %3024, label %3028
+; <label>:3024
+  %3025 = fmul float %3012, 5.000000e-01
+  %3026 = fsub float %3025, %3011
+  %3027 = fadd float %3026, 0x3FE5555560000000
+  br label %3041
+; <label>:3028
+  %3029 = icmp eq i32 %3008, 1
+  br i1 %3029, label %3030, label %3037
+; <label>:3030
+  %3031 = fmul float %3012, 5.000000e-01
+  %3032 = fmul float %3011, 5.000000e-01
+  %3033 = fsub float %3032, %3031
+  %3034 = fmul float %3010, 5.000000e-01
+  %3035 = fadd float %3034, %3033
+  %3036 = fadd float %3035, 0x3FC5555560000000
+  br label %3041
+; <label>:3037
+  %3038 = icmp eq i32 %3008, 0
+  %3039 = fdiv float %3012, 6.000000e+00
+  %3040 = select i1 %3038, float %3039, float 0.000000e+00
+  br label %3041
+; <label>:3041
+  %3042 = phi float [ %3021, %3014 ], [ %3027, %3024 ], [ %3036, %3030 ], [ %3040, %3037 ]
+  %3043 = fmul float %3042, 1.500000e+00
+  br label %3044
+; <label>:3044
+  %3045 = phi float [ %3043, %3041 ], [ 0.000000e+00, %2999 ]
+  %3046 = fmul float %2911, %3045
+  %3047 = fsub float 0x3F9EB851E0000000, %2956
+  %3048 = fmul float %3047, %3046
+  %3049 = fmul float %3048, 0x3FC70A3D80000000
+  %3050 = fmul float %226, %3049
+  %3051 = fadd float %2956, %3050
+  %3052 = call float @dx.op.binary.f32(i32 35, float %3051, float 0.000000e+00), !dx.precise !23
+  %3053 = call float @dx.op.binary.f32(i32 35, float %2957, float 0.000000e+00), !dx.precise !23
+  %3054 = call float @dx.op.binary.f32(i32 35, float %2958, float 0.000000e+00), !dx.precise !23
+  %3055 = fmul float %3052, 0x3FF7391880000000
+  %3056 = call float @dx.op.tertiary.f32(i32 46, float 0xBFCE45FC00000000, float %3053, float %3055), !dx.precise !23
+  %3057 = call float @dx.op.tertiary.f32(i32 46, float 0xBFCB82C780000000, float %3054, float %3056), !dx.precise !23
+  %3058 = fmul float %3052, 0xBFB3990600000000
+  %3059 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF2D1D640000000, float %3053, float %3058), !dx.precise !23
+  %3060 = call float @dx.op.tertiary.f32(i32 46, float 0xBFB9845C60000000, float %3054, float %3059), !dx.precise !23
+  %3061 = fmul float %3052, 0x3F81080E80000000
+  %3062 = call float @dx.op.tertiary.f32(i32 46, float 0xBF78B57B80000000, float %3053, float %3061), !dx.precise !23
+  %3063 = call float @dx.op.tertiary.f32(i32 46, float 0x3FEFED4AC0000000, float %3054, float %3062), !dx.precise !23
+  %3064 = call float @dx.op.binary.f32(i32 35, float %3057, float 0.000000e+00), !dx.precise !23
+  %3065 = call float @dx.op.binary.f32(i32 35, float %3060, float 0.000000e+00), !dx.precise !23
+  %3066 = call float @dx.op.binary.f32(i32 35, float %3063, float 0.000000e+00), !dx.precise !23
+  %3067 = call float @dx.op.binary.f32(i32 36, float %3064, float 6.550400e+04), !dx.precise !23
+  %3068 = call float @dx.op.binary.f32(i32 36, float %3065, float 6.550400e+04), !dx.precise !23
+  %3069 = call float @dx.op.binary.f32(i32 36, float %3066, float 6.550400e+04), !dx.precise !23
+  %3070 = fmul float %3067, 0x3FEF1185C0000000
+  %3071 = call float @dx.op.tertiary.f32(i32 46, float 0x3F9B9C4460000000, float %3068, float %3070), !dx.precise !23
+  %3072 = call float @dx.op.tertiary.f32(i32 46, float 0x3F6197CD40000000, float %3069, float %3071), !dx.precise !23
+  %3073 = fmul float %3067, 0x3F864D13A0000000
+  %3074 = call float @dx.op.tertiary.f32(i32 46, float 0x3FEF953360000000, float %3068, float %3073), !dx.precise !23
+  %3075 = call float @dx.op.tertiary.f32(i32 46, float 0x3F6197CD40000000, float %3069, float %3074), !dx.precise !23
+  %3076 = call float @dx.op.tertiary.f32(i32 46, float 0x3F9B9C4460000000, float %3068, float %3073), !dx.precise !23
+  %3077 = call float @dx.op.tertiary.f32(i32 46, float 0x3FEEC9EAA0000000, float %3069, float %3076), !dx.precise !23
+  br i1 %2902, label %3078, label %3235
+; <label>:3078
+  %3079 = fcmp ogt float %3072, 0.000000e+00
+  %3080 = select i1 %3079, float %3072, float 0x3F10000000000000
+  %3081 = call float @dx.op.unary.f32(i32 23, float %3080), !dx.precise !23
+  %3082 = fmul float %3081, 0x3FD3441360000000
+  %3083 = fcmp ugt float %3082, 0xC0150A6C00000000
+  br i1 %3083, label %3084, label %3127
+; <label>:3084
+  %3085 = fcmp olt float %3082, 0x4012B1FBE0000000
+  br i1 %3085, label %3086, label %3127
+; <label>:3086
+  %3087 = fcmp olt float %3082, 0xBFE7D4CEC0000000
+  br i1 %3087, label %3088, label %3092
+; <label>:3088
+  %3089 = fadd float %3082, 0x40150A6C00000000
+  %3090 = fmul float %3089, 3.000000e+00
+  %3091 = fdiv float %3090, 0x40120FD220000000
+  br label %3096
+; <label>:3092
+  %3093 = fadd float %3082, 0x3FE7D4CEC0000000
+  %3094 = fmul float %3093, 3.000000e+00
+  %3095 = fdiv float %3094, 0x4015AC95C0000000
+  br label %3096
+; <label>:3096
+  %3097 = phi float [ %3091, %3088 ], [ %3095, %3092 ]
+  %3098 = fptosi float %3097 to i32
+  %3099 = sitofp i32 %3098 to float
+  %3100 = fsub float %3097, %3099
+  %3101 = icmp eq i32 %3098, 0
+  br i1 %3087, label %3102, label %3108
+; <label>:3102
+  br i1 %3101, label %3113, label %3103
+; <label>:3103
+  %3104 = icmp eq i32 %3098, 1
+  %3105 = select i1 %3104, float -4.000000e+00, float 0xC009424EA0000000
+  %3106 = select i1 %3104, float 0xC009424EA0000000, float 0xBFDF0E5600000000
+  %3107 = select i1 %3104, float 0xBFDF0E5600000000, float 0x3FFD904FE0000000
+  br label %3113
+; <label>:3108
+  br i1 %3101, label %3113, label %3109
+; <label>:3109
+  %3110 = icmp eq i32 %3098, 1
+  %3111 = select i1 %3110, float 0x4000A5F360000000, float 0x400D585180000000
+  %3112 = select i1 %3110, float 0x400D585180000000, float 4.000000e+00
+  br label %3113
+; <label>:3113
+  %3114 = phi float [ -4.000000e+00, %3102 ], [ 0xBFE6FE58E0000000, %3108 ], [ %3105, %3103 ], [ %3111, %3109 ]
+  %3115 = phi float [ -4.000000e+00, %3102 ], [ 0x4000A5F360000000, %3108 ], [ %3106, %3103 ], [ %3112, %3109 ]
+  %3116 = phi float [ 0xC009424EA0000000, %3102 ], [ 0x400D585180000000, %3108 ], [ %3107, %3103 ], [ 4.000000e+00, %3109 ]
+  %3117 = fmul float %3114, 5.000000e-01
+  %3118 = call float @dx.op.tertiary.f32(i32 46, float -1.000000e+00, float %3115, float %3117), !dx.precise !23
+  %3119 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %3116, float %3118), !dx.precise !23
+  %3120 = fsub float -0.000000e+00, %3114
+  %3121 = call float @dx.op.tertiary.f32(i32 46, float 1.000000e+00, float %3115, float %3120), !dx.precise !23
+  %3122 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %3116, float %3121), !dx.precise !23
+  %3123 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %3115, float %3117), !dx.precise !23
+  %3124 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %3116, float %3123), !dx.precise !23
+  %3125 = fmul float %3100, %3100
+  %3126 = call float @dx.op.dot3.f32(i32 55, float %3125, float %3100, float 1.000000e+00, float %3119, float %3122, float %3124), !dx.precise !23
+  br label %3127
+; <label>:3127
+  %3128 = phi float [ %3126, %3113 ], [ -4.000000e+00, %3078 ], [ 4.000000e+00, %3084 ]
+  %3129 = fmul float %3128, 0x400A934F00000000
+  %3130 = call float @dx.op.unary.f32(i32 21, float %3129), !dx.precise !23
+  %3131 = fcmp ogt float %3075, 0.000000e+00
+  %3132 = select i1 %3131, float %3075, float 0x3F10000000000000
+  %3133 = call float @dx.op.unary.f32(i32 23, float %3132), !dx.precise !23
+  %3134 = fmul float %3133, 0x3FD3441360000000
+  %3135 = fcmp ugt float %3134, 0xC0150A6C00000000
+  br i1 %3135, label %3136, label %3179
+; <label>:3136
+  %3137 = fcmp olt float %3134, 0x4012B1FBE0000000
+  br i1 %3137, label %3138, label %3179
 ; <label>:3138
-  br i1 %3137, label %3149, label %3139
-; <label>:3139
-  %3140 = icmp eq i32 %3134, 1
-  %3141 = select i1 %3140, float -4.000000e+00, float 0xC009424EA0000000
-  %3142 = select i1 %3140, float 0xC009424EA0000000, float 0xBFDF0E5600000000
-  %3143 = select i1 %3140, float 0xBFDF0E5600000000, float 0x3FFD904FE0000000
-  br label %3149
+  %3139 = fcmp olt float %3134, 0xBFE7D4CEC0000000
+  br i1 %3139, label %3140, label %3144
+; <label>:3140
+  %3141 = fadd float %3134, 0x40150A6C00000000
+  %3142 = fmul float %3141, 3.000000e+00
+  %3143 = fdiv float %3142, 0x40120FD220000000
+  br label %3148
 ; <label>:3144
-  br i1 %3137, label %3149, label %3145
-; <label>:3145
-  %3146 = icmp eq i32 %3134, 1
-  %3147 = select i1 %3146, float 0x4000A5F360000000, float 0x400D585180000000
-  %3148 = select i1 %3146, float 0x400D585180000000, float 4.000000e+00
-  br label %3149
-; <label>:3149
-  %3150 = phi float [ -4.000000e+00, %3138 ], [ 0xBFE6FE58E0000000, %3144 ], [ %3141, %3139 ], [ %3147, %3145 ]
-  %3151 = phi float [ -4.000000e+00, %3138 ], [ 0x4000A5F360000000, %3144 ], [ %3142, %3139 ], [ %3148, %3145 ]
-  %3152 = phi float [ 0xC009424EA0000000, %3138 ], [ 0x400D585180000000, %3144 ], [ %3143, %3139 ], [ 4.000000e+00, %3145 ]
-  %3153 = fmul float %3150, 5.000000e-01
-  %3154 = call float @dx.op.tertiary.f32(i32 46, float -1.000000e+00, float %3151, float %3153), !dx.precise !23
-  %3155 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %3152, float %3154), !dx.precise !23
-  %3156 = fsub float -0.000000e+00, %3150
-  %3157 = call float @dx.op.tertiary.f32(i32 46, float 1.000000e+00, float %3151, float %3156), !dx.precise !23
-  %3158 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %3152, float %3157), !dx.precise !23
-  %3159 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %3151, float %3153), !dx.precise !23
-  %3160 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %3152, float %3159), !dx.precise !23
-  %3161 = fmul float %3136, %3136
-  %3162 = call float @dx.op.dot3.f32(i32 55, float %3161, float %3136, float 1.000000e+00, float %3155, float %3158, float %3160), !dx.precise !23
-  br label %3163
-; <label>:3163
-  %3164 = phi float [ %3162, %3149 ], [ -4.000000e+00, %3114 ], [ 4.000000e+00, %3120 ]
-  %3165 = fmul float %3164, 0x400A934F00000000
-  %3166 = call float @dx.op.unary.f32(i32 21, float %3165), !dx.precise !23
-  %3167 = fcmp ogt float %3111, 0.000000e+00
-  %3168 = select i1 %3167, float %3111, float 0x3F10000000000000
-  %3169 = call float @dx.op.unary.f32(i32 23, float %3168), !dx.precise !23
-  %3170 = fmul float %3169, 0x3FD3441360000000
-  %3171 = fcmp ugt float %3170, 0xC0150A6C00000000
-  br i1 %3171, label %3172, label %3215
-; <label>:3172
-  %3173 = fcmp olt float %3170, 0x4012B1FBE0000000
-  br i1 %3173, label %3174, label %3215
-; <label>:3174
-  %3175 = fcmp olt float %3170, 0xBFE7D4CEC0000000
-  br i1 %3175, label %3176, label %3180
-; <label>:3176
-  %3177 = fadd float %3170, 0x40150A6C00000000
-  %3178 = fmul float %3177, 3.000000e+00
-  %3179 = fdiv float %3178, 0x40120FD220000000
-  br label %3184
-; <label>:3180
-  %3181 = fadd float %3170, 0x3FE7D4CEC0000000
-  %3182 = fmul float %3181, 3.000000e+00
-  %3183 = fdiv float %3182, 0x4015AC95C0000000
-  br label %3184
-; <label>:3184
-  %3185 = phi float [ %3179, %3176 ], [ %3183, %3180 ]
-  %3186 = fptosi float %3185 to i32
-  %3187 = sitofp i32 %3186 to float
-  %3188 = fsub float %3185, %3187
-  %3189 = icmp eq i32 %3186, 0
-  br i1 %3175, label %3190, label %3196
+  %3145 = fadd float %3134, 0x3FE7D4CEC0000000
+  %3146 = fmul float %3145, 3.000000e+00
+  %3147 = fdiv float %3146, 0x4015AC95C0000000
+  br label %3148
+; <label>:3148
+  %3149 = phi float [ %3143, %3140 ], [ %3147, %3144 ]
+  %3150 = fptosi float %3149 to i32
+  %3151 = sitofp i32 %3150 to float
+  %3152 = fsub float %3149, %3151
+  %3153 = icmp eq i32 %3150, 0
+  br i1 %3139, label %3154, label %3160
+; <label>:3154
+  br i1 %3153, label %3165, label %3155
+; <label>:3155
+  %3156 = icmp eq i32 %3150, 1
+  %3157 = select i1 %3156, float -4.000000e+00, float 0xC009424EA0000000
+  %3158 = select i1 %3156, float 0xC009424EA0000000, float 0xBFDF0E5600000000
+  %3159 = select i1 %3156, float 0xBFDF0E5600000000, float 0x3FFD904FE0000000
+  br label %3165
+; <label>:3160
+  br i1 %3153, label %3165, label %3161
+; <label>:3161
+  %3162 = icmp eq i32 %3150, 1
+  %3163 = select i1 %3162, float 0x4000A5F360000000, float 0x400D585180000000
+  %3164 = select i1 %3162, float 0x400D585180000000, float 4.000000e+00
+  br label %3165
+; <label>:3165
+  %3166 = phi float [ -4.000000e+00, %3154 ], [ 0xBFE6FE58E0000000, %3160 ], [ %3157, %3155 ], [ %3163, %3161 ]
+  %3167 = phi float [ -4.000000e+00, %3154 ], [ 0x4000A5F360000000, %3160 ], [ %3158, %3155 ], [ %3164, %3161 ]
+  %3168 = phi float [ 0xC009424EA0000000, %3154 ], [ 0x400D585180000000, %3160 ], [ %3159, %3155 ], [ 4.000000e+00, %3161 ]
+  %3169 = fmul float %3166, 5.000000e-01
+  %3170 = call float @dx.op.tertiary.f32(i32 46, float -1.000000e+00, float %3167, float %3169), !dx.precise !23
+  %3171 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %3168, float %3170), !dx.precise !23
+  %3172 = fsub float -0.000000e+00, %3166
+  %3173 = call float @dx.op.tertiary.f32(i32 46, float 1.000000e+00, float %3167, float %3172), !dx.precise !23
+  %3174 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %3168, float %3173), !dx.precise !23
+  %3175 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %3167, float %3169), !dx.precise !23
+  %3176 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %3168, float %3175), !dx.precise !23
+  %3177 = fmul float %3152, %3152
+  %3178 = call float @dx.op.dot3.f32(i32 55, float %3177, float %3152, float 1.000000e+00, float %3171, float %3174, float %3176), !dx.precise !23
+  br label %3179
+; <label>:3179
+  %3180 = phi float [ %3178, %3165 ], [ -4.000000e+00, %3127 ], [ 4.000000e+00, %3136 ]
+  %3181 = fmul float %3180, 0x400A934F00000000
+  %3182 = call float @dx.op.unary.f32(i32 21, float %3181), !dx.precise !23
+  %3183 = fcmp ogt float %3077, 0.000000e+00
+  %3184 = select i1 %3183, float %3077, float 0x3F10000000000000
+  %3185 = call float @dx.op.unary.f32(i32 23, float %3184), !dx.precise !23
+  %3186 = fmul float %3185, 0x3FD3441360000000
+  %3187 = fcmp ugt float %3186, 0xC0150A6C00000000
+  br i1 %3187, label %3188, label %3231
+; <label>:3188
+  %3189 = fcmp olt float %3186, 0x4012B1FBE0000000
+  br i1 %3189, label %3190, label %3231
 ; <label>:3190
-  br i1 %3189, label %3201, label %3191
-; <label>:3191
-  %3192 = icmp eq i32 %3186, 1
-  %3193 = select i1 %3192, float -4.000000e+00, float 0xC009424EA0000000
-  %3194 = select i1 %3192, float 0xC009424EA0000000, float 0xBFDF0E5600000000
-  %3195 = select i1 %3192, float 0xBFDF0E5600000000, float 0x3FFD904FE0000000
-  br label %3201
+  %3191 = fcmp olt float %3186, 0xBFE7D4CEC0000000
+  br i1 %3191, label %3192, label %3196
+; <label>:3192
+  %3193 = fadd float %3186, 0x40150A6C00000000
+  %3194 = fmul float %3193, 3.000000e+00
+  %3195 = fdiv float %3194, 0x40120FD220000000
+  br label %3200
 ; <label>:3196
-  br i1 %3189, label %3201, label %3197
-; <label>:3197
-  %3198 = icmp eq i32 %3186, 1
-  %3199 = select i1 %3198, float 0x4000A5F360000000, float 0x400D585180000000
-  %3200 = select i1 %3198, float 0x400D585180000000, float 4.000000e+00
-  br label %3201
-; <label>:3201
-  %3202 = phi float [ -4.000000e+00, %3190 ], [ 0xBFE6FE58E0000000, %3196 ], [ %3193, %3191 ], [ %3199, %3197 ]
-  %3203 = phi float [ -4.000000e+00, %3190 ], [ 0x4000A5F360000000, %3196 ], [ %3194, %3191 ], [ %3200, %3197 ]
-  %3204 = phi float [ 0xC009424EA0000000, %3190 ], [ 0x400D585180000000, %3196 ], [ %3195, %3191 ], [ 4.000000e+00, %3197 ]
-  %3205 = fmul float %3202, 5.000000e-01
-  %3206 = call float @dx.op.tertiary.f32(i32 46, float -1.000000e+00, float %3203, float %3205), !dx.precise !23
-  %3207 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %3204, float %3206), !dx.precise !23
-  %3208 = fsub float -0.000000e+00, %3202
-  %3209 = call float @dx.op.tertiary.f32(i32 46, float 1.000000e+00, float %3203, float %3208), !dx.precise !23
-  %3210 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %3204, float %3209), !dx.precise !23
-  %3211 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %3203, float %3205), !dx.precise !23
-  %3212 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %3204, float %3211), !dx.precise !23
-  %3213 = fmul float %3188, %3188
-  %3214 = call float @dx.op.dot3.f32(i32 55, float %3213, float %3188, float 1.000000e+00, float %3207, float %3210, float %3212), !dx.precise !23
-  br label %3215
-; <label>:3215
-  %3216 = phi float [ %3214, %3201 ], [ -4.000000e+00, %3163 ], [ 4.000000e+00, %3172 ]
-  %3217 = fmul float %3216, 0x400A934F00000000
-  %3218 = call float @dx.op.unary.f32(i32 21, float %3217), !dx.precise !23
-  %3219 = fcmp ogt float %3113, 0.000000e+00
-  %3220 = select i1 %3219, float %3113, float 0x3F10000000000000
-  %3221 = call float @dx.op.unary.f32(i32 23, float %3220), !dx.precise !23
-  %3222 = fmul float %3221, 0x3FD3441360000000
-  %3223 = fcmp ugt float %3222, 0xC0150A6C00000000
-  br i1 %3223, label %3224, label %3267
-; <label>:3224
-  %3225 = fcmp olt float %3222, 0x4012B1FBE0000000
-  br i1 %3225, label %3226, label %3267
-; <label>:3226
-  %3227 = fcmp olt float %3222, 0xBFE7D4CEC0000000
-  br i1 %3227, label %3228, label %3232
-; <label>:3228
-  %3229 = fadd float %3222, 0x40150A6C00000000
-  %3230 = fmul float %3229, 3.000000e+00
-  %3231 = fdiv float %3230, 0x40120FD220000000
-  br label %3236
-; <label>:3232
-  %3233 = fadd float %3222, 0x3FE7D4CEC0000000
-  %3234 = fmul float %3233, 3.000000e+00
-  %3235 = fdiv float %3234, 0x4015AC95C0000000
-  br label %3236
-; <label>:3236
-  %3237 = phi float [ %3231, %3228 ], [ %3235, %3232 ]
-  %3238 = fptosi float %3237 to i32
-  %3239 = sitofp i32 %3238 to float
-  %3240 = fsub float %3237, %3239
-  %3241 = icmp eq i32 %3238, 0
-  br i1 %3227, label %3242, label %3248
-; <label>:3242
-  br i1 %3241, label %3253, label %3243
-; <label>:3243
-  %3244 = icmp eq i32 %3238, 1
-  %3245 = select i1 %3244, float -4.000000e+00, float 0xC009424EA0000000
-  %3246 = select i1 %3244, float 0xC009424EA0000000, float 0xBFDF0E5600000000
-  %3247 = select i1 %3244, float 0xBFDF0E5600000000, float 0x3FFD904FE0000000
-  br label %3253
-; <label>:3248
-  br i1 %3241, label %3253, label %3249
-; <label>:3249
-  %3250 = icmp eq i32 %3238, 1
-  %3251 = select i1 %3250, float 0x4000A5F360000000, float 0x400D585180000000
-  %3252 = select i1 %3250, float 0x400D585180000000, float 4.000000e+00
-  br label %3253
-; <label>:3253
-  %3254 = phi float [ -4.000000e+00, %3242 ], [ 0xBFE6FE58E0000000, %3248 ], [ %3245, %3243 ], [ %3251, %3249 ]
-  %3255 = phi float [ -4.000000e+00, %3242 ], [ 0x4000A5F360000000, %3248 ], [ %3246, %3243 ], [ %3252, %3249 ]
-  %3256 = phi float [ 0xC009424EA0000000, %3242 ], [ 0x400D585180000000, %3248 ], [ %3247, %3243 ], [ 4.000000e+00, %3249 ]
-  %3257 = fmul float %3254, 5.000000e-01
-  %3258 = call float @dx.op.tertiary.f32(i32 46, float -1.000000e+00, float %3255, float %3257), !dx.precise !23
-  %3259 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %3256, float %3258), !dx.precise !23
-  %3260 = fsub float -0.000000e+00, %3254
-  %3261 = call float @dx.op.tertiary.f32(i32 46, float 1.000000e+00, float %3255, float %3260), !dx.precise !23
-  %3262 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %3256, float %3261), !dx.precise !23
-  %3263 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %3255, float %3257), !dx.precise !23
-  %3264 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %3256, float %3263), !dx.precise !23
-  %3265 = fmul float %3240, %3240
-  %3266 = call float @dx.op.dot3.f32(i32 55, float %3265, float %3240, float 1.000000e+00, float %3259, float %3262, float %3264), !dx.precise !23
-  br label %3267
-; <label>:3267
-  %3268 = phi float [ %3266, %3253 ], [ -4.000000e+00, %3215 ], [ 4.000000e+00, %3224 ]
-  %3269 = fmul float %3268, 0x400A934F00000000
-  %3270 = call float @dx.op.unary.f32(i32 21, float %3269), !dx.precise !23
-  br label %3271
+  %3197 = fadd float %3186, 0x3FE7D4CEC0000000
+  %3198 = fmul float %3197, 3.000000e+00
+  %3199 = fdiv float %3198, 0x4015AC95C0000000
+  br label %3200
+; <label>:3200
+  %3201 = phi float [ %3195, %3192 ], [ %3199, %3196 ]
+  %3202 = fptosi float %3201 to i32
+  %3203 = sitofp i32 %3202 to float
+  %3204 = fsub float %3201, %3203
+  %3205 = icmp eq i32 %3202, 0
+  br i1 %3191, label %3206, label %3212
+; <label>:3206
+  br i1 %3205, label %3217, label %3207
+; <label>:3207
+  %3208 = icmp eq i32 %3202, 1
+  %3209 = select i1 %3208, float -4.000000e+00, float 0xC009424EA0000000
+  %3210 = select i1 %3208, float 0xC009424EA0000000, float 0xBFDF0E5600000000
+  %3211 = select i1 %3208, float 0xBFDF0E5600000000, float 0x3FFD904FE0000000
+  br label %3217
+; <label>:3212
+  br i1 %3205, label %3217, label %3213
+; <label>:3213
+  %3214 = icmp eq i32 %3202, 1
+  %3215 = select i1 %3214, float 0x4000A5F360000000, float 0x400D585180000000
+  %3216 = select i1 %3214, float 0x400D585180000000, float 4.000000e+00
+  br label %3217
+; <label>:3217
+  %3218 = phi float [ -4.000000e+00, %3206 ], [ 0xBFE6FE58E0000000, %3212 ], [ %3209, %3207 ], [ %3215, %3213 ]
+  %3219 = phi float [ -4.000000e+00, %3206 ], [ 0x4000A5F360000000, %3212 ], [ %3210, %3207 ], [ %3216, %3213 ]
+  %3220 = phi float [ 0xC009424EA0000000, %3206 ], [ 0x400D585180000000, %3212 ], [ %3211, %3207 ], [ 4.000000e+00, %3213 ]
+  %3221 = fmul float %3218, 5.000000e-01
+  %3222 = call float @dx.op.tertiary.f32(i32 46, float -1.000000e+00, float %3219, float %3221), !dx.precise !23
+  %3223 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %3220, float %3222), !dx.precise !23
+  %3224 = fsub float -0.000000e+00, %3218
+  %3225 = call float @dx.op.tertiary.f32(i32 46, float 1.000000e+00, float %3219, float %3224), !dx.precise !23
+  %3226 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %3220, float %3225), !dx.precise !23
+  %3227 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %3219, float %3221), !dx.precise !23
+  %3228 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %3220, float %3227), !dx.precise !23
+  %3229 = fmul float %3204, %3204
+  %3230 = call float @dx.op.dot3.f32(i32 55, float %3229, float %3204, float 1.000000e+00, float %3223, float %3226, float %3228), !dx.precise !23
+  br label %3231
+; <label>:3231
+  %3232 = phi float [ %3230, %3217 ], [ -4.000000e+00, %3179 ], [ 4.000000e+00, %3188 ]
+  %3233 = fmul float %3232, 0x400A934F00000000
+  %3234 = call float @dx.op.unary.f32(i32 21, float %3233), !dx.precise !23
+  br label %3235
+; <label>:3235
+  %3236 = phi float [ %3130, %3231 ], [ %3072, %3044 ]
+  %3237 = phi float [ %3182, %3231 ], [ %3075, %3044 ]
+  %3238 = phi float [ %3234, %3231 ], [ %3077, %3044 ]
+  br i1 %2902, label %4323, label %3239
+; <label>:3239
+  %3240 = fdiv float 1.000000e+00, %214
+  %3241 = fdiv float 0x3F1A36E2E0000000, %253
+  %3242 = call float @dx.op.unary.f32(i32 23, float %3241), !dx.precise !23
+  %3243 = fmul float %3240, %3242
+  %3244 = call float @dx.op.unary.f32(i32 21, float %3243), !dx.precise !23
+  %3245 = fmul float %3244, 4.800000e+01
+  %3246 = fsub float 0x3F9CD03140000000, %3245
+  %3247 = fdiv float 0x3FA8DEF2E0000000, %3246
+  %3248 = fdiv float %256, %253
+  %3249 = call float @dx.op.unary.f32(i32 23, float %3248), !dx.precise !23
+  %3250 = fmul float %3240, %3249
+  %3251 = call float @dx.op.unary.f32(i32 21, float %3250), !dx.precise !23
+  %3252 = fmul float %3251, 4.800000e+01
+  %3253 = fdiv float %3252, 4.800000e+01
+  %3254 = call float @dx.op.unary.f32(i32 23, float %3253), !dx.precise !23
+  %3255 = fmul float %3254, 0x3FD3441360000000
+  %3256 = fmul float %3255, 1.150000e+01
+  %3257 = fdiv float %3256, 0x40028CD160000000
+  %3258 = fadd float %3257, 6.500000e+00
+  %3259 = fmul float %3253, 0x4047FD70A0000000
+  %3260 = fadd float %3259, 0x3F947AE140000000
+  %3261 = fdiv float %3260, 0x4013333340000000
+  %3262 = call float @dx.op.unary.f32(i32 23, float %3261), !dx.precise !23
+  %3263 = fmul float %3262, 0x3FD3441360000000
+  %3264 = call float @dx.op.unary.f32(i32 21, float %3258), !dx.precise !23
+  %3265 = fmul float %3264, 0x3FC70A3D80000000
+  %3266 = fcmp ogt float %3265, 0.000000e+00
+  %3267 = select i1 %3266, float %3265, float 0x3F10000000000000
+  %3268 = call float @dx.op.unary.f32(i32 23, float %3267), !dx.precise !23
+  %3269 = fmul float %3268, 0x3FD3441360000000
+  %3270 = fcmp ugt float %3269, 0xC0150A6C00000000
+  br i1 %3270, label %3271, label %3314
 ; <label>:3271
-  %3272 = phi float [ %3166, %3267 ], [ %3108, %3080 ]
-  %3273 = phi float [ %3218, %3267 ], [ %3111, %3080 ]
-  %3274 = phi float [ %3270, %3267 ], [ %3113, %3080 ]
-  br i1 %2938, label %4377, label %3275
+  %3272 = fcmp olt float %3269, 0x4012B1FBE0000000
+  br i1 %3272, label %3273, label %3314
+; <label>:3273
+  %3274 = fcmp olt float %3269, 0xBFE7D4CEC0000000
+  br i1 %3274, label %3275, label %3279
 ; <label>:3275
-  %3276 = fdiv float 1.000000e+00, %214
-  %3277 = fdiv float 0x3F1A36E2E0000000, %253
-  %3278 = call float @dx.op.unary.f32(i32 23, float %3277), !dx.precise !23
-  %3279 = fmul float %3276, %3278
-  %3280 = call float @dx.op.unary.f32(i32 21, float %3279), !dx.precise !23
-  %3281 = fmul float %3280, 4.800000e+01
-  %3282 = fsub float 0x3F9CD03140000000, %3281
-  %3283 = fdiv float 0x3FA8DEF2E0000000, %3282
-  %3284 = fdiv float %256, %253
-  %3285 = call float @dx.op.unary.f32(i32 23, float %3284), !dx.precise !23
-  %3286 = fmul float %3276, %3285
-  %3287 = call float @dx.op.unary.f32(i32 21, float %3286), !dx.precise !23
-  %3288 = fmul float %3287, 4.800000e+01
-  %3289 = fdiv float %3288, 4.800000e+01
-  %3290 = call float @dx.op.unary.f32(i32 23, float %3289), !dx.precise !23
-  %3291 = fmul float %3290, 0x3FD3441360000000
-  %3292 = fmul float %3291, 1.150000e+01
-  %3293 = fdiv float %3292, 0x40028CD160000000
-  %3294 = fadd float %3293, 6.500000e+00
-  %3295 = fmul float %3289, 0x4047FD70A0000000
-  %3296 = fadd float %3295, 0x3F947AE140000000
-  %3297 = fdiv float %3296, 0x4013333340000000
-  %3298 = call float @dx.op.unary.f32(i32 23, float %3297), !dx.precise !23
-  %3299 = fmul float %3298, 0x3FD3441360000000
-  %3300 = call float @dx.op.unary.f32(i32 21, float %3294), !dx.precise !23
-  %3301 = fmul float %3300, 0x3FC70A3D80000000
-  %3302 = fcmp ogt float %3301, 0.000000e+00
-  %3303 = select i1 %3302, float %3301, float 0x3F10000000000000
-  %3304 = call float @dx.op.unary.f32(i32 23, float %3303), !dx.precise !23
-  %3305 = fmul float %3304, 0x3FD3441360000000
-  %3306 = fcmp ugt float %3305, 0xC0150A6C00000000
-  br i1 %3306, label %3307, label %3350
-; <label>:3307
-  %3308 = fcmp olt float %3305, 0x4012B1FBE0000000
-  br i1 %3308, label %3309, label %3350
-; <label>:3309
-  %3310 = fcmp olt float %3305, 0xBFE7D4CEC0000000
-  br i1 %3310, label %3311, label %3315
-; <label>:3311
-  %3312 = fadd float %3305, 0x40150A6C00000000
-  %3313 = fmul float %3312, 3.000000e+00
-  %3314 = fdiv float %3313, 0x40120FD220000000
-  br label %3319
-; <label>:3315
-  %3316 = fadd float %3305, 0x3FE7D4CEC0000000
-  %3317 = fmul float %3316, 3.000000e+00
-  %3318 = fdiv float %3317, 0x4015AC95C0000000
-  br label %3319
-; <label>:3319
-  %3320 = phi float [ %3314, %3311 ], [ %3318, %3315 ]
-  %3321 = fptosi float %3320 to i32
-  %3322 = sitofp i32 %3321 to float
-  %3323 = fsub float %3320, %3322
-  %3324 = icmp eq i32 %3321, 0
-  br i1 %3310, label %3325, label %3331
-; <label>:3325
-  br i1 %3324, label %3336, label %3326
-; <label>:3326
-  %3327 = icmp eq i32 %3321, 1
-  %3328 = select i1 %3327, float -4.000000e+00, float 0xC009424EA0000000
-  %3329 = select i1 %3327, float 0xC009424EA0000000, float 0xBFDF0E5600000000
-  %3330 = select i1 %3327, float 0xBFDF0E5600000000, float 0x3FFD904FE0000000
-  br label %3336
+  %3276 = fadd float %3269, 0x40150A6C00000000
+  %3277 = fmul float %3276, 3.000000e+00
+  %3278 = fdiv float %3277, 0x40120FD220000000
+  br label %3283
+; <label>:3279
+  %3280 = fadd float %3269, 0x3FE7D4CEC0000000
+  %3281 = fmul float %3280, 3.000000e+00
+  %3282 = fdiv float %3281, 0x4015AC95C0000000
+  br label %3283
+; <label>:3283
+  %3284 = phi float [ %3278, %3275 ], [ %3282, %3279 ]
+  %3285 = fptosi float %3284 to i32
+  %3286 = sitofp i32 %3285 to float
+  %3287 = fsub float %3284, %3286
+  %3288 = icmp eq i32 %3285, 0
+  br i1 %3274, label %3289, label %3295
+; <label>:3289
+  br i1 %3288, label %3300, label %3290
+; <label>:3290
+  %3291 = icmp eq i32 %3285, 1
+  %3292 = select i1 %3291, float -4.000000e+00, float 0xC009424EA0000000
+  %3293 = select i1 %3291, float 0xC009424EA0000000, float 0xBFDF0E5600000000
+  %3294 = select i1 %3291, float 0xBFDF0E5600000000, float 0x3FFD904FE0000000
+  br label %3300
+; <label>:3295
+  br i1 %3288, label %3300, label %3296
+; <label>:3296
+  %3297 = icmp eq i32 %3285, 1
+  %3298 = select i1 %3297, float 0x4000A5F360000000, float 0x400D585180000000
+  %3299 = select i1 %3297, float 0x400D585180000000, float 4.000000e+00
+  br label %3300
+; <label>:3300
+  %3301 = phi float [ -4.000000e+00, %3289 ], [ 0xBFE6FE58E0000000, %3295 ], [ %3292, %3290 ], [ %3298, %3296 ]
+  %3302 = phi float [ -4.000000e+00, %3289 ], [ 0x4000A5F360000000, %3295 ], [ %3293, %3290 ], [ %3299, %3296 ]
+  %3303 = phi float [ 0xC009424EA0000000, %3289 ], [ 0x400D585180000000, %3295 ], [ %3294, %3290 ], [ 4.000000e+00, %3296 ]
+  %3304 = fmul float %3301, 5.000000e-01
+  %3305 = call float @dx.op.tertiary.f32(i32 46, float -1.000000e+00, float %3302, float %3304), !dx.precise !23
+  %3306 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %3303, float %3305), !dx.precise !23
+  %3307 = fsub float -0.000000e+00, %3301
+  %3308 = call float @dx.op.tertiary.f32(i32 46, float 1.000000e+00, float %3302, float %3307), !dx.precise !23
+  %3309 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %3303, float %3308), !dx.precise !23
+  %3310 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %3302, float %3304), !dx.precise !23
+  %3311 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %3303, float %3310), !dx.precise !23
+  %3312 = fmul float %3287, %3287
+  %3313 = call float @dx.op.dot3.f32(i32 55, float %3312, float %3287, float 1.000000e+00, float %3306, float %3309, float %3311), !dx.precise !23
+  br label %3314
+; <label>:3314
+  %3315 = phi float [ %3313, %3300 ], [ -4.000000e+00, %3239 ], [ 4.000000e+00, %3271 ]
+  %3316 = fmul float %3315, 0x400A934F00000000
+  %3317 = call float @dx.op.unary.f32(i32 21, float %3316), !dx.precise !23
+  %3318 = fdiv float %3317, 0x4013333340000000
+  %3319 = call float @dx.op.unary.f32(i32 23, float %3318), !dx.precise !23
+  %3320 = fmul float %3319, 0x3FD3441360000000
+  %3321 = call float @dx.op.binary.f32(i32 36, float %3258, float 0x40204906E0000000), !dx.precise !23
+  %3322 = call float @dx.op.unary.f32(i32 21, float %3321), !dx.precise !23
+  %3323 = fmul float %3322, 0x3FC70A3D80000000
+  %3324 = fcmp ogt float %3323, 0.000000e+00
+  %3325 = select i1 %3324, float %3323, float 0x3F10000000000000
+  %3326 = call float @dx.op.unary.f32(i32 23, float %3325), !dx.precise !23
+  %3327 = fmul float %3326, 0x3FD3441360000000
+  %3328 = fcmp ugt float %3327, 0xC0150A6C00000000
+  br i1 %3328, label %3329, label %3372
+; <label>:3329
+  %3330 = fcmp olt float %3327, 0x4012B1FBE0000000
+  br i1 %3330, label %3331, label %3372
 ; <label>:3331
-  br i1 %3324, label %3336, label %3332
-; <label>:3332
-  %3333 = icmp eq i32 %3321, 1
-  %3334 = select i1 %3333, float 0x4000A5F360000000, float 0x400D585180000000
-  %3335 = select i1 %3333, float 0x400D585180000000, float 4.000000e+00
-  br label %3336
-; <label>:3336
-  %3337 = phi float [ -4.000000e+00, %3325 ], [ 0xBFE6FE58E0000000, %3331 ], [ %3328, %3326 ], [ %3334, %3332 ]
-  %3338 = phi float [ -4.000000e+00, %3325 ], [ 0x4000A5F360000000, %3331 ], [ %3329, %3326 ], [ %3335, %3332 ]
-  %3339 = phi float [ 0xC009424EA0000000, %3325 ], [ 0x400D585180000000, %3331 ], [ %3330, %3326 ], [ 4.000000e+00, %3332 ]
-  %3340 = fmul float %3337, 5.000000e-01
-  %3341 = call float @dx.op.tertiary.f32(i32 46, float -1.000000e+00, float %3338, float %3340), !dx.precise !23
-  %3342 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %3339, float %3341), !dx.precise !23
-  %3343 = fsub float -0.000000e+00, %3337
-  %3344 = call float @dx.op.tertiary.f32(i32 46, float 1.000000e+00, float %3338, float %3343), !dx.precise !23
-  %3345 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %3339, float %3344), !dx.precise !23
-  %3346 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %3338, float %3340), !dx.precise !23
-  %3347 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %3339, float %3346), !dx.precise !23
-  %3348 = fmul float %3323, %3323
-  %3349 = call float @dx.op.dot3.f32(i32 55, float %3348, float %3323, float 1.000000e+00, float %3342, float %3345, float %3347), !dx.precise !23
-  br label %3350
-; <label>:3350
-  %3351 = phi float [ %3349, %3336 ], [ -4.000000e+00, %3275 ], [ 4.000000e+00, %3307 ]
-  %3352 = fmul float %3351, 0x400A934F00000000
-  %3353 = call float @dx.op.unary.f32(i32 21, float %3352), !dx.precise !23
-  %3354 = fdiv float %3353, 0x4013333340000000
-  %3355 = call float @dx.op.unary.f32(i32 23, float %3354), !dx.precise !23
-  %3356 = fmul float %3355, 0x3FD3441360000000
-  %3357 = call float @dx.op.binary.f32(i32 36, float %3294, float 0x40204906E0000000), !dx.precise !23
-  %3358 = call float @dx.op.unary.f32(i32 21, float %3357), !dx.precise !23
-  %3359 = fmul float %3358, 0x3FC70A3D80000000
-  %3360 = fcmp ogt float %3359, 0.000000e+00
-  %3361 = select i1 %3360, float %3359, float 0x3F10000000000000
-  %3362 = call float @dx.op.unary.f32(i32 23, float %3361), !dx.precise !23
-  %3363 = fmul float %3362, 0x3FD3441360000000
-  %3364 = fcmp ugt float %3363, 0xC0150A6C00000000
-  br i1 %3364, label %3365, label %3408
-; <label>:3365
-  %3366 = fcmp olt float %3363, 0x4012B1FBE0000000
-  br i1 %3366, label %3367, label %3408
-; <label>:3367
-  %3368 = fcmp olt float %3363, 0xBFE7D4CEC0000000
-  br i1 %3368, label %3369, label %3373
-; <label>:3369
-  %3370 = fadd float %3363, 0x40150A6C00000000
-  %3371 = fmul float %3370, 3.000000e+00
-  %3372 = fdiv float %3371, 0x40120FD220000000
-  br label %3377
-; <label>:3373
-  %3374 = fadd float %3363, 0x3FE7D4CEC0000000
-  %3375 = fmul float %3374, 3.000000e+00
-  %3376 = fdiv float %3375, 0x4015AC95C0000000
-  br label %3377
-; <label>:3377
-  %3378 = phi float [ %3372, %3369 ], [ %3376, %3373 ]
-  %3379 = fptosi float %3378 to i32
-  %3380 = sitofp i32 %3379 to float
-  %3381 = fsub float %3378, %3380
-  %3382 = icmp eq i32 %3379, 0
-  br i1 %3368, label %3383, label %3389
-; <label>:3383
-  br i1 %3382, label %3394, label %3384
-; <label>:3384
-  %3385 = icmp eq i32 %3379, 1
-  %3386 = select i1 %3385, float -4.000000e+00, float 0xC009424EA0000000
-  %3387 = select i1 %3385, float 0xC009424EA0000000, float 0xBFDF0E5600000000
-  %3388 = select i1 %3385, float 0xBFDF0E5600000000, float 0x3FFD904FE0000000
-  br label %3394
-; <label>:3389
-  br i1 %3382, label %3394, label %3390
-; <label>:3390
-  %3391 = icmp eq i32 %3379, 1
-  %3392 = select i1 %3391, float 0x4000A5F360000000, float 0x400D585180000000
-  %3393 = select i1 %3391, float 0x400D585180000000, float 4.000000e+00
-  br label %3394
-; <label>:3394
-  %3395 = phi float [ -4.000000e+00, %3383 ], [ 0xBFE6FE58E0000000, %3389 ], [ %3386, %3384 ], [ %3392, %3390 ]
-  %3396 = phi float [ -4.000000e+00, %3383 ], [ 0x4000A5F360000000, %3389 ], [ %3387, %3384 ], [ %3393, %3390 ]
-  %3397 = phi float [ 0xC009424EA0000000, %3383 ], [ 0x400D585180000000, %3389 ], [ %3388, %3384 ], [ 4.000000e+00, %3390 ]
-  %3398 = fmul float %3395, 5.000000e-01
-  %3399 = call float @dx.op.tertiary.f32(i32 46, float -1.000000e+00, float %3396, float %3398), !dx.precise !23
-  %3400 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %3397, float %3399), !dx.precise !23
-  %3401 = fsub float -0.000000e+00, %3395
-  %3402 = call float @dx.op.tertiary.f32(i32 46, float 1.000000e+00, float %3396, float %3401), !dx.precise !23
-  %3403 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %3397, float %3402), !dx.precise !23
-  %3404 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %3396, float %3398), !dx.precise !23
-  %3405 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %3397, float %3404), !dx.precise !23
-  %3406 = fmul float %3381, %3381
-  %3407 = call float @dx.op.dot3.f32(i32 55, float %3406, float %3381, float 1.000000e+00, float %3400, float %3403, float %3405), !dx.precise !23
-  br label %3408
-; <label>:3408
-  %3409 = phi float [ %3407, %3394 ], [ -4.000000e+00, %3350 ], [ 4.000000e+00, %3365 ]
-  %3410 = fmul float %3409, 0x400A934F00000000
-  %3411 = call float @dx.op.unary.f32(i32 21, float %3410), !dx.precise !23
-  %3412 = fdiv float %3411, 0x4013333340000000
-  %3413 = call float @dx.op.unary.f32(i32 23, float %3412), !dx.precise !23
-  %3414 = fmul float %3413, 0x3FD3441360000000
-  %3415 = fcmp olt float %3414, %3356
-  br i1 %3415, label %3416, label %3467
-; <label>:3416
-  %3417 = fdiv float %3356, %3299
-  %3418 = fadd float %3417, 0xBFF13B13C0000000
-  %3419 = fdiv float %3418, 0x3FF3E8B440000000
-  %3420 = call float @dx.op.binary.f32(i32 36, float %3419, float 1.000000e+00), !dx.precise !23
-  %3421 = fmul float %3420, 0x3FB6C0CEE0000000
-  %3422 = fsub float 0xBFB3B13B20000000, %3421
-  %3423 = fmul float %3420, 0x3FB6C0CCE0000000
-  %3424 = fadd float %3423, 0x3FB3B13B20000000
-  %3425 = fmul float %3420, 0x3FCCA52240000000
-  %3426 = fadd float %3425, 0x3FCD89D8C0000000
-  %3427 = fmul float %3420, 0x3FD41E3380000000
-  %3428 = fadd float %3427, 0x3FD89D8A00000000
-  %3429 = fmul float %3420, 0x3FD3332780000000
-  %3430 = fadd float %3429, 0x3FE13B13C0000000
-  %3431 = fmul float %3420, 0x3FCCCB3180000000
-  %3432 = fadd float %3431, 0x3FE62762A0000000
-  %3433 = fmul float %3420, 0x3FBE8AC400000000
-  %3434 = fadd float %3433, 0x3FEB13B140000000
-  %3435 = fmul float %3414, 7.000000e+00
-  %3436 = fdiv float %3435, %3356
-  %3437 = fptosi float %3436 to i32
-  %3438 = icmp eq i32 %3437, 0
-  br i1 %3438, label %3451, label %3439
-; <label>:3439
-  %3440 = icmp eq i32 %3437, 1
-  br i1 %3440, label %3451, label %3441
-; <label>:3441
-  %3442 = icmp eq i32 %3437, 2
-  br i1 %3442, label %3451, label %3443
-; <label>:3443
-  %3444 = icmp eq i32 %3437, 3
-  br i1 %3444, label %3451, label %3445
-; <label>:3445
-  %3446 = icmp eq i32 %3437, 4
-  br i1 %3446, label %3451, label %3447
-; <label>:3447
-  %3448 = icmp eq i32 %3437, 5
-  %3449 = select i1 %3448, float %3432, float %3434
-  %3450 = select i1 %3448, float %3434, float 1.000000e+00
-  br label %3451
-; <label>:3451
-  %3452 = phi float [ %3422, %3416 ], [ %3424, %3439 ], [ %3426, %3441 ], [ %3428, %3443 ], [ %3430, %3445 ], [ %3449, %3447 ]
-  %3453 = phi float [ %3424, %3416 ], [ %3426, %3439 ], [ %3428, %3441 ], [ %3430, %3443 ], [ %3432, %3445 ], [ %3450, %3447 ]
-  %3454 = phi float [ %3426, %3416 ], [ %3428, %3439 ], [ %3430, %3441 ], [ %3432, %3443 ], [ %3434, %3445 ], [ 1.000000e+00, %3447 ]
-  %3455 = fmul float %3452, 5.000000e-01
-  %3456 = call float @dx.op.tertiary.f32(i32 46, float -1.000000e+00, float %3453, float %3455), !dx.precise !23
-  %3457 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %3454, float %3456), !dx.precise !23
-  %3458 = fsub float -0.000000e+00, %3452
-  %3459 = call float @dx.op.tertiary.f32(i32 46, float 1.000000e+00, float %3453, float %3458), !dx.precise !23
-  %3460 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %3454, float %3459), !dx.precise !23
-  %3461 = fmul float %3457, 2.000000e+00
-  %3462 = sitofp i32 %3437 to float
-  %3463 = fsub float %3436, %3462
-  %3464 = fmul float %3463, %3461
-  %3465 = fadd float %3464, %3460
-  %3466 = fmul float %3436, %3465
-  br label %3467
-; <label>:3467
-  %3468 = phi float [ %3466, %3451 ], [ 0.000000e+00, %3408 ]
-  %3469 = fdiv float %3414, %3299
-  %3470 = fmul float %3468, 5.000000e-01
-  %3471 = fsub float 7.000000e+00, %3470
-  %3472 = fdiv float %3471, 6.500000e+00
-  %3473 = call float @dx.op.binary.f32(i32 35, float %3472, float %3468), !dx.precise !23
-  %3474 = fsub float %3469, %3473
-  %3475 = fsub float 0x400291E400000000, %3473
-  %3476 = fdiv float %3474, %3475
-  %3477 = call float @dx.op.binary.f32(i32 36, float %3476, float 1.000000e+00), !dx.precise !23
-  %3478 = fmul float %3473, -5.000000e-01
-  %3479 = fdiv float %3478, 7.000000e+00
-  %3480 = fsub float 0xBFC5390500000000, %3479
-  %3481 = fmul float %3477, %3480
-  %3482 = fadd float %3479, %3481
-  %3483 = fmul float %3473, 5.000000e-01
-  %3484 = fdiv float %3483, 7.000000e+00
-  %3485 = fsub float 0x3FC5390400000000, %3484
-  %3486 = fmul float %3477, %3485
-  %3487 = fadd float %3484, %3486
-  %3488 = fmul float %3473, 1.500000e+00
-  %3489 = fdiv float %3488, 7.000000e+00
-  %3490 = fsub float 0x3FDD177D80000000, %3489
-  %3491 = fmul float %3477, %3490
-  %3492 = fadd float %3489, %3491
-  %3493 = fmul float %3473, 2.500000e+00
-  %3494 = fdiv float %3493, 7.000000e+00
-  %3495 = fsub float 0x3FE65DDEC0000000, %3494
-  %3496 = fmul float %3477, %3495
-  %3497 = fadd float %3494, %3496
-  %3498 = fmul float %3473, 3.500000e+00
-  %3499 = fdiv float %3498, 7.000000e+00
-  %3500 = fsub float 0x3FEAD4A780000000, %3499
-  %3501 = fmul float %3477, %3500
-  %3502 = fadd float %3499, %3501
-  %3503 = fmul float %3473, 4.500000e+00
-  %3504 = fdiv float %3503, 7.000000e+00
-  %3505 = fsub float 0x3FED5A2F00000000, %3504
-  %3506 = fmul float %3477, %3505
-  %3507 = fadd float %3504, %3506
-  %3508 = fmul float %3473, 5.500000e+00
-  %3509 = fdiv float %3508, 7.000000e+00
-  %3510 = fsub float 0x3FEEE509C0000000, %3509
-  %3511 = fmul float %3477, %3510
-  %3512 = fadd float %3509, %3511
-  %3513 = fdiv float %3470, 7.000000e+00
-  %3514 = fsub float 1.000000e+00, %3513
-  %3515 = fadd float %3513, 1.000000e+00
-  %3516 = fmul float %3299, %3482
-  %3517 = fadd float %3516, 0x3FE5CCBA80000000
-  %3518 = fmul float %3299, %3487
-  %3519 = fadd float %3518, 0x3FE5CCBA80000000
-  %3520 = fmul float %3299, %3492
-  %3521 = fadd float %3520, 0x3FE5CCBA80000000
-  %3522 = fmul float %3299, %3497
-  %3523 = fadd float %3522, 0x3FE5CCBA80000000
-  %3524 = fmul float %3299, %3502
-  %3525 = fadd float %3524, 0x3FE5CCBA80000000
-  %3526 = fmul float %3299, %3507
-  %3527 = fadd float %3526, 0x3FE5CCBA80000000
-  %3528 = fmul float %3299, %3512
-  %3529 = fadd float %3528, 0x3FE5CCBA80000000
-  %3530 = fmul float %3299, %3514
-  %3531 = fadd float %3530, 0x3FE5CCBA80000000
-  %3532 = fmul float %3299, %3515
-  %3533 = fadd float %3532, 0x3FE5CCBA80000000
-  %3534 = fadd float %3414, 0x3FE5CCBA80000000
-  %3535 = fcmp olt float %3272, 0x3F804AAF80000000
-  br i1 %3535, label %3536, label %3543
-; <label>:3536
-  %3537 = fdiv float %3272, 0x3F804AAF80000000
-  %3538 = call float @dx.op.unary.f32(i32 23, float %3537), !dx.precise !23
-  %3539 = fmul float %3283, %3538
-  %3540 = call float @dx.op.unary.f32(i32 21, float %3539), !dx.precise !23
-  %3541 = fmul float %3282, %3540
-  %3542 = fadd float %3281, %3541
-  br label %3674
-; <label>:3543
-  %3544 = fcmp ogt float %3272, 0.000000e+00
-  %3545 = select i1 %3544, float %3272, float 0x3F10000000000000
-  %3546 = call float @dx.op.unary.f32(i32 23, float %3545), !dx.precise !23
-  %3547 = fmul float %3546, 0x3FD3441360000000
-  %3548 = fcmp ugt float %3547, 0xC0150A6C00000000
-  br i1 %3548, label %3549, label %3592
-; <label>:3549
-  %3550 = fcmp olt float %3547, 0x4012B1FBE0000000
-  br i1 %3550, label %3551, label %3592
-; <label>:3551
-  %3552 = fcmp olt float %3547, 0xBFE7D4CEC0000000
-  br i1 %3552, label %3553, label %3557
-; <label>:3553
-  %3554 = fadd float %3547, 0x40150A6C00000000
-  %3555 = fmul float %3554, 3.000000e+00
-  %3556 = fdiv float %3555, 0x40120FD220000000
-  br label %3561
-; <label>:3557
-  %3558 = fadd float %3547, 0x3FE7D4CEC0000000
-  %3559 = fmul float %3558, 3.000000e+00
-  %3560 = fdiv float %3559, 0x4015AC95C0000000
-  br label %3561
-; <label>:3561
-  %3562 = phi float [ %3556, %3553 ], [ %3560, %3557 ]
-  %3563 = fptosi float %3562 to i32
-  %3564 = sitofp i32 %3563 to float
-  %3565 = fsub float %3562, %3564
-  %3566 = icmp eq i32 %3563, 0
-  br i1 %3552, label %3567, label %3573
+  %3332 = fcmp olt float %3327, 0xBFE7D4CEC0000000
+  br i1 %3332, label %3333, label %3337
+; <label>:3333
+  %3334 = fadd float %3327, 0x40150A6C00000000
+  %3335 = fmul float %3334, 3.000000e+00
+  %3336 = fdiv float %3335, 0x40120FD220000000
+  br label %3341
+; <label>:3337
+  %3338 = fadd float %3327, 0x3FE7D4CEC0000000
+  %3339 = fmul float %3338, 3.000000e+00
+  %3340 = fdiv float %3339, 0x4015AC95C0000000
+  br label %3341
+; <label>:3341
+  %3342 = phi float [ %3336, %3333 ], [ %3340, %3337 ]
+  %3343 = fptosi float %3342 to i32
+  %3344 = sitofp i32 %3343 to float
+  %3345 = fsub float %3342, %3344
+  %3346 = icmp eq i32 %3343, 0
+  br i1 %3332, label %3347, label %3353
+; <label>:3347
+  br i1 %3346, label %3358, label %3348
+; <label>:3348
+  %3349 = icmp eq i32 %3343, 1
+  %3350 = select i1 %3349, float -4.000000e+00, float 0xC009424EA0000000
+  %3351 = select i1 %3349, float 0xC009424EA0000000, float 0xBFDF0E5600000000
+  %3352 = select i1 %3349, float 0xBFDF0E5600000000, float 0x3FFD904FE0000000
+  br label %3358
+; <label>:3353
+  br i1 %3346, label %3358, label %3354
+; <label>:3354
+  %3355 = icmp eq i32 %3343, 1
+  %3356 = select i1 %3355, float 0x4000A5F360000000, float 0x400D585180000000
+  %3357 = select i1 %3355, float 0x400D585180000000, float 4.000000e+00
+  br label %3358
+; <label>:3358
+  %3359 = phi float [ -4.000000e+00, %3347 ], [ 0xBFE6FE58E0000000, %3353 ], [ %3350, %3348 ], [ %3356, %3354 ]
+  %3360 = phi float [ -4.000000e+00, %3347 ], [ 0x4000A5F360000000, %3353 ], [ %3351, %3348 ], [ %3357, %3354 ]
+  %3361 = phi float [ 0xC009424EA0000000, %3347 ], [ 0x400D585180000000, %3353 ], [ %3352, %3348 ], [ 4.000000e+00, %3354 ]
+  %3362 = fmul float %3359, 5.000000e-01
+  %3363 = call float @dx.op.tertiary.f32(i32 46, float -1.000000e+00, float %3360, float %3362), !dx.precise !23
+  %3364 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %3361, float %3363), !dx.precise !23
+  %3365 = fsub float -0.000000e+00, %3359
+  %3366 = call float @dx.op.tertiary.f32(i32 46, float 1.000000e+00, float %3360, float %3365), !dx.precise !23
+  %3367 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %3361, float %3366), !dx.precise !23
+  %3368 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %3360, float %3362), !dx.precise !23
+  %3369 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %3361, float %3368), !dx.precise !23
+  %3370 = fmul float %3345, %3345
+  %3371 = call float @dx.op.dot3.f32(i32 55, float %3370, float %3345, float 1.000000e+00, float %3364, float %3367, float %3369), !dx.precise !23
+  br label %3372
+; <label>:3372
+  %3373 = phi float [ %3371, %3358 ], [ -4.000000e+00, %3314 ], [ 4.000000e+00, %3329 ]
+  %3374 = fmul float %3373, 0x400A934F00000000
+  %3375 = call float @dx.op.unary.f32(i32 21, float %3374), !dx.precise !23
+  %3376 = fdiv float %3375, 0x4013333340000000
+  %3377 = call float @dx.op.unary.f32(i32 23, float %3376), !dx.precise !23
+  %3378 = fmul float %3377, 0x3FD3441360000000
+  %3379 = fcmp olt float %3378, %3320
+  br i1 %3379, label %3380, label %3431
+; <label>:3380
+  %3381 = fdiv float %3320, %3263
+  %3382 = fadd float %3381, 0xBFF13B13C0000000
+  %3383 = fdiv float %3382, 0x3FF3E8B440000000
+  %3384 = call float @dx.op.binary.f32(i32 36, float %3383, float 1.000000e+00), !dx.precise !23
+  %3385 = fmul float %3384, 0x3FB6C0CEE0000000
+  %3386 = fsub float 0xBFB3B13B20000000, %3385
+  %3387 = fmul float %3384, 0x3FB6C0CCE0000000
+  %3388 = fadd float %3387, 0x3FB3B13B20000000
+  %3389 = fmul float %3384, 0x3FCCA52240000000
+  %3390 = fadd float %3389, 0x3FCD89D8C0000000
+  %3391 = fmul float %3384, 0x3FD41E3380000000
+  %3392 = fadd float %3391, 0x3FD89D8A00000000
+  %3393 = fmul float %3384, 0x3FD3332780000000
+  %3394 = fadd float %3393, 0x3FE13B13C0000000
+  %3395 = fmul float %3384, 0x3FCCCB3180000000
+  %3396 = fadd float %3395, 0x3FE62762A0000000
+  %3397 = fmul float %3384, 0x3FBE8AC400000000
+  %3398 = fadd float %3397, 0x3FEB13B140000000
+  %3399 = fmul float %3378, 7.000000e+00
+  %3400 = fdiv float %3399, %3320
+  %3401 = fptosi float %3400 to i32
+  %3402 = icmp eq i32 %3401, 0
+  br i1 %3402, label %3415, label %3403
+; <label>:3403
+  %3404 = icmp eq i32 %3401, 1
+  br i1 %3404, label %3415, label %3405
+; <label>:3405
+  %3406 = icmp eq i32 %3401, 2
+  br i1 %3406, label %3415, label %3407
+; <label>:3407
+  %3408 = icmp eq i32 %3401, 3
+  br i1 %3408, label %3415, label %3409
+; <label>:3409
+  %3410 = icmp eq i32 %3401, 4
+  br i1 %3410, label %3415, label %3411
+; <label>:3411
+  %3412 = icmp eq i32 %3401, 5
+  %3413 = select i1 %3412, float %3396, float %3398
+  %3414 = select i1 %3412, float %3398, float 1.000000e+00
+  br label %3415
+; <label>:3415
+  %3416 = phi float [ %3386, %3380 ], [ %3388, %3403 ], [ %3390, %3405 ], [ %3392, %3407 ], [ %3394, %3409 ], [ %3413, %3411 ]
+  %3417 = phi float [ %3388, %3380 ], [ %3390, %3403 ], [ %3392, %3405 ], [ %3394, %3407 ], [ %3396, %3409 ], [ %3414, %3411 ]
+  %3418 = phi float [ %3390, %3380 ], [ %3392, %3403 ], [ %3394, %3405 ], [ %3396, %3407 ], [ %3398, %3409 ], [ 1.000000e+00, %3411 ]
+  %3419 = fmul float %3416, 5.000000e-01
+  %3420 = call float @dx.op.tertiary.f32(i32 46, float -1.000000e+00, float %3417, float %3419), !dx.precise !23
+  %3421 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %3418, float %3420), !dx.precise !23
+  %3422 = fsub float -0.000000e+00, %3416
+  %3423 = call float @dx.op.tertiary.f32(i32 46, float 1.000000e+00, float %3417, float %3422), !dx.precise !23
+  %3424 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %3418, float %3423), !dx.precise !23
+  %3425 = fmul float %3421, 2.000000e+00
+  %3426 = sitofp i32 %3401 to float
+  %3427 = fsub float %3400, %3426
+  %3428 = fmul float %3427, %3425
+  %3429 = fadd float %3428, %3424
+  %3430 = fmul float %3400, %3429
+  br label %3431
+; <label>:3431
+  %3432 = phi float [ %3430, %3415 ], [ 0.000000e+00, %3372 ]
+  %3433 = fdiv float %3378, %3263
+  %3434 = fmul float %3432, 5.000000e-01
+  %3435 = fsub float 7.000000e+00, %3434
+  %3436 = fdiv float %3435, 6.500000e+00
+  %3437 = call float @dx.op.binary.f32(i32 35, float %3436, float %3432), !dx.precise !23
+  %3438 = fsub float %3433, %3437
+  %3439 = fsub float 0x400291E400000000, %3437
+  %3440 = fdiv float %3438, %3439
+  %3441 = call float @dx.op.binary.f32(i32 36, float %3440, float 1.000000e+00), !dx.precise !23
+  %3442 = fmul float %3437, -5.000000e-01
+  %3443 = fdiv float %3442, 7.000000e+00
+  %3444 = fsub float 0xBFC5390500000000, %3443
+  %3445 = fmul float %3441, %3444
+  %3446 = fadd float %3443, %3445
+  %3447 = fmul float %3437, 5.000000e-01
+  %3448 = fdiv float %3447, 7.000000e+00
+  %3449 = fsub float 0x3FC5390400000000, %3448
+  %3450 = fmul float %3441, %3449
+  %3451 = fadd float %3448, %3450
+  %3452 = fmul float %3437, 1.500000e+00
+  %3453 = fdiv float %3452, 7.000000e+00
+  %3454 = fsub float 0x3FDD177D80000000, %3453
+  %3455 = fmul float %3441, %3454
+  %3456 = fadd float %3453, %3455
+  %3457 = fmul float %3437, 2.500000e+00
+  %3458 = fdiv float %3457, 7.000000e+00
+  %3459 = fsub float 0x3FE65DDEC0000000, %3458
+  %3460 = fmul float %3441, %3459
+  %3461 = fadd float %3458, %3460
+  %3462 = fmul float %3437, 3.500000e+00
+  %3463 = fdiv float %3462, 7.000000e+00
+  %3464 = fsub float 0x3FEAD4A780000000, %3463
+  %3465 = fmul float %3441, %3464
+  %3466 = fadd float %3463, %3465
+  %3467 = fmul float %3437, 4.500000e+00
+  %3468 = fdiv float %3467, 7.000000e+00
+  %3469 = fsub float 0x3FED5A2F00000000, %3468
+  %3470 = fmul float %3441, %3469
+  %3471 = fadd float %3468, %3470
+  %3472 = fmul float %3437, 5.500000e+00
+  %3473 = fdiv float %3472, 7.000000e+00
+  %3474 = fsub float 0x3FEEE509C0000000, %3473
+  %3475 = fmul float %3441, %3474
+  %3476 = fadd float %3473, %3475
+  %3477 = fdiv float %3434, 7.000000e+00
+  %3478 = fsub float 1.000000e+00, %3477
+  %3479 = fadd float %3477, 1.000000e+00
+  %3480 = fmul float %3263, %3446
+  %3481 = fadd float %3480, 0x3FE5CCBA80000000
+  %3482 = fmul float %3263, %3451
+  %3483 = fadd float %3482, 0x3FE5CCBA80000000
+  %3484 = fmul float %3263, %3456
+  %3485 = fadd float %3484, 0x3FE5CCBA80000000
+  %3486 = fmul float %3263, %3461
+  %3487 = fadd float %3486, 0x3FE5CCBA80000000
+  %3488 = fmul float %3263, %3466
+  %3489 = fadd float %3488, 0x3FE5CCBA80000000
+  %3490 = fmul float %3263, %3471
+  %3491 = fadd float %3490, 0x3FE5CCBA80000000
+  %3492 = fmul float %3263, %3476
+  %3493 = fadd float %3492, 0x3FE5CCBA80000000
+  %3494 = fmul float %3263, %3478
+  %3495 = fadd float %3494, 0x3FE5CCBA80000000
+  %3496 = fmul float %3263, %3479
+  %3497 = fadd float %3496, 0x3FE5CCBA80000000
+  %3498 = fadd float %3378, 0x3FE5CCBA80000000
+  %3499 = fcmp olt float %3236, 0x3F804AAF80000000
+  br i1 %3499, label %3500, label %3507
+; <label>:3500
+  %3501 = fdiv float %3236, 0x3F804AAF80000000
+  %3502 = call float @dx.op.unary.f32(i32 23, float %3501), !dx.precise !23
+  %3503 = fmul float %3247, %3502
+  %3504 = call float @dx.op.unary.f32(i32 21, float %3503), !dx.precise !23
+  %3505 = fmul float %3246, %3504
+  %3506 = fadd float %3245, %3505
+  br label %3638
+; <label>:3507
+  %3508 = fcmp ogt float %3236, 0.000000e+00
+  %3509 = select i1 %3508, float %3236, float 0x3F10000000000000
+  %3510 = call float @dx.op.unary.f32(i32 23, float %3509), !dx.precise !23
+  %3511 = fmul float %3510, 0x3FD3441360000000
+  %3512 = fcmp ugt float %3511, 0xC0150A6C00000000
+  br i1 %3512, label %3513, label %3556
+; <label>:3513
+  %3514 = fcmp olt float %3511, 0x4012B1FBE0000000
+  br i1 %3514, label %3515, label %3556
+; <label>:3515
+  %3516 = fcmp olt float %3511, 0xBFE7D4CEC0000000
+  br i1 %3516, label %3517, label %3521
+; <label>:3517
+  %3518 = fadd float %3511, 0x40150A6C00000000
+  %3519 = fmul float %3518, 3.000000e+00
+  %3520 = fdiv float %3519, 0x40120FD220000000
+  br label %3525
+; <label>:3521
+  %3522 = fadd float %3511, 0x3FE7D4CEC0000000
+  %3523 = fmul float %3522, 3.000000e+00
+  %3524 = fdiv float %3523, 0x4015AC95C0000000
+  br label %3525
+; <label>:3525
+  %3526 = phi float [ %3520, %3517 ], [ %3524, %3521 ]
+  %3527 = fptosi float %3526 to i32
+  %3528 = sitofp i32 %3527 to float
+  %3529 = fsub float %3526, %3528
+  %3530 = icmp eq i32 %3527, 0
+  br i1 %3516, label %3531, label %3537
+; <label>:3531
+  br i1 %3530, label %3542, label %3532
+; <label>:3532
+  %3533 = icmp eq i32 %3527, 1
+  %3534 = select i1 %3533, float -4.000000e+00, float 0xC009424EA0000000
+  %3535 = select i1 %3533, float 0xC009424EA0000000, float 0xBFDF0E5600000000
+  %3536 = select i1 %3533, float 0xBFDF0E5600000000, float 0x3FFD904FE0000000
+  br label %3542
+; <label>:3537
+  br i1 %3530, label %3542, label %3538
+; <label>:3538
+  %3539 = icmp eq i32 %3527, 1
+  %3540 = select i1 %3539, float 0x4000A5F360000000, float 0x400D585180000000
+  %3541 = select i1 %3539, float 0x400D585180000000, float 4.000000e+00
+  br label %3542
+; <label>:3542
+  %3543 = phi float [ -4.000000e+00, %3531 ], [ 0xBFE6FE58E0000000, %3537 ], [ %3534, %3532 ], [ %3540, %3538 ]
+  %3544 = phi float [ -4.000000e+00, %3531 ], [ 0x4000A5F360000000, %3537 ], [ %3535, %3532 ], [ %3541, %3538 ]
+  %3545 = phi float [ 0xC009424EA0000000, %3531 ], [ 0x400D585180000000, %3537 ], [ %3536, %3532 ], [ 4.000000e+00, %3538 ]
+  %3546 = fmul float %3543, 5.000000e-01
+  %3547 = call float @dx.op.tertiary.f32(i32 46, float -1.000000e+00, float %3544, float %3546), !dx.precise !23
+  %3548 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %3545, float %3547), !dx.precise !23
+  %3549 = fsub float -0.000000e+00, %3543
+  %3550 = call float @dx.op.tertiary.f32(i32 46, float 1.000000e+00, float %3544, float %3549), !dx.precise !23
+  %3551 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %3545, float %3550), !dx.precise !23
+  %3552 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %3544, float %3546), !dx.precise !23
+  %3553 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %3545, float %3552), !dx.precise !23
+  %3554 = fmul float %3529, %3529
+  %3555 = call float @dx.op.dot3.f32(i32 55, float %3554, float %3529, float 1.000000e+00, float %3548, float %3551, float %3553), !dx.precise !23
+  br label %3556
+; <label>:3556
+  %3557 = phi float [ %3555, %3542 ], [ -4.000000e+00, %3507 ], [ 4.000000e+00, %3513 ]
+  %3558 = fmul float %3557, 0x400A934F00000000
+  %3559 = call float @dx.op.unary.f32(i32 21, float %3558), !dx.precise !23
+  %3560 = fcmp ogt float %3559, 0.000000e+00
+  %3561 = select i1 %3560, float %3559, float 0x3F10000000000000
+  %3562 = call float @dx.op.unary.f32(i32 23, float %3561), !dx.precise !23
+  %3563 = fmul float %3562, 0x3FD3441360000000
+  %3564 = fcmp ugt float %3563, 0xC004533280000000
+  br i1 %3564, label %3565, label %3632
+; <label>:3565
+  %3566 = fcmp olt float %3563, %3498
+  br i1 %3566, label %3567, label %3626
 ; <label>:3567
-  br i1 %3566, label %3578, label %3568
-; <label>:3568
-  %3569 = icmp eq i32 %3563, 1
-  %3570 = select i1 %3569, float -4.000000e+00, float 0xC009424EA0000000
-  %3571 = select i1 %3569, float 0xC009424EA0000000, float 0xBFDF0E5600000000
-  %3572 = select i1 %3569, float 0xBFDF0E5600000000, float 0x3FFD904FE0000000
+  %3568 = fcmp olt float %3563, 0x3FE5CCBA40000000
+  br i1 %3568, label %3569, label %3573
+; <label>:3569
+  %3570 = fadd float %3563, 0x4004533280000000
+  %3571 = fmul float %3570, 7.000000e+00
+  %3572 = fdiv float %3571, 0x4009C66100000000
   br label %3578
 ; <label>:3573
-  br i1 %3566, label %3578, label %3574
-; <label>:3574
-  %3575 = icmp eq i32 %3563, 1
-  %3576 = select i1 %3575, float 0x4000A5F360000000, float 0x400D585180000000
-  %3577 = select i1 %3575, float 0x400D585180000000, float 4.000000e+00
+  %3574 = fadd float %3563, 0xBFE5CCBA40000000
+  %3575 = fmul float %3574, 7.000000e+00
+  %3576 = fadd float %3498, 0xBFE5CCBA40000000
+  %3577 = fdiv float %3575, %3576
   br label %3578
 ; <label>:3578
-  %3579 = phi float [ -4.000000e+00, %3567 ], [ 0xBFE6FE58E0000000, %3573 ], [ %3570, %3568 ], [ %3576, %3574 ]
-  %3580 = phi float [ -4.000000e+00, %3567 ], [ 0x4000A5F360000000, %3573 ], [ %3571, %3568 ], [ %3577, %3574 ]
-  %3581 = phi float [ 0xC009424EA0000000, %3567 ], [ 0x400D585180000000, %3573 ], [ %3572, %3568 ], [ 4.000000e+00, %3574 ]
-  %3582 = fmul float %3579, 5.000000e-01
-  %3583 = call float @dx.op.tertiary.f32(i32 46, float -1.000000e+00, float %3580, float %3582), !dx.precise !23
-  %3584 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %3581, float %3583), !dx.precise !23
-  %3585 = fsub float -0.000000e+00, %3579
-  %3586 = call float @dx.op.tertiary.f32(i32 46, float 1.000000e+00, float %3580, float %3585), !dx.precise !23
-  %3587 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %3581, float %3586), !dx.precise !23
-  %3588 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %3580, float %3582), !dx.precise !23
-  %3589 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %3581, float %3588), !dx.precise !23
-  %3590 = fmul float %3565, %3565
-  %3591 = call float @dx.op.dot3.f32(i32 55, float %3590, float %3565, float 1.000000e+00, float %3584, float %3587, float %3589), !dx.precise !23
-  br label %3592
-; <label>:3592
-  %3593 = phi float [ %3591, %3578 ], [ -4.000000e+00, %3543 ], [ 4.000000e+00, %3549 ]
-  %3594 = fmul float %3593, 0x400A934F00000000
-  %3595 = call float @dx.op.unary.f32(i32 21, float %3594), !dx.precise !23
-  %3596 = fcmp ogt float %3595, 0.000000e+00
-  %3597 = select i1 %3596, float %3595, float 0x3F10000000000000
-  %3598 = call float @dx.op.unary.f32(i32 23, float %3597), !dx.precise !23
-  %3599 = fmul float %3598, 0x3FD3441360000000
-  %3600 = fcmp ugt float %3599, 0xC004533280000000
-  br i1 %3600, label %3601, label %3668
+  %3579 = phi float [ %3572, %3569 ], [ %3577, %3573 ]
+  %3580 = fptosi float %3579 to i32
+  %3581 = sitofp i32 %3580 to float
+  %3582 = fsub float %3579, %3581
+  %3583 = icmp eq i32 %3580, 0
+  br i1 %3568, label %3584, label %3598
+; <label>:3584
+  br i1 %3583, label %3612, label %3585
+; <label>:3585
+  %3586 = icmp eq i32 %3580, 1
+  br i1 %3586, label %3612, label %3587
+; <label>:3587
+  %3588 = icmp eq i32 %3580, 2
+  br i1 %3588, label %3612, label %3589
+; <label>:3589
+  %3590 = icmp eq i32 %3580, 3
+  br i1 %3590, label %3612, label %3591
+; <label>:3591
+  %3592 = icmp eq i32 %3580, 4
+  br i1 %3592, label %3612, label %3593
+; <label>:3593
+  %3594 = icmp eq i32 %3580, 5
+  %3595 = select i1 %3594, float 0xBFDCAC0840000000, float 0x3F75379FA0000000
+  %3596 = select i1 %3594, float 0x3F75379FA0000000, float 0x3FDCDEF440000000
+  %3597 = select i1 %3594, float 0x3FDCDEF440000000, float 0x3FED29FAC0000000
+  br label %3612
+; <label>:3598
+  br i1 %3583, label %3612, label %3599
+; <label>:3599
+  %3600 = icmp eq i32 %3580, 1
+  br i1 %3600, label %3612, label %3601
 ; <label>:3601
-  %3602 = fcmp olt float %3599, %3534
-  br i1 %3602, label %3603, label %3662
+  %3602 = icmp eq i32 %3580, 2
+  br i1 %3602, label %3612, label %3603
 ; <label>:3603
-  %3604 = fcmp olt float %3599, 0x3FE5CCBA40000000
-  br i1 %3604, label %3605, label %3609
+  %3604 = icmp eq i32 %3580, 3
+  br i1 %3604, label %3612, label %3605
 ; <label>:3605
-  %3606 = fadd float %3599, 0x4004533280000000
-  %3607 = fmul float %3606, 7.000000e+00
-  %3608 = fdiv float %3607, 0x4009C66100000000
-  br label %3614
-; <label>:3609
-  %3610 = fadd float %3599, 0xBFE5CCBA40000000
-  %3611 = fmul float %3610, 7.000000e+00
-  %3612 = fadd float %3534, 0xBFE5CCBA40000000
-  %3613 = fdiv float %3611, %3612
-  br label %3614
-; <label>:3614
-  %3615 = phi float [ %3608, %3605 ], [ %3613, %3609 ]
-  %3616 = fptosi float %3615 to i32
-  %3617 = sitofp i32 %3616 to float
-  %3618 = fsub float %3615, %3617
-  %3619 = icmp eq i32 %3616, 0
-  br i1 %3604, label %3620, label %3634
-; <label>:3620
-  br i1 %3619, label %3648, label %3621
-; <label>:3621
-  %3622 = icmp eq i32 %3616, 1
-  br i1 %3622, label %3648, label %3623
-; <label>:3623
-  %3624 = icmp eq i32 %3616, 2
-  br i1 %3624, label %3648, label %3625
-; <label>:3625
-  %3626 = icmp eq i32 %3616, 3
-  br i1 %3626, label %3648, label %3627
-; <label>:3627
-  %3628 = icmp eq i32 %3616, 4
-  br i1 %3628, label %3648, label %3629
-; <label>:3629
-  %3630 = icmp eq i32 %3616, 5
-  %3631 = select i1 %3630, float 0xBFDCAC0840000000, float 0x3F75379FA0000000
-  %3632 = select i1 %3630, float 0x3F75379FA0000000, float 0x3FDCDEF440000000
-  %3633 = select i1 %3630, float 0x3FDCDEF440000000, float 0x3FED29FAC0000000
-  br label %3648
-; <label>:3634
-  br i1 %3619, label %3648, label %3635
-; <label>:3635
-  %3636 = icmp eq i32 %3616, 1
-  br i1 %3636, label %3648, label %3637
-; <label>:3637
-  %3638 = icmp eq i32 %3616, 2
-  br i1 %3638, label %3648, label %3639
-; <label>:3639
-  %3640 = icmp eq i32 %3616, 3
-  br i1 %3640, label %3648, label %3641
+  %3606 = icmp eq i32 %3580, 4
+  br i1 %3606, label %3612, label %3607
+; <label>:3607
+  %3608 = icmp eq i32 %3580, 5
+  %3609 = select i1 %3608, float %3491, float %3493
+  %3610 = select i1 %3608, float %3493, float %3495
+  %3611 = select i1 %3608, float %3495, float %3497
+  br label %3612
+; <label>:3612
+  %3613 = phi float [ 0xBFFB2EFB20000000, %3584 ], [ 0xBFFB2EFB20000000, %3585 ], [ 0xBFF7A57A80000000, %3587 ], [ 0xBFF3AA64C0000000, %3589 ], [ 0xBFEBAC7100000000, %3591 ], [ %3595, %3593 ], [ %3481, %3598 ], [ %3483, %3599 ], [ %3485, %3601 ], [ %3487, %3603 ], [ %3489, %3605 ], [ %3609, %3607 ]
+  %3614 = phi float [ 0xBFFB2EFB20000000, %3584 ], [ 0xBFF7A57A80000000, %3585 ], [ 0xBFF3AA64C0000000, %3587 ], [ 0xBFEBAC7100000000, %3589 ], [ 0xBFDCAC0840000000, %3591 ], [ %3596, %3593 ], [ %3483, %3598 ], [ %3485, %3599 ], [ %3487, %3601 ], [ %3489, %3603 ], [ %3491, %3605 ], [ %3610, %3607 ]
+  %3615 = phi float [ 0xBFF7A57A80000000, %3584 ], [ 0xBFF3AA64C0000000, %3585 ], [ 0xBFEBAC7100000000, %3587 ], [ 0xBFDCAC0840000000, %3589 ], [ 0x3F75379FA0000000, %3591 ], [ %3597, %3593 ], [ %3485, %3598 ], [ %3487, %3599 ], [ %3489, %3601 ], [ %3491, %3603 ], [ %3493, %3605 ], [ %3611, %3607 ]
+  %3616 = fmul float %3613, 5.000000e-01
+  %3617 = call float @dx.op.tertiary.f32(i32 46, float -1.000000e+00, float %3614, float %3616), !dx.precise !23
+  %3618 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %3615, float %3617), !dx.precise !23
+  %3619 = fsub float -0.000000e+00, %3613
+  %3620 = call float @dx.op.tertiary.f32(i32 46, float 1.000000e+00, float %3614, float %3619), !dx.precise !23
+  %3621 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %3615, float %3620), !dx.precise !23
+  %3622 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %3614, float %3616), !dx.precise !23
+  %3623 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %3615, float %3622), !dx.precise !23
+  %3624 = fmul float %3582, %3582
+  %3625 = call float @dx.op.dot3.f32(i32 55, float %3624, float %3582, float 1.000000e+00, float %3618, float %3621, float %3623), !dx.precise !23
+  br label %3632
+; <label>:3626
+  %3627 = fsub float %3563, %3498
+  %3628 = fmul float %3627, 0.000000e+00
+  %3629 = fadd float %3495, %3497
+  %3630 = fmul float %3629, 5.000000e-01
+  %3631 = fadd float %3630, %3628
+  br label %3632
+; <label>:3632
+  %3633 = phi float [ %3625, %3612 ], [ %3631, %3626 ], [ 0xBFFB2EFB20000000, %3556 ]
+  %3634 = fmul float %3633, 0x400A934F00000000
+  %3635 = call float @dx.op.unary.f32(i32 21, float %3634), !dx.precise !23
+  %3636 = fadd float %3635, 0xBF947AE140000000
+  %3637 = fmul float %3636, 0x3FF001B520000000
+  br label %3638
+; <label>:3638
+  %3639 = phi float [ %3506, %3500 ], [ %3637, %3632 ]
+  %3640 = fcmp olt float %3237, 0x3F804AAF80000000
+  br i1 %3640, label %3641, label %3648
 ; <label>:3641
-  %3642 = icmp eq i32 %3616, 4
-  br i1 %3642, label %3648, label %3643
-; <label>:3643
-  %3644 = icmp eq i32 %3616, 5
-  %3645 = select i1 %3644, float %3527, float %3529
-  %3646 = select i1 %3644, float %3529, float %3531
-  %3647 = select i1 %3644, float %3531, float %3533
-  br label %3648
+  %3642 = fdiv float %3237, 0x3F804AAF80000000
+  %3643 = call float @dx.op.unary.f32(i32 23, float %3642), !dx.precise !23
+  %3644 = fmul float %3247, %3643
+  %3645 = call float @dx.op.unary.f32(i32 21, float %3644), !dx.precise !23
+  %3646 = fmul float %3246, %3645
+  %3647 = fadd float %3245, %3646
+  br label %3779
 ; <label>:3648
-  %3649 = phi float [ 0xBFFB2EFB20000000, %3620 ], [ 0xBFFB2EFB20000000, %3621 ], [ 0xBFF7A57A80000000, %3623 ], [ 0xBFF3AA64C0000000, %3625 ], [ 0xBFEBAC7100000000, %3627 ], [ %3631, %3629 ], [ %3517, %3634 ], [ %3519, %3635 ], [ %3521, %3637 ], [ %3523, %3639 ], [ %3525, %3641 ], [ %3645, %3643 ]
-  %3650 = phi float [ 0xBFFB2EFB20000000, %3620 ], [ 0xBFF7A57A80000000, %3621 ], [ 0xBFF3AA64C0000000, %3623 ], [ 0xBFEBAC7100000000, %3625 ], [ 0xBFDCAC0840000000, %3627 ], [ %3632, %3629 ], [ %3519, %3634 ], [ %3521, %3635 ], [ %3523, %3637 ], [ %3525, %3639 ], [ %3527, %3641 ], [ %3646, %3643 ]
-  %3651 = phi float [ 0xBFF7A57A80000000, %3620 ], [ 0xBFF3AA64C0000000, %3621 ], [ 0xBFEBAC7100000000, %3623 ], [ 0xBFDCAC0840000000, %3625 ], [ 0x3F75379FA0000000, %3627 ], [ %3633, %3629 ], [ %3521, %3634 ], [ %3523, %3635 ], [ %3525, %3637 ], [ %3527, %3639 ], [ %3529, %3641 ], [ %3647, %3643 ]
-  %3652 = fmul float %3649, 5.000000e-01
-  %3653 = call float @dx.op.tertiary.f32(i32 46, float -1.000000e+00, float %3650, float %3652), !dx.precise !23
-  %3654 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %3651, float %3653), !dx.precise !23
-  %3655 = fsub float -0.000000e+00, %3649
-  %3656 = call float @dx.op.tertiary.f32(i32 46, float 1.000000e+00, float %3650, float %3655), !dx.precise !23
-  %3657 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %3651, float %3656), !dx.precise !23
-  %3658 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %3650, float %3652), !dx.precise !23
-  %3659 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %3651, float %3658), !dx.precise !23
-  %3660 = fmul float %3618, %3618
-  %3661 = call float @dx.op.dot3.f32(i32 55, float %3660, float %3618, float 1.000000e+00, float %3654, float %3657, float %3659), !dx.precise !23
-  br label %3668
+  %3649 = fcmp ogt float %3237, 0.000000e+00
+  %3650 = select i1 %3649, float %3237, float 0x3F10000000000000
+  %3651 = call float @dx.op.unary.f32(i32 23, float %3650), !dx.precise !23
+  %3652 = fmul float %3651, 0x3FD3441360000000
+  %3653 = fcmp ugt float %3652, 0xC0150A6C00000000
+  br i1 %3653, label %3654, label %3697
+; <label>:3654
+  %3655 = fcmp olt float %3652, 0x4012B1FBE0000000
+  br i1 %3655, label %3656, label %3697
+; <label>:3656
+  %3657 = fcmp olt float %3652, 0xBFE7D4CEC0000000
+  br i1 %3657, label %3658, label %3662
+; <label>:3658
+  %3659 = fadd float %3652, 0x40150A6C00000000
+  %3660 = fmul float %3659, 3.000000e+00
+  %3661 = fdiv float %3660, 0x40120FD220000000
+  br label %3666
 ; <label>:3662
-  %3663 = fsub float %3599, %3534
-  %3664 = fmul float %3663, 0.000000e+00
-  %3665 = fadd float %3531, %3533
-  %3666 = fmul float %3665, 5.000000e-01
-  %3667 = fadd float %3666, %3664
-  br label %3668
-; <label>:3668
-  %3669 = phi float [ %3661, %3648 ], [ %3667, %3662 ], [ 0xBFFB2EFB20000000, %3592 ]
-  %3670 = fmul float %3669, 0x400A934F00000000
-  %3671 = call float @dx.op.unary.f32(i32 21, float %3670), !dx.precise !23
-  %3672 = fadd float %3671, 0xBF947AE140000000
-  %3673 = fmul float %3672, 0x3FF001B520000000
-  br label %3674
-; <label>:3674
-  %3675 = phi float [ %3542, %3536 ], [ %3673, %3668 ]
-  %3676 = fcmp olt float %3273, 0x3F804AAF80000000
-  br i1 %3676, label %3677, label %3684
-; <label>:3677
-  %3678 = fdiv float %3273, 0x3F804AAF80000000
-  %3679 = call float @dx.op.unary.f32(i32 23, float %3678), !dx.precise !23
-  %3680 = fmul float %3283, %3679
-  %3681 = call float @dx.op.unary.f32(i32 21, float %3680), !dx.precise !23
-  %3682 = fmul float %3282, %3681
-  %3683 = fadd float %3281, %3682
-  br label %3815
-; <label>:3684
-  %3685 = fcmp ogt float %3273, 0.000000e+00
-  %3686 = select i1 %3685, float %3273, float 0x3F10000000000000
-  %3687 = call float @dx.op.unary.f32(i32 23, float %3686), !dx.precise !23
-  %3688 = fmul float %3687, 0x3FD3441360000000
-  %3689 = fcmp ugt float %3688, 0xC0150A6C00000000
-  br i1 %3689, label %3690, label %3733
-; <label>:3690
-  %3691 = fcmp olt float %3688, 0x4012B1FBE0000000
-  br i1 %3691, label %3692, label %3733
-; <label>:3692
-  %3693 = fcmp olt float %3688, 0xBFE7D4CEC0000000
-  br i1 %3693, label %3694, label %3698
-; <label>:3694
-  %3695 = fadd float %3688, 0x40150A6C00000000
-  %3696 = fmul float %3695, 3.000000e+00
-  %3697 = fdiv float %3696, 0x40120FD220000000
-  br label %3702
-; <label>:3698
-  %3699 = fadd float %3688, 0x3FE7D4CEC0000000
-  %3700 = fmul float %3699, 3.000000e+00
-  %3701 = fdiv float %3700, 0x4015AC95C0000000
-  br label %3702
-; <label>:3702
-  %3703 = phi float [ %3697, %3694 ], [ %3701, %3698 ]
-  %3704 = fptosi float %3703 to i32
-  %3705 = sitofp i32 %3704 to float
-  %3706 = fsub float %3703, %3705
-  %3707 = icmp eq i32 %3704, 0
-  br i1 %3693, label %3708, label %3714
+  %3663 = fadd float %3652, 0x3FE7D4CEC0000000
+  %3664 = fmul float %3663, 3.000000e+00
+  %3665 = fdiv float %3664, 0x4015AC95C0000000
+  br label %3666
+; <label>:3666
+  %3667 = phi float [ %3661, %3658 ], [ %3665, %3662 ]
+  %3668 = fptosi float %3667 to i32
+  %3669 = sitofp i32 %3668 to float
+  %3670 = fsub float %3667, %3669
+  %3671 = icmp eq i32 %3668, 0
+  br i1 %3657, label %3672, label %3678
+; <label>:3672
+  br i1 %3671, label %3683, label %3673
+; <label>:3673
+  %3674 = icmp eq i32 %3668, 1
+  %3675 = select i1 %3674, float -4.000000e+00, float 0xC009424EA0000000
+  %3676 = select i1 %3674, float 0xC009424EA0000000, float 0xBFDF0E5600000000
+  %3677 = select i1 %3674, float 0xBFDF0E5600000000, float 0x3FFD904FE0000000
+  br label %3683
+; <label>:3678
+  br i1 %3671, label %3683, label %3679
+; <label>:3679
+  %3680 = icmp eq i32 %3668, 1
+  %3681 = select i1 %3680, float 0x4000A5F360000000, float 0x400D585180000000
+  %3682 = select i1 %3680, float 0x400D585180000000, float 4.000000e+00
+  br label %3683
+; <label>:3683
+  %3684 = phi float [ -4.000000e+00, %3672 ], [ 0xBFE6FE58E0000000, %3678 ], [ %3675, %3673 ], [ %3681, %3679 ]
+  %3685 = phi float [ -4.000000e+00, %3672 ], [ 0x4000A5F360000000, %3678 ], [ %3676, %3673 ], [ %3682, %3679 ]
+  %3686 = phi float [ 0xC009424EA0000000, %3672 ], [ 0x400D585180000000, %3678 ], [ %3677, %3673 ], [ 4.000000e+00, %3679 ]
+  %3687 = fmul float %3684, 5.000000e-01
+  %3688 = call float @dx.op.tertiary.f32(i32 46, float -1.000000e+00, float %3685, float %3687), !dx.precise !23
+  %3689 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %3686, float %3688), !dx.precise !23
+  %3690 = fsub float -0.000000e+00, %3684
+  %3691 = call float @dx.op.tertiary.f32(i32 46, float 1.000000e+00, float %3685, float %3690), !dx.precise !23
+  %3692 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %3686, float %3691), !dx.precise !23
+  %3693 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %3685, float %3687), !dx.precise !23
+  %3694 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %3686, float %3693), !dx.precise !23
+  %3695 = fmul float %3670, %3670
+  %3696 = call float @dx.op.dot3.f32(i32 55, float %3695, float %3670, float 1.000000e+00, float %3689, float %3692, float %3694), !dx.precise !23
+  br label %3697
+; <label>:3697
+  %3698 = phi float [ %3696, %3683 ], [ -4.000000e+00, %3648 ], [ 4.000000e+00, %3654 ]
+  %3699 = fmul float %3698, 0x400A934F00000000
+  %3700 = call float @dx.op.unary.f32(i32 21, float %3699), !dx.precise !23
+  %3701 = fcmp ogt float %3700, 0.000000e+00
+  %3702 = select i1 %3701, float %3700, float 0x3F10000000000000
+  %3703 = call float @dx.op.unary.f32(i32 23, float %3702), !dx.precise !23
+  %3704 = fmul float %3703, 0x3FD3441360000000
+  %3705 = fcmp ugt float %3704, 0xC004533280000000
+  br i1 %3705, label %3706, label %3773
+; <label>:3706
+  %3707 = fcmp olt float %3704, %3498
+  br i1 %3707, label %3708, label %3767
 ; <label>:3708
-  br i1 %3707, label %3719, label %3709
-; <label>:3709
-  %3710 = icmp eq i32 %3704, 1
-  %3711 = select i1 %3710, float -4.000000e+00, float 0xC009424EA0000000
-  %3712 = select i1 %3710, float 0xC009424EA0000000, float 0xBFDF0E5600000000
-  %3713 = select i1 %3710, float 0xBFDF0E5600000000, float 0x3FFD904FE0000000
+  %3709 = fcmp olt float %3704, 0x3FE5CCBA40000000
+  br i1 %3709, label %3710, label %3714
+; <label>:3710
+  %3711 = fadd float %3704, 0x4004533280000000
+  %3712 = fmul float %3711, 7.000000e+00
+  %3713 = fdiv float %3712, 0x4009C66100000000
   br label %3719
 ; <label>:3714
-  br i1 %3707, label %3719, label %3715
-; <label>:3715
-  %3716 = icmp eq i32 %3704, 1
-  %3717 = select i1 %3716, float 0x4000A5F360000000, float 0x400D585180000000
-  %3718 = select i1 %3716, float 0x400D585180000000, float 4.000000e+00
+  %3715 = fadd float %3704, 0xBFE5CCBA40000000
+  %3716 = fmul float %3715, 7.000000e+00
+  %3717 = fadd float %3498, 0xBFE5CCBA40000000
+  %3718 = fdiv float %3716, %3717
   br label %3719
 ; <label>:3719
-  %3720 = phi float [ -4.000000e+00, %3708 ], [ 0xBFE6FE58E0000000, %3714 ], [ %3711, %3709 ], [ %3717, %3715 ]
-  %3721 = phi float [ -4.000000e+00, %3708 ], [ 0x4000A5F360000000, %3714 ], [ %3712, %3709 ], [ %3718, %3715 ]
-  %3722 = phi float [ 0xC009424EA0000000, %3708 ], [ 0x400D585180000000, %3714 ], [ %3713, %3709 ], [ 4.000000e+00, %3715 ]
-  %3723 = fmul float %3720, 5.000000e-01
-  %3724 = call float @dx.op.tertiary.f32(i32 46, float -1.000000e+00, float %3721, float %3723), !dx.precise !23
-  %3725 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %3722, float %3724), !dx.precise !23
-  %3726 = fsub float -0.000000e+00, %3720
-  %3727 = call float @dx.op.tertiary.f32(i32 46, float 1.000000e+00, float %3721, float %3726), !dx.precise !23
-  %3728 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %3722, float %3727), !dx.precise !23
-  %3729 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %3721, float %3723), !dx.precise !23
-  %3730 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %3722, float %3729), !dx.precise !23
-  %3731 = fmul float %3706, %3706
-  %3732 = call float @dx.op.dot3.f32(i32 55, float %3731, float %3706, float 1.000000e+00, float %3725, float %3728, float %3730), !dx.precise !23
-  br label %3733
-; <label>:3733
-  %3734 = phi float [ %3732, %3719 ], [ -4.000000e+00, %3684 ], [ 4.000000e+00, %3690 ]
-  %3735 = fmul float %3734, 0x400A934F00000000
-  %3736 = call float @dx.op.unary.f32(i32 21, float %3735), !dx.precise !23
-  %3737 = fcmp ogt float %3736, 0.000000e+00
-  %3738 = select i1 %3737, float %3736, float 0x3F10000000000000
-  %3739 = call float @dx.op.unary.f32(i32 23, float %3738), !dx.precise !23
-  %3740 = fmul float %3739, 0x3FD3441360000000
-  %3741 = fcmp ugt float %3740, 0xC004533280000000
-  br i1 %3741, label %3742, label %3809
+  %3720 = phi float [ %3713, %3710 ], [ %3718, %3714 ]
+  %3721 = fptosi float %3720 to i32
+  %3722 = sitofp i32 %3721 to float
+  %3723 = fsub float %3720, %3722
+  %3724 = icmp eq i32 %3721, 0
+  br i1 %3709, label %3725, label %3739
+; <label>:3725
+  br i1 %3724, label %3753, label %3726
+; <label>:3726
+  %3727 = icmp eq i32 %3721, 1
+  br i1 %3727, label %3753, label %3728
+; <label>:3728
+  %3729 = icmp eq i32 %3721, 2
+  br i1 %3729, label %3753, label %3730
+; <label>:3730
+  %3731 = icmp eq i32 %3721, 3
+  br i1 %3731, label %3753, label %3732
+; <label>:3732
+  %3733 = icmp eq i32 %3721, 4
+  br i1 %3733, label %3753, label %3734
+; <label>:3734
+  %3735 = icmp eq i32 %3721, 5
+  %3736 = select i1 %3735, float 0xBFDCAC0840000000, float 0x3F75379FA0000000
+  %3737 = select i1 %3735, float 0x3F75379FA0000000, float 0x3FDCDEF440000000
+  %3738 = select i1 %3735, float 0x3FDCDEF440000000, float 0x3FED29FAC0000000
+  br label %3753
+; <label>:3739
+  br i1 %3724, label %3753, label %3740
+; <label>:3740
+  %3741 = icmp eq i32 %3721, 1
+  br i1 %3741, label %3753, label %3742
 ; <label>:3742
-  %3743 = fcmp olt float %3740, %3534
-  br i1 %3743, label %3744, label %3803
+  %3743 = icmp eq i32 %3721, 2
+  br i1 %3743, label %3753, label %3744
 ; <label>:3744
-  %3745 = fcmp olt float %3740, 0x3FE5CCBA40000000
-  br i1 %3745, label %3746, label %3750
+  %3745 = icmp eq i32 %3721, 3
+  br i1 %3745, label %3753, label %3746
 ; <label>:3746
-  %3747 = fadd float %3740, 0x4004533280000000
-  %3748 = fmul float %3747, 7.000000e+00
-  %3749 = fdiv float %3748, 0x4009C66100000000
-  br label %3755
-; <label>:3750
-  %3751 = fadd float %3740, 0xBFE5CCBA40000000
-  %3752 = fmul float %3751, 7.000000e+00
-  %3753 = fadd float %3534, 0xBFE5CCBA40000000
-  %3754 = fdiv float %3752, %3753
-  br label %3755
-; <label>:3755
-  %3756 = phi float [ %3749, %3746 ], [ %3754, %3750 ]
-  %3757 = fptosi float %3756 to i32
-  %3758 = sitofp i32 %3757 to float
-  %3759 = fsub float %3756, %3758
-  %3760 = icmp eq i32 %3757, 0
-  br i1 %3745, label %3761, label %3775
-; <label>:3761
-  br i1 %3760, label %3789, label %3762
-; <label>:3762
-  %3763 = icmp eq i32 %3757, 1
-  br i1 %3763, label %3789, label %3764
-; <label>:3764
-  %3765 = icmp eq i32 %3757, 2
-  br i1 %3765, label %3789, label %3766
-; <label>:3766
-  %3767 = icmp eq i32 %3757, 3
-  br i1 %3767, label %3789, label %3768
-; <label>:3768
-  %3769 = icmp eq i32 %3757, 4
-  br i1 %3769, label %3789, label %3770
-; <label>:3770
-  %3771 = icmp eq i32 %3757, 5
-  %3772 = select i1 %3771, float 0xBFDCAC0840000000, float 0x3F75379FA0000000
-  %3773 = select i1 %3771, float 0x3F75379FA0000000, float 0x3FDCDEF440000000
-  %3774 = select i1 %3771, float 0x3FDCDEF440000000, float 0x3FED29FAC0000000
-  br label %3789
-; <label>:3775
-  br i1 %3760, label %3789, label %3776
-; <label>:3776
-  %3777 = icmp eq i32 %3757, 1
-  br i1 %3777, label %3789, label %3778
-; <label>:3778
-  %3779 = icmp eq i32 %3757, 2
-  br i1 %3779, label %3789, label %3780
-; <label>:3780
-  %3781 = icmp eq i32 %3757, 3
-  br i1 %3781, label %3789, label %3782
+  %3747 = icmp eq i32 %3721, 4
+  br i1 %3747, label %3753, label %3748
+; <label>:3748
+  %3749 = icmp eq i32 %3721, 5
+  %3750 = select i1 %3749, float %3491, float %3493
+  %3751 = select i1 %3749, float %3493, float %3495
+  %3752 = select i1 %3749, float %3495, float %3497
+  br label %3753
+; <label>:3753
+  %3754 = phi float [ 0xBFFB2EFB20000000, %3725 ], [ 0xBFFB2EFB20000000, %3726 ], [ 0xBFF7A57A80000000, %3728 ], [ 0xBFF3AA64C0000000, %3730 ], [ 0xBFEBAC7100000000, %3732 ], [ %3736, %3734 ], [ %3481, %3739 ], [ %3483, %3740 ], [ %3485, %3742 ], [ %3487, %3744 ], [ %3489, %3746 ], [ %3750, %3748 ]
+  %3755 = phi float [ 0xBFFB2EFB20000000, %3725 ], [ 0xBFF7A57A80000000, %3726 ], [ 0xBFF3AA64C0000000, %3728 ], [ 0xBFEBAC7100000000, %3730 ], [ 0xBFDCAC0840000000, %3732 ], [ %3737, %3734 ], [ %3483, %3739 ], [ %3485, %3740 ], [ %3487, %3742 ], [ %3489, %3744 ], [ %3491, %3746 ], [ %3751, %3748 ]
+  %3756 = phi float [ 0xBFF7A57A80000000, %3725 ], [ 0xBFF3AA64C0000000, %3726 ], [ 0xBFEBAC7100000000, %3728 ], [ 0xBFDCAC0840000000, %3730 ], [ 0x3F75379FA0000000, %3732 ], [ %3738, %3734 ], [ %3485, %3739 ], [ %3487, %3740 ], [ %3489, %3742 ], [ %3491, %3744 ], [ %3493, %3746 ], [ %3752, %3748 ]
+  %3757 = fmul float %3754, 5.000000e-01
+  %3758 = call float @dx.op.tertiary.f32(i32 46, float -1.000000e+00, float %3755, float %3757), !dx.precise !23
+  %3759 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %3756, float %3758), !dx.precise !23
+  %3760 = fsub float -0.000000e+00, %3754
+  %3761 = call float @dx.op.tertiary.f32(i32 46, float 1.000000e+00, float %3755, float %3760), !dx.precise !23
+  %3762 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %3756, float %3761), !dx.precise !23
+  %3763 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %3755, float %3757), !dx.precise !23
+  %3764 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %3756, float %3763), !dx.precise !23
+  %3765 = fmul float %3723, %3723
+  %3766 = call float @dx.op.dot3.f32(i32 55, float %3765, float %3723, float 1.000000e+00, float %3759, float %3762, float %3764), !dx.precise !23
+  br label %3773
+; <label>:3767
+  %3768 = fsub float %3704, %3498
+  %3769 = fmul float %3768, 0.000000e+00
+  %3770 = fadd float %3495, %3497
+  %3771 = fmul float %3770, 5.000000e-01
+  %3772 = fadd float %3771, %3769
+  br label %3773
+; <label>:3773
+  %3774 = phi float [ %3766, %3753 ], [ %3772, %3767 ], [ 0xBFFB2EFB20000000, %3697 ]
+  %3775 = fmul float %3774, 0x400A934F00000000
+  %3776 = call float @dx.op.unary.f32(i32 21, float %3775), !dx.precise !23
+  %3777 = fadd float %3776, 0xBF947AE140000000
+  %3778 = fmul float %3777, 0x3FF001B520000000
+  br label %3779
+; <label>:3779
+  %3780 = phi float [ %3647, %3641 ], [ %3778, %3773 ]
+  %3781 = fcmp olt float %3238, 0x3F804AAF80000000
+  br i1 %3781, label %3782, label %3789
 ; <label>:3782
-  %3783 = icmp eq i32 %3757, 4
-  br i1 %3783, label %3789, label %3784
-; <label>:3784
-  %3785 = icmp eq i32 %3757, 5
-  %3786 = select i1 %3785, float %3527, float %3529
-  %3787 = select i1 %3785, float %3529, float %3531
-  %3788 = select i1 %3785, float %3531, float %3533
-  br label %3789
+  %3783 = fdiv float %3238, 0x3F804AAF80000000
+  %3784 = call float @dx.op.unary.f32(i32 23, float %3783), !dx.precise !23
+  %3785 = fmul float %3247, %3784
+  %3786 = call float @dx.op.unary.f32(i32 21, float %3785), !dx.precise !23
+  %3787 = fmul float %3246, %3786
+  %3788 = fadd float %3245, %3787
+  br label %3920
 ; <label>:3789
-  %3790 = phi float [ 0xBFFB2EFB20000000, %3761 ], [ 0xBFFB2EFB20000000, %3762 ], [ 0xBFF7A57A80000000, %3764 ], [ 0xBFF3AA64C0000000, %3766 ], [ 0xBFEBAC7100000000, %3768 ], [ %3772, %3770 ], [ %3517, %3775 ], [ %3519, %3776 ], [ %3521, %3778 ], [ %3523, %3780 ], [ %3525, %3782 ], [ %3786, %3784 ]
-  %3791 = phi float [ 0xBFFB2EFB20000000, %3761 ], [ 0xBFF7A57A80000000, %3762 ], [ 0xBFF3AA64C0000000, %3764 ], [ 0xBFEBAC7100000000, %3766 ], [ 0xBFDCAC0840000000, %3768 ], [ %3773, %3770 ], [ %3519, %3775 ], [ %3521, %3776 ], [ %3523, %3778 ], [ %3525, %3780 ], [ %3527, %3782 ], [ %3787, %3784 ]
-  %3792 = phi float [ 0xBFF7A57A80000000, %3761 ], [ 0xBFF3AA64C0000000, %3762 ], [ 0xBFEBAC7100000000, %3764 ], [ 0xBFDCAC0840000000, %3766 ], [ 0x3F75379FA0000000, %3768 ], [ %3774, %3770 ], [ %3521, %3775 ], [ %3523, %3776 ], [ %3525, %3778 ], [ %3527, %3780 ], [ %3529, %3782 ], [ %3788, %3784 ]
-  %3793 = fmul float %3790, 5.000000e-01
-  %3794 = call float @dx.op.tertiary.f32(i32 46, float -1.000000e+00, float %3791, float %3793), !dx.precise !23
-  %3795 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %3792, float %3794), !dx.precise !23
-  %3796 = fsub float -0.000000e+00, %3790
-  %3797 = call float @dx.op.tertiary.f32(i32 46, float 1.000000e+00, float %3791, float %3796), !dx.precise !23
-  %3798 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %3792, float %3797), !dx.precise !23
-  %3799 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %3791, float %3793), !dx.precise !23
-  %3800 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %3792, float %3799), !dx.precise !23
-  %3801 = fmul float %3759, %3759
-  %3802 = call float @dx.op.dot3.f32(i32 55, float %3801, float %3759, float 1.000000e+00, float %3795, float %3798, float %3800), !dx.precise !23
-  br label %3809
+  %3790 = fcmp ogt float %3238, 0.000000e+00
+  %3791 = select i1 %3790, float %3238, float 0x3F10000000000000
+  %3792 = call float @dx.op.unary.f32(i32 23, float %3791), !dx.precise !23
+  %3793 = fmul float %3792, 0x3FD3441360000000
+  %3794 = fcmp ugt float %3793, 0xC0150A6C00000000
+  br i1 %3794, label %3795, label %3838
+; <label>:3795
+  %3796 = fcmp olt float %3793, 0x4012B1FBE0000000
+  br i1 %3796, label %3797, label %3838
+; <label>:3797
+  %3798 = fcmp olt float %3793, 0xBFE7D4CEC0000000
+  br i1 %3798, label %3799, label %3803
+; <label>:3799
+  %3800 = fadd float %3793, 0x40150A6C00000000
+  %3801 = fmul float %3800, 3.000000e+00
+  %3802 = fdiv float %3801, 0x40120FD220000000
+  br label %3807
 ; <label>:3803
-  %3804 = fsub float %3740, %3534
-  %3805 = fmul float %3804, 0.000000e+00
-  %3806 = fadd float %3531, %3533
-  %3807 = fmul float %3806, 5.000000e-01
-  %3808 = fadd float %3807, %3805
-  br label %3809
-; <label>:3809
-  %3810 = phi float [ %3802, %3789 ], [ %3808, %3803 ], [ 0xBFFB2EFB20000000, %3733 ]
-  %3811 = fmul float %3810, 0x400A934F00000000
-  %3812 = call float @dx.op.unary.f32(i32 21, float %3811), !dx.precise !23
-  %3813 = fadd float %3812, 0xBF947AE140000000
-  %3814 = fmul float %3813, 0x3FF001B520000000
-  br label %3815
-; <label>:3815
-  %3816 = phi float [ %3683, %3677 ], [ %3814, %3809 ]
-  %3817 = fcmp olt float %3274, 0x3F804AAF80000000
-  br i1 %3817, label %3818, label %3825
-; <label>:3818
-  %3819 = fdiv float %3274, 0x3F804AAF80000000
-  %3820 = call float @dx.op.unary.f32(i32 23, float %3819), !dx.precise !23
-  %3821 = fmul float %3283, %3820
-  %3822 = call float @dx.op.unary.f32(i32 21, float %3821), !dx.precise !23
-  %3823 = fmul float %3282, %3822
-  %3824 = fadd float %3281, %3823
-  br label %3956
-; <label>:3825
-  %3826 = fcmp ogt float %3274, 0.000000e+00
-  %3827 = select i1 %3826, float %3274, float 0x3F10000000000000
-  %3828 = call float @dx.op.unary.f32(i32 23, float %3827), !dx.precise !23
-  %3829 = fmul float %3828, 0x3FD3441360000000
-  %3830 = fcmp ugt float %3829, 0xC0150A6C00000000
-  br i1 %3830, label %3831, label %3874
-; <label>:3831
-  %3832 = fcmp olt float %3829, 0x4012B1FBE0000000
-  br i1 %3832, label %3833, label %3874
-; <label>:3833
-  %3834 = fcmp olt float %3829, 0xBFE7D4CEC0000000
-  br i1 %3834, label %3835, label %3839
-; <label>:3835
-  %3836 = fadd float %3829, 0x40150A6C00000000
-  %3837 = fmul float %3836, 3.000000e+00
-  %3838 = fdiv float %3837, 0x40120FD220000000
-  br label %3843
-; <label>:3839
-  %3840 = fadd float %3829, 0x3FE7D4CEC0000000
-  %3841 = fmul float %3840, 3.000000e+00
-  %3842 = fdiv float %3841, 0x4015AC95C0000000
-  br label %3843
-; <label>:3843
-  %3844 = phi float [ %3838, %3835 ], [ %3842, %3839 ]
-  %3845 = fptosi float %3844 to i32
-  %3846 = sitofp i32 %3845 to float
-  %3847 = fsub float %3844, %3846
-  %3848 = icmp eq i32 %3845, 0
-  br i1 %3834, label %3849, label %3855
+  %3804 = fadd float %3793, 0x3FE7D4CEC0000000
+  %3805 = fmul float %3804, 3.000000e+00
+  %3806 = fdiv float %3805, 0x4015AC95C0000000
+  br label %3807
+; <label>:3807
+  %3808 = phi float [ %3802, %3799 ], [ %3806, %3803 ]
+  %3809 = fptosi float %3808 to i32
+  %3810 = sitofp i32 %3809 to float
+  %3811 = fsub float %3808, %3810
+  %3812 = icmp eq i32 %3809, 0
+  br i1 %3798, label %3813, label %3819
+; <label>:3813
+  br i1 %3812, label %3824, label %3814
+; <label>:3814
+  %3815 = icmp eq i32 %3809, 1
+  %3816 = select i1 %3815, float -4.000000e+00, float 0xC009424EA0000000
+  %3817 = select i1 %3815, float 0xC009424EA0000000, float 0xBFDF0E5600000000
+  %3818 = select i1 %3815, float 0xBFDF0E5600000000, float 0x3FFD904FE0000000
+  br label %3824
+; <label>:3819
+  br i1 %3812, label %3824, label %3820
+; <label>:3820
+  %3821 = icmp eq i32 %3809, 1
+  %3822 = select i1 %3821, float 0x4000A5F360000000, float 0x400D585180000000
+  %3823 = select i1 %3821, float 0x400D585180000000, float 4.000000e+00
+  br label %3824
+; <label>:3824
+  %3825 = phi float [ -4.000000e+00, %3813 ], [ 0xBFE6FE58E0000000, %3819 ], [ %3816, %3814 ], [ %3822, %3820 ]
+  %3826 = phi float [ -4.000000e+00, %3813 ], [ 0x4000A5F360000000, %3819 ], [ %3817, %3814 ], [ %3823, %3820 ]
+  %3827 = phi float [ 0xC009424EA0000000, %3813 ], [ 0x400D585180000000, %3819 ], [ %3818, %3814 ], [ 4.000000e+00, %3820 ]
+  %3828 = fmul float %3825, 5.000000e-01
+  %3829 = call float @dx.op.tertiary.f32(i32 46, float -1.000000e+00, float %3826, float %3828), !dx.precise !23
+  %3830 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %3827, float %3829), !dx.precise !23
+  %3831 = fsub float -0.000000e+00, %3825
+  %3832 = call float @dx.op.tertiary.f32(i32 46, float 1.000000e+00, float %3826, float %3831), !dx.precise !23
+  %3833 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %3827, float %3832), !dx.precise !23
+  %3834 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %3826, float %3828), !dx.precise !23
+  %3835 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %3827, float %3834), !dx.precise !23
+  %3836 = fmul float %3811, %3811
+  %3837 = call float @dx.op.dot3.f32(i32 55, float %3836, float %3811, float 1.000000e+00, float %3830, float %3833, float %3835), !dx.precise !23
+  br label %3838
+; <label>:3838
+  %3839 = phi float [ %3837, %3824 ], [ -4.000000e+00, %3789 ], [ 4.000000e+00, %3795 ]
+  %3840 = fmul float %3839, 0x400A934F00000000
+  %3841 = call float @dx.op.unary.f32(i32 21, float %3840), !dx.precise !23
+  %3842 = fcmp ogt float %3841, 0.000000e+00
+  %3843 = select i1 %3842, float %3841, float 0x3F10000000000000
+  %3844 = call float @dx.op.unary.f32(i32 23, float %3843), !dx.precise !23
+  %3845 = fmul float %3844, 0x3FD3441360000000
+  %3846 = fcmp ugt float %3845, 0xC004533280000000
+  br i1 %3846, label %3847, label %3914
+; <label>:3847
+  %3848 = fcmp olt float %3845, %3498
+  br i1 %3848, label %3849, label %3908
 ; <label>:3849
-  br i1 %3848, label %3860, label %3850
-; <label>:3850
-  %3851 = icmp eq i32 %3845, 1
-  %3852 = select i1 %3851, float -4.000000e+00, float 0xC009424EA0000000
-  %3853 = select i1 %3851, float 0xC009424EA0000000, float 0xBFDF0E5600000000
-  %3854 = select i1 %3851, float 0xBFDF0E5600000000, float 0x3FFD904FE0000000
+  %3850 = fcmp olt float %3845, 0x3FE5CCBA40000000
+  br i1 %3850, label %3851, label %3855
+; <label>:3851
+  %3852 = fadd float %3845, 0x4004533280000000
+  %3853 = fmul float %3852, 7.000000e+00
+  %3854 = fdiv float %3853, 0x4009C66100000000
   br label %3860
 ; <label>:3855
-  br i1 %3848, label %3860, label %3856
-; <label>:3856
-  %3857 = icmp eq i32 %3845, 1
-  %3858 = select i1 %3857, float 0x4000A5F360000000, float 0x400D585180000000
-  %3859 = select i1 %3857, float 0x400D585180000000, float 4.000000e+00
+  %3856 = fadd float %3845, 0xBFE5CCBA40000000
+  %3857 = fmul float %3856, 7.000000e+00
+  %3858 = fadd float %3498, 0xBFE5CCBA40000000
+  %3859 = fdiv float %3857, %3858
   br label %3860
 ; <label>:3860
-  %3861 = phi float [ -4.000000e+00, %3849 ], [ 0xBFE6FE58E0000000, %3855 ], [ %3852, %3850 ], [ %3858, %3856 ]
-  %3862 = phi float [ -4.000000e+00, %3849 ], [ 0x4000A5F360000000, %3855 ], [ %3853, %3850 ], [ %3859, %3856 ]
-  %3863 = phi float [ 0xC009424EA0000000, %3849 ], [ 0x400D585180000000, %3855 ], [ %3854, %3850 ], [ 4.000000e+00, %3856 ]
-  %3864 = fmul float %3861, 5.000000e-01
-  %3865 = call float @dx.op.tertiary.f32(i32 46, float -1.000000e+00, float %3862, float %3864), !dx.precise !23
-  %3866 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %3863, float %3865), !dx.precise !23
-  %3867 = fsub float -0.000000e+00, %3861
-  %3868 = call float @dx.op.tertiary.f32(i32 46, float 1.000000e+00, float %3862, float %3867), !dx.precise !23
-  %3869 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %3863, float %3868), !dx.precise !23
-  %3870 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %3862, float %3864), !dx.precise !23
-  %3871 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %3863, float %3870), !dx.precise !23
-  %3872 = fmul float %3847, %3847
-  %3873 = call float @dx.op.dot3.f32(i32 55, float %3872, float %3847, float 1.000000e+00, float %3866, float %3869, float %3871), !dx.precise !23
-  br label %3874
-; <label>:3874
-  %3875 = phi float [ %3873, %3860 ], [ -4.000000e+00, %3825 ], [ 4.000000e+00, %3831 ]
-  %3876 = fmul float %3875, 0x400A934F00000000
-  %3877 = call float @dx.op.unary.f32(i32 21, float %3876), !dx.precise !23
-  %3878 = fcmp ogt float %3877, 0.000000e+00
-  %3879 = select i1 %3878, float %3877, float 0x3F10000000000000
-  %3880 = call float @dx.op.unary.f32(i32 23, float %3879), !dx.precise !23
-  %3881 = fmul float %3880, 0x3FD3441360000000
-  %3882 = fcmp ugt float %3881, 0xC004533280000000
-  br i1 %3882, label %3883, label %3950
+  %3861 = phi float [ %3854, %3851 ], [ %3859, %3855 ]
+  %3862 = fptosi float %3861 to i32
+  %3863 = sitofp i32 %3862 to float
+  %3864 = fsub float %3861, %3863
+  %3865 = icmp eq i32 %3862, 0
+  br i1 %3850, label %3866, label %3880
+; <label>:3866
+  br i1 %3865, label %3894, label %3867
+; <label>:3867
+  %3868 = icmp eq i32 %3862, 1
+  br i1 %3868, label %3894, label %3869
+; <label>:3869
+  %3870 = icmp eq i32 %3862, 2
+  br i1 %3870, label %3894, label %3871
+; <label>:3871
+  %3872 = icmp eq i32 %3862, 3
+  br i1 %3872, label %3894, label %3873
+; <label>:3873
+  %3874 = icmp eq i32 %3862, 4
+  br i1 %3874, label %3894, label %3875
+; <label>:3875
+  %3876 = icmp eq i32 %3862, 5
+  %3877 = select i1 %3876, float 0xBFDCAC0840000000, float 0x3F75379FA0000000
+  %3878 = select i1 %3876, float 0x3F75379FA0000000, float 0x3FDCDEF440000000
+  %3879 = select i1 %3876, float 0x3FDCDEF440000000, float 0x3FED29FAC0000000
+  br label %3894
+; <label>:3880
+  br i1 %3865, label %3894, label %3881
+; <label>:3881
+  %3882 = icmp eq i32 %3862, 1
+  br i1 %3882, label %3894, label %3883
 ; <label>:3883
-  %3884 = fcmp olt float %3881, %3534
-  br i1 %3884, label %3885, label %3944
+  %3884 = icmp eq i32 %3862, 2
+  br i1 %3884, label %3894, label %3885
 ; <label>:3885
-  %3886 = fcmp olt float %3881, 0x3FE5CCBA40000000
-  br i1 %3886, label %3887, label %3891
+  %3886 = icmp eq i32 %3862, 3
+  br i1 %3886, label %3894, label %3887
 ; <label>:3887
-  %3888 = fadd float %3881, 0x4004533280000000
-  %3889 = fmul float %3888, 7.000000e+00
-  %3890 = fdiv float %3889, 0x4009C66100000000
-  br label %3896
-; <label>:3891
-  %3892 = fadd float %3881, 0xBFE5CCBA40000000
-  %3893 = fmul float %3892, 7.000000e+00
-  %3894 = fadd float %3534, 0xBFE5CCBA40000000
-  %3895 = fdiv float %3893, %3894
-  br label %3896
-; <label>:3896
-  %3897 = phi float [ %3890, %3887 ], [ %3895, %3891 ]
-  %3898 = fptosi float %3897 to i32
-  %3899 = sitofp i32 %3898 to float
-  %3900 = fsub float %3897, %3899
-  %3901 = icmp eq i32 %3898, 0
-  br i1 %3886, label %3902, label %3916
-; <label>:3902
-  br i1 %3901, label %3930, label %3903
-; <label>:3903
-  %3904 = icmp eq i32 %3898, 1
-  br i1 %3904, label %3930, label %3905
-; <label>:3905
-  %3906 = icmp eq i32 %3898, 2
-  br i1 %3906, label %3930, label %3907
-; <label>:3907
-  %3908 = icmp eq i32 %3898, 3
-  br i1 %3908, label %3930, label %3909
-; <label>:3909
-  %3910 = icmp eq i32 %3898, 4
-  br i1 %3910, label %3930, label %3911
-; <label>:3911
-  %3912 = icmp eq i32 %3898, 5
-  %3913 = select i1 %3912, float 0xBFDCAC0840000000, float 0x3F75379FA0000000
-  %3914 = select i1 %3912, float 0x3F75379FA0000000, float 0x3FDCDEF440000000
-  %3915 = select i1 %3912, float 0x3FDCDEF440000000, float 0x3FED29FAC0000000
-  br label %3930
-; <label>:3916
-  br i1 %3901, label %3930, label %3917
-; <label>:3917
-  %3918 = icmp eq i32 %3898, 1
-  br i1 %3918, label %3930, label %3919
-; <label>:3919
-  %3920 = icmp eq i32 %3898, 2
-  br i1 %3920, label %3930, label %3921
-; <label>:3921
-  %3922 = icmp eq i32 %3898, 3
-  br i1 %3922, label %3930, label %3923
-; <label>:3923
-  %3924 = icmp eq i32 %3898, 4
-  br i1 %3924, label %3930, label %3925
+  %3888 = icmp eq i32 %3862, 4
+  br i1 %3888, label %3894, label %3889
+; <label>:3889
+  %3890 = icmp eq i32 %3862, 5
+  %3891 = select i1 %3890, float %3491, float %3493
+  %3892 = select i1 %3890, float %3493, float %3495
+  %3893 = select i1 %3890, float %3495, float %3497
+  br label %3894
+; <label>:3894
+  %3895 = phi float [ 0xBFFB2EFB20000000, %3866 ], [ 0xBFFB2EFB20000000, %3867 ], [ 0xBFF7A57A80000000, %3869 ], [ 0xBFF3AA64C0000000, %3871 ], [ 0xBFEBAC7100000000, %3873 ], [ %3877, %3875 ], [ %3481, %3880 ], [ %3483, %3881 ], [ %3485, %3883 ], [ %3487, %3885 ], [ %3489, %3887 ], [ %3891, %3889 ]
+  %3896 = phi float [ 0xBFFB2EFB20000000, %3866 ], [ 0xBFF7A57A80000000, %3867 ], [ 0xBFF3AA64C0000000, %3869 ], [ 0xBFEBAC7100000000, %3871 ], [ 0xBFDCAC0840000000, %3873 ], [ %3878, %3875 ], [ %3483, %3880 ], [ %3485, %3881 ], [ %3487, %3883 ], [ %3489, %3885 ], [ %3491, %3887 ], [ %3892, %3889 ]
+  %3897 = phi float [ 0xBFF7A57A80000000, %3866 ], [ 0xBFF3AA64C0000000, %3867 ], [ 0xBFEBAC7100000000, %3869 ], [ 0xBFDCAC0840000000, %3871 ], [ 0x3F75379FA0000000, %3873 ], [ %3879, %3875 ], [ %3485, %3880 ], [ %3487, %3881 ], [ %3489, %3883 ], [ %3491, %3885 ], [ %3493, %3887 ], [ %3893, %3889 ]
+  %3898 = fmul float %3895, 5.000000e-01
+  %3899 = call float @dx.op.tertiary.f32(i32 46, float -1.000000e+00, float %3896, float %3898), !dx.precise !23
+  %3900 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %3897, float %3899), !dx.precise !23
+  %3901 = fsub float -0.000000e+00, %3895
+  %3902 = call float @dx.op.tertiary.f32(i32 46, float 1.000000e+00, float %3896, float %3901), !dx.precise !23
+  %3903 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %3897, float %3902), !dx.precise !23
+  %3904 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %3896, float %3898), !dx.precise !23
+  %3905 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %3897, float %3904), !dx.precise !23
+  %3906 = fmul float %3864, %3864
+  %3907 = call float @dx.op.dot3.f32(i32 55, float %3906, float %3864, float 1.000000e+00, float %3900, float %3903, float %3905), !dx.precise !23
+  br label %3914
+; <label>:3908
+  %3909 = fsub float %3845, %3498
+  %3910 = fmul float %3909, 0.000000e+00
+  %3911 = fadd float %3495, %3497
+  %3912 = fmul float %3911, 5.000000e-01
+  %3913 = fadd float %3912, %3910
+  br label %3914
+; <label>:3914
+  %3915 = phi float [ %3907, %3894 ], [ %3913, %3908 ], [ 0xBFFB2EFB20000000, %3838 ]
+  %3916 = fmul float %3915, 0x400A934F00000000
+  %3917 = call float @dx.op.unary.f32(i32 21, float %3916), !dx.precise !23
+  %3918 = fadd float %3917, 0xBF947AE140000000
+  %3919 = fmul float %3918, 0x3FF001B520000000
+  br label %3920
+; <label>:3920
+  %3921 = phi float [ %3788, %3782 ], [ %3919, %3914 ]
+  br i1 %220, label %3922, label %4082
+; <label>:3922
+  %3923 = call float @dx.op.dot3.f32(i32 55, float %3236, float %3237, float %3238, float 0x3FD16C3200000000, float 0x3FE59213E0000000, float 0x3FAB7D3140000000), !dx.precise !23
+  %3924 = fcmp olt float %3923, 0x3F804AAF80000000
+  br i1 %3924, label %3925, label %3932
 ; <label>:3925
-  %3926 = icmp eq i32 %3898, 5
-  %3927 = select i1 %3926, float %3527, float %3529
-  %3928 = select i1 %3926, float %3529, float %3531
-  %3929 = select i1 %3926, float %3531, float %3533
-  br label %3930
-; <label>:3930
-  %3931 = phi float [ 0xBFFB2EFB20000000, %3902 ], [ 0xBFFB2EFB20000000, %3903 ], [ 0xBFF7A57A80000000, %3905 ], [ 0xBFF3AA64C0000000, %3907 ], [ 0xBFEBAC7100000000, %3909 ], [ %3913, %3911 ], [ %3517, %3916 ], [ %3519, %3917 ], [ %3521, %3919 ], [ %3523, %3921 ], [ %3525, %3923 ], [ %3927, %3925 ]
-  %3932 = phi float [ 0xBFFB2EFB20000000, %3902 ], [ 0xBFF7A57A80000000, %3903 ], [ 0xBFF3AA64C0000000, %3905 ], [ 0xBFEBAC7100000000, %3907 ], [ 0xBFDCAC0840000000, %3909 ], [ %3914, %3911 ], [ %3519, %3916 ], [ %3521, %3917 ], [ %3523, %3919 ], [ %3525, %3921 ], [ %3527, %3923 ], [ %3928, %3925 ]
-  %3933 = phi float [ 0xBFF7A57A80000000, %3902 ], [ 0xBFF3AA64C0000000, %3903 ], [ 0xBFEBAC7100000000, %3905 ], [ 0xBFDCAC0840000000, %3907 ], [ 0x3F75379FA0000000, %3909 ], [ %3915, %3911 ], [ %3521, %3916 ], [ %3523, %3917 ], [ %3525, %3919 ], [ %3527, %3921 ], [ %3529, %3923 ], [ %3929, %3925 ]
-  %3934 = fmul float %3931, 5.000000e-01
-  %3935 = call float @dx.op.tertiary.f32(i32 46, float -1.000000e+00, float %3932, float %3934), !dx.precise !23
-  %3936 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %3933, float %3935), !dx.precise !23
-  %3937 = fsub float -0.000000e+00, %3931
-  %3938 = call float @dx.op.tertiary.f32(i32 46, float 1.000000e+00, float %3932, float %3937), !dx.precise !23
-  %3939 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %3933, float %3938), !dx.precise !23
-  %3940 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %3932, float %3934), !dx.precise !23
-  %3941 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %3933, float %3940), !dx.precise !23
-  %3942 = fmul float %3900, %3900
-  %3943 = call float @dx.op.dot3.f32(i32 55, float %3942, float %3900, float 1.000000e+00, float %3936, float %3939, float %3941), !dx.precise !23
+  %3926 = fdiv float %3923, 0x3F804AAF80000000
+  %3927 = call float @dx.op.unary.f32(i32 23, float %3926), !dx.precise !23
+  %3928 = fmul float %3247, %3927
+  %3929 = call float @dx.op.unary.f32(i32 21, float %3928), !dx.precise !23
+  %3930 = fmul float %3246, %3929
+  %3931 = fadd float %3245, %3930
+  br label %4063
+; <label>:3932
+  %3933 = fcmp ogt float %3923, 0.000000e+00
+  %3934 = select i1 %3933, float %3923, float 0x3F10000000000000
+  %3935 = call float @dx.op.unary.f32(i32 23, float %3934), !dx.precise !23
+  %3936 = fmul float %3935, 0x3FD3441360000000
+  %3937 = fcmp ugt float %3936, 0xC0150A6C00000000
+  br i1 %3937, label %3938, label %3981
+; <label>:3938
+  %3939 = fcmp olt float %3936, 0x4012B1FBE0000000
+  br i1 %3939, label %3940, label %3981
+; <label>:3940
+  %3941 = fcmp olt float %3936, 0xBFE7D4CEC0000000
+  br i1 %3941, label %3942, label %3946
+; <label>:3942
+  %3943 = fadd float %3936, 0x40150A6C00000000
+  %3944 = fmul float %3943, 3.000000e+00
+  %3945 = fdiv float %3944, 0x40120FD220000000
   br label %3950
-; <label>:3944
-  %3945 = fsub float %3881, %3534
-  %3946 = fmul float %3945, 0.000000e+00
-  %3947 = fadd float %3531, %3533
-  %3948 = fmul float %3947, 5.000000e-01
-  %3949 = fadd float %3948, %3946
+; <label>:3946
+  %3947 = fadd float %3936, 0x3FE7D4CEC0000000
+  %3948 = fmul float %3947, 3.000000e+00
+  %3949 = fdiv float %3948, 0x4015AC95C0000000
   br label %3950
 ; <label>:3950
-  %3951 = phi float [ %3943, %3930 ], [ %3949, %3944 ], [ 0xBFFB2EFB20000000, %3874 ]
-  %3952 = fmul float %3951, 0x400A934F00000000
-  %3953 = call float @dx.op.unary.f32(i32 21, float %3952), !dx.precise !23
-  %3954 = fadd float %3953, 0xBF947AE140000000
-  %3955 = fmul float %3954, 0x3FF001B520000000
-  br label %3956
+  %3951 = phi float [ %3945, %3942 ], [ %3949, %3946 ]
+  %3952 = fptosi float %3951 to i32
+  %3953 = sitofp i32 %3952 to float
+  %3954 = fsub float %3951, %3953
+  %3955 = icmp eq i32 %3952, 0
+  br i1 %3941, label %3956, label %3962
 ; <label>:3956
-  %3957 = phi float [ %3824, %3818 ], [ %3955, %3950 ]
-  br i1 %220, label %3958, label %4118
-; <label>:3958
-  %3959 = call float @dx.op.dot3.f32(i32 55, float %3272, float %3273, float %3274, float 0x3FD16C3200000000, float 0x3FE59213E0000000, float 0x3FAB7D3140000000), !dx.precise !23
-  %3960 = fcmp olt float %3959, 0x3F804AAF80000000
-  br i1 %3960, label %3961, label %3968
-; <label>:3961
-  %3962 = fdiv float %3959, 0x3F804AAF80000000
-  %3963 = call float @dx.op.unary.f32(i32 23, float %3962), !dx.precise !23
-  %3964 = fmul float %3283, %3963
-  %3965 = call float @dx.op.unary.f32(i32 21, float %3964), !dx.precise !23
-  %3966 = fmul float %3282, %3965
-  %3967 = fadd float %3281, %3966
-  br label %4099
-; <label>:3968
-  %3969 = fcmp ogt float %3959, 0.000000e+00
-  %3970 = select i1 %3969, float %3959, float 0x3F10000000000000
-  %3971 = call float @dx.op.unary.f32(i32 23, float %3970), !dx.precise !23
-  %3972 = fmul float %3971, 0x3FD3441360000000
-  %3973 = fcmp ugt float %3972, 0xC0150A6C00000000
-  br i1 %3973, label %3974, label %4017
-; <label>:3974
-  %3975 = fcmp olt float %3972, 0x4012B1FBE0000000
-  br i1 %3975, label %3976, label %4017
-; <label>:3976
-  %3977 = fcmp olt float %3972, 0xBFE7D4CEC0000000
-  br i1 %3977, label %3978, label %3982
-; <label>:3978
-  %3979 = fadd float %3972, 0x40150A6C00000000
-  %3980 = fmul float %3979, 3.000000e+00
-  %3981 = fdiv float %3980, 0x40120FD220000000
-  br label %3986
-; <label>:3982
-  %3983 = fadd float %3972, 0x3FE7D4CEC0000000
-  %3984 = fmul float %3983, 3.000000e+00
-  %3985 = fdiv float %3984, 0x4015AC95C0000000
-  br label %3986
-; <label>:3986
-  %3987 = phi float [ %3981, %3978 ], [ %3985, %3982 ]
-  %3988 = fptosi float %3987 to i32
-  %3989 = sitofp i32 %3988 to float
-  %3990 = fsub float %3987, %3989
-  %3991 = icmp eq i32 %3988, 0
-  br i1 %3977, label %3992, label %3998
+  br i1 %3955, label %3967, label %3957
+; <label>:3957
+  %3958 = icmp eq i32 %3952, 1
+  %3959 = select i1 %3958, float -4.000000e+00, float 0xC009424EA0000000
+  %3960 = select i1 %3958, float 0xC009424EA0000000, float 0xBFDF0E5600000000
+  %3961 = select i1 %3958, float 0xBFDF0E5600000000, float 0x3FFD904FE0000000
+  br label %3967
+; <label>:3962
+  br i1 %3955, label %3967, label %3963
+; <label>:3963
+  %3964 = icmp eq i32 %3952, 1
+  %3965 = select i1 %3964, float 0x4000A5F360000000, float 0x400D585180000000
+  %3966 = select i1 %3964, float 0x400D585180000000, float 4.000000e+00
+  br label %3967
+; <label>:3967
+  %3968 = phi float [ -4.000000e+00, %3956 ], [ 0xBFE6FE58E0000000, %3962 ], [ %3959, %3957 ], [ %3965, %3963 ]
+  %3969 = phi float [ -4.000000e+00, %3956 ], [ 0x4000A5F360000000, %3962 ], [ %3960, %3957 ], [ %3966, %3963 ]
+  %3970 = phi float [ 0xC009424EA0000000, %3956 ], [ 0x400D585180000000, %3962 ], [ %3961, %3957 ], [ 4.000000e+00, %3963 ]
+  %3971 = fmul float %3968, 5.000000e-01
+  %3972 = call float @dx.op.tertiary.f32(i32 46, float -1.000000e+00, float %3969, float %3971), !dx.precise !23
+  %3973 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %3970, float %3972), !dx.precise !23
+  %3974 = fsub float -0.000000e+00, %3968
+  %3975 = call float @dx.op.tertiary.f32(i32 46, float 1.000000e+00, float %3969, float %3974), !dx.precise !23
+  %3976 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %3970, float %3975), !dx.precise !23
+  %3977 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %3969, float %3971), !dx.precise !23
+  %3978 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %3970, float %3977), !dx.precise !23
+  %3979 = fmul float %3954, %3954
+  %3980 = call float @dx.op.dot3.f32(i32 55, float %3979, float %3954, float 1.000000e+00, float %3973, float %3976, float %3978), !dx.precise !23
+  br label %3981
+; <label>:3981
+  %3982 = phi float [ %3980, %3967 ], [ -4.000000e+00, %3932 ], [ 4.000000e+00, %3938 ]
+  %3983 = fmul float %3982, 0x400A934F00000000
+  %3984 = call float @dx.op.unary.f32(i32 21, float %3983), !dx.precise !23
+  %3985 = fcmp ogt float %3984, 0.000000e+00
+  %3986 = select i1 %3985, float %3984, float 0x3F10000000000000
+  %3987 = call float @dx.op.unary.f32(i32 23, float %3986), !dx.precise !23
+  %3988 = fmul float %3987, 0x3FD3441360000000
+  %3989 = fcmp ugt float %3988, 0xC004533280000000
+  br i1 %3989, label %3990, label %4057
+; <label>:3990
+  %3991 = fcmp olt float %3988, %3498
+  br i1 %3991, label %3992, label %4051
 ; <label>:3992
-  br i1 %3991, label %4003, label %3993
-; <label>:3993
-  %3994 = icmp eq i32 %3988, 1
-  %3995 = select i1 %3994, float -4.000000e+00, float 0xC009424EA0000000
-  %3996 = select i1 %3994, float 0xC009424EA0000000, float 0xBFDF0E5600000000
-  %3997 = select i1 %3994, float 0xBFDF0E5600000000, float 0x3FFD904FE0000000
+  %3993 = fcmp olt float %3988, 0x3FE5CCBA40000000
+  br i1 %3993, label %3994, label %3998
+; <label>:3994
+  %3995 = fadd float %3988, 0x4004533280000000
+  %3996 = fmul float %3995, 7.000000e+00
+  %3997 = fdiv float %3996, 0x4009C66100000000
   br label %4003
 ; <label>:3998
-  br i1 %3991, label %4003, label %3999
-; <label>:3999
-  %4000 = icmp eq i32 %3988, 1
-  %4001 = select i1 %4000, float 0x4000A5F360000000, float 0x400D585180000000
-  %4002 = select i1 %4000, float 0x400D585180000000, float 4.000000e+00
+  %3999 = fadd float %3988, 0xBFE5CCBA40000000
+  %4000 = fmul float %3999, 7.000000e+00
+  %4001 = fadd float %3498, 0xBFE5CCBA40000000
+  %4002 = fdiv float %4000, %4001
   br label %4003
 ; <label>:4003
-  %4004 = phi float [ -4.000000e+00, %3992 ], [ 0xBFE6FE58E0000000, %3998 ], [ %3995, %3993 ], [ %4001, %3999 ]
-  %4005 = phi float [ -4.000000e+00, %3992 ], [ 0x4000A5F360000000, %3998 ], [ %3996, %3993 ], [ %4002, %3999 ]
-  %4006 = phi float [ 0xC009424EA0000000, %3992 ], [ 0x400D585180000000, %3998 ], [ %3997, %3993 ], [ 4.000000e+00, %3999 ]
-  %4007 = fmul float %4004, 5.000000e-01
-  %4008 = call float @dx.op.tertiary.f32(i32 46, float -1.000000e+00, float %4005, float %4007), !dx.precise !23
-  %4009 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %4006, float %4008), !dx.precise !23
-  %4010 = fsub float -0.000000e+00, %4004
-  %4011 = call float @dx.op.tertiary.f32(i32 46, float 1.000000e+00, float %4005, float %4010), !dx.precise !23
-  %4012 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %4006, float %4011), !dx.precise !23
-  %4013 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %4005, float %4007), !dx.precise !23
-  %4014 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %4006, float %4013), !dx.precise !23
-  %4015 = fmul float %3990, %3990
-  %4016 = call float @dx.op.dot3.f32(i32 55, float %4015, float %3990, float 1.000000e+00, float %4009, float %4012, float %4014), !dx.precise !23
-  br label %4017
-; <label>:4017
-  %4018 = phi float [ %4016, %4003 ], [ -4.000000e+00, %3968 ], [ 4.000000e+00, %3974 ]
-  %4019 = fmul float %4018, 0x400A934F00000000
-  %4020 = call float @dx.op.unary.f32(i32 21, float %4019), !dx.precise !23
-  %4021 = fcmp ogt float %4020, 0.000000e+00
-  %4022 = select i1 %4021, float %4020, float 0x3F10000000000000
-  %4023 = call float @dx.op.unary.f32(i32 23, float %4022), !dx.precise !23
-  %4024 = fmul float %4023, 0x3FD3441360000000
-  %4025 = fcmp ugt float %4024, 0xC004533280000000
-  br i1 %4025, label %4026, label %4093
+  %4004 = phi float [ %3997, %3994 ], [ %4002, %3998 ]
+  %4005 = fptosi float %4004 to i32
+  %4006 = sitofp i32 %4005 to float
+  %4007 = fsub float %4004, %4006
+  %4008 = icmp eq i32 %4005, 0
+  br i1 %3993, label %4009, label %4023
+; <label>:4009
+  br i1 %4008, label %4037, label %4010
+; <label>:4010
+  %4011 = icmp eq i32 %4005, 1
+  br i1 %4011, label %4037, label %4012
+; <label>:4012
+  %4013 = icmp eq i32 %4005, 2
+  br i1 %4013, label %4037, label %4014
+; <label>:4014
+  %4015 = icmp eq i32 %4005, 3
+  br i1 %4015, label %4037, label %4016
+; <label>:4016
+  %4017 = icmp eq i32 %4005, 4
+  br i1 %4017, label %4037, label %4018
+; <label>:4018
+  %4019 = icmp eq i32 %4005, 5
+  %4020 = select i1 %4019, float 0xBFDCAC0840000000, float 0x3F75379FA0000000
+  %4021 = select i1 %4019, float 0x3F75379FA0000000, float 0x3FDCDEF440000000
+  %4022 = select i1 %4019, float 0x3FDCDEF440000000, float 0x3FED29FAC0000000
+  br label %4037
+; <label>:4023
+  br i1 %4008, label %4037, label %4024
+; <label>:4024
+  %4025 = icmp eq i32 %4005, 1
+  br i1 %4025, label %4037, label %4026
 ; <label>:4026
-  %4027 = fcmp olt float %4024, %3534
-  br i1 %4027, label %4028, label %4087
+  %4027 = icmp eq i32 %4005, 2
+  br i1 %4027, label %4037, label %4028
 ; <label>:4028
-  %4029 = fcmp olt float %4024, 0x3FE5CCBA40000000
-  br i1 %4029, label %4030, label %4034
+  %4029 = icmp eq i32 %4005, 3
+  br i1 %4029, label %4037, label %4030
 ; <label>:4030
-  %4031 = fadd float %4024, 0x4004533280000000
-  %4032 = fmul float %4031, 7.000000e+00
-  %4033 = fdiv float %4032, 0x4009C66100000000
-  br label %4039
-; <label>:4034
-  %4035 = fadd float %4024, 0xBFE5CCBA40000000
-  %4036 = fmul float %4035, 7.000000e+00
-  %4037 = fadd float %3534, 0xBFE5CCBA40000000
-  %4038 = fdiv float %4036, %4037
-  br label %4039
-; <label>:4039
-  %4040 = phi float [ %4033, %4030 ], [ %4038, %4034 ]
-  %4041 = fptosi float %4040 to i32
-  %4042 = sitofp i32 %4041 to float
-  %4043 = fsub float %4040, %4042
-  %4044 = icmp eq i32 %4041, 0
-  br i1 %4029, label %4045, label %4059
-; <label>:4045
-  br i1 %4044, label %4073, label %4046
-; <label>:4046
-  %4047 = icmp eq i32 %4041, 1
-  br i1 %4047, label %4073, label %4048
-; <label>:4048
-  %4049 = icmp eq i32 %4041, 2
-  br i1 %4049, label %4073, label %4050
-; <label>:4050
-  %4051 = icmp eq i32 %4041, 3
-  br i1 %4051, label %4073, label %4052
-; <label>:4052
-  %4053 = icmp eq i32 %4041, 4
-  br i1 %4053, label %4073, label %4054
-; <label>:4054
-  %4055 = icmp eq i32 %4041, 5
-  %4056 = select i1 %4055, float 0xBFDCAC0840000000, float 0x3F75379FA0000000
-  %4057 = select i1 %4055, float 0x3F75379FA0000000, float 0x3FDCDEF440000000
-  %4058 = select i1 %4055, float 0x3FDCDEF440000000, float 0x3FED29FAC0000000
-  br label %4073
-; <label>:4059
-  br i1 %4044, label %4073, label %4060
-; <label>:4060
-  %4061 = icmp eq i32 %4041, 1
-  br i1 %4061, label %4073, label %4062
-; <label>:4062
-  %4063 = icmp eq i32 %4041, 2
-  br i1 %4063, label %4073, label %4064
-; <label>:4064
-  %4065 = icmp eq i32 %4041, 3
-  br i1 %4065, label %4073, label %4066
-; <label>:4066
-  %4067 = icmp eq i32 %4041, 4
-  br i1 %4067, label %4073, label %4068
-; <label>:4068
-  %4069 = icmp eq i32 %4041, 5
-  %4070 = select i1 %4069, float %3527, float %3529
-  %4071 = select i1 %4069, float %3529, float %3531
-  %4072 = select i1 %4069, float %3531, float %3533
-  br label %4073
-; <label>:4073
-  %4074 = phi float [ 0xBFFB2EFB20000000, %4045 ], [ 0xBFFB2EFB20000000, %4046 ], [ 0xBFF7A57A80000000, %4048 ], [ 0xBFF3AA64C0000000, %4050 ], [ 0xBFEBAC7100000000, %4052 ], [ %4056, %4054 ], [ %3517, %4059 ], [ %3519, %4060 ], [ %3521, %4062 ], [ %3523, %4064 ], [ %3525, %4066 ], [ %4070, %4068 ]
-  %4075 = phi float [ 0xBFFB2EFB20000000, %4045 ], [ 0xBFF7A57A80000000, %4046 ], [ 0xBFF3AA64C0000000, %4048 ], [ 0xBFEBAC7100000000, %4050 ], [ 0xBFDCAC0840000000, %4052 ], [ %4057, %4054 ], [ %3519, %4059 ], [ %3521, %4060 ], [ %3523, %4062 ], [ %3525, %4064 ], [ %3527, %4066 ], [ %4071, %4068 ]
-  %4076 = phi float [ 0xBFF7A57A80000000, %4045 ], [ 0xBFF3AA64C0000000, %4046 ], [ 0xBFEBAC7100000000, %4048 ], [ 0xBFDCAC0840000000, %4050 ], [ 0x3F75379FA0000000, %4052 ], [ %4058, %4054 ], [ %3521, %4059 ], [ %3523, %4060 ], [ %3525, %4062 ], [ %3527, %4064 ], [ %3529, %4066 ], [ %4072, %4068 ]
-  %4077 = fmul float %4074, 5.000000e-01
-  %4078 = call float @dx.op.tertiary.f32(i32 46, float -1.000000e+00, float %4075, float %4077), !dx.precise !23
-  %4079 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %4076, float %4078), !dx.precise !23
-  %4080 = fsub float -0.000000e+00, %4074
-  %4081 = call float @dx.op.tertiary.f32(i32 46, float 1.000000e+00, float %4075, float %4080), !dx.precise !23
-  %4082 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %4076, float %4081), !dx.precise !23
-  %4083 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %4075, float %4077), !dx.precise !23
-  %4084 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %4076, float %4083), !dx.precise !23
-  %4085 = fmul float %4043, %4043
-  %4086 = call float @dx.op.dot3.f32(i32 55, float %4085, float %4043, float 1.000000e+00, float %4079, float %4082, float %4084), !dx.precise !23
-  br label %4093
+  %4031 = icmp eq i32 %4005, 4
+  br i1 %4031, label %4037, label %4032
+; <label>:4032
+  %4033 = icmp eq i32 %4005, 5
+  %4034 = select i1 %4033, float %3491, float %3493
+  %4035 = select i1 %4033, float %3493, float %3495
+  %4036 = select i1 %4033, float %3495, float %3497
+  br label %4037
+; <label>:4037
+  %4038 = phi float [ 0xBFFB2EFB20000000, %4009 ], [ 0xBFFB2EFB20000000, %4010 ], [ 0xBFF7A57A80000000, %4012 ], [ 0xBFF3AA64C0000000, %4014 ], [ 0xBFEBAC7100000000, %4016 ], [ %4020, %4018 ], [ %3481, %4023 ], [ %3483, %4024 ], [ %3485, %4026 ], [ %3487, %4028 ], [ %3489, %4030 ], [ %4034, %4032 ]
+  %4039 = phi float [ 0xBFFB2EFB20000000, %4009 ], [ 0xBFF7A57A80000000, %4010 ], [ 0xBFF3AA64C0000000, %4012 ], [ 0xBFEBAC7100000000, %4014 ], [ 0xBFDCAC0840000000, %4016 ], [ %4021, %4018 ], [ %3483, %4023 ], [ %3485, %4024 ], [ %3487, %4026 ], [ %3489, %4028 ], [ %3491, %4030 ], [ %4035, %4032 ]
+  %4040 = phi float [ 0xBFF7A57A80000000, %4009 ], [ 0xBFF3AA64C0000000, %4010 ], [ 0xBFEBAC7100000000, %4012 ], [ 0xBFDCAC0840000000, %4014 ], [ 0x3F75379FA0000000, %4016 ], [ %4022, %4018 ], [ %3485, %4023 ], [ %3487, %4024 ], [ %3489, %4026 ], [ %3491, %4028 ], [ %3493, %4030 ], [ %4036, %4032 ]
+  %4041 = fmul float %4038, 5.000000e-01
+  %4042 = call float @dx.op.tertiary.f32(i32 46, float -1.000000e+00, float %4039, float %4041), !dx.precise !23
+  %4043 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %4040, float %4042), !dx.precise !23
+  %4044 = fsub float -0.000000e+00, %4038
+  %4045 = call float @dx.op.tertiary.f32(i32 46, float 1.000000e+00, float %4039, float %4044), !dx.precise !23
+  %4046 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %4040, float %4045), !dx.precise !23
+  %4047 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %4039, float %4041), !dx.precise !23
+  %4048 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %4040, float %4047), !dx.precise !23
+  %4049 = fmul float %4007, %4007
+  %4050 = call float @dx.op.dot3.f32(i32 55, float %4049, float %4007, float 1.000000e+00, float %4043, float %4046, float %4048), !dx.precise !23
+  br label %4057
+; <label>:4051
+  %4052 = fsub float %3988, %3498
+  %4053 = fmul float %4052, 0.000000e+00
+  %4054 = fadd float %3495, %3497
+  %4055 = fmul float %4054, 5.000000e-01
+  %4056 = fadd float %4055, %4053
+  br label %4057
+; <label>:4057
+  %4058 = phi float [ %4050, %4037 ], [ %4056, %4051 ], [ 0xBFFB2EFB20000000, %3981 ]
+  %4059 = fmul float %4058, 0x400A934F00000000
+  %4060 = call float @dx.op.unary.f32(i32 21, float %4059), !dx.precise !23
+  %4061 = fadd float %4060, 0xBF947AE140000000
+  %4062 = fmul float %4061, 0x3FF001B520000000
+  br label %4063
+; <label>:4063
+  %4064 = phi float [ %3931, %3925 ], [ %4062, %4057 ]
+  %4065 = call float @dx.op.binary.f32(i32 35, float %3923, float 0x3E45798EE0000000), !dx.precise !23
+  %4066 = fdiv float %4064, %4065
+  %4067 = fmul float %3236, %4066
+  %4068 = fmul float %3237, %4066
+  %4069 = fmul float %3238, %4066
+  %4070 = fsub float %4067, %3639
+  %4071 = fsub float %4068, %3780
+  %4072 = fsub float %4069, %3921
+  %4073 = fmul float %223, %4070
+  %4074 = fmul float %223, %4071
+  %4075 = fmul float %223, %4072
+  %4076 = fadd float %3639, %4073
+  %4077 = fadd float %3780, %4074
+  %4078 = fadd float %3921, %4075
+  %4079 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %4076), !dx.precise !23
+  %4080 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %4077), !dx.precise !23
+  %4081 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %4078), !dx.precise !23
+  br label %4082
+; <label>:4082
+  %4083 = phi float [ %4079, %4063 ], [ %3639, %3920 ]
+  %4084 = phi float [ %4080, %4063 ], [ %3780, %3920 ]
+  %4085 = phi float [ %4081, %4063 ], [ %3921, %3920 ]
+  %4086 = fcmp ogt float %232, 0.000000e+00
+  br i1 %4086, label %4087, label %4270
 ; <label>:4087
-  %4088 = fsub float %4024, %3534
-  %4089 = fmul float %4088, 0.000000e+00
-  %4090 = fadd float %3531, %3533
-  %4091 = fmul float %4090, 5.000000e-01
-  %4092 = fadd float %4091, %4089
-  br label %4093
-; <label>:4093
-  %4094 = phi float [ %4086, %4073 ], [ %4092, %4087 ], [ 0xBFFB2EFB20000000, %4017 ]
-  %4095 = fmul float %4094, 0x400A934F00000000
-  %4096 = call float @dx.op.unary.f32(i32 21, float %4095), !dx.precise !23
-  %4097 = fadd float %4096, 0xBF947AE140000000
-  %4098 = fmul float %4097, 0x3FF001B520000000
-  br label %4099
-; <label>:4099
-  %4100 = phi float [ %3967, %3961 ], [ %4098, %4093 ]
-  %4101 = call float @dx.op.binary.f32(i32 35, float %3959, float 0x3E45798EE0000000), !dx.precise !23
-  %4102 = fdiv float %4100, %4101
-  %4103 = fmul float %3272, %4102
-  %4104 = fmul float %3273, %4102
-  %4105 = fmul float %3274, %4102
-  %4106 = fsub float %4103, %3675
-  %4107 = fsub float %4104, %3816
-  %4108 = fsub float %4105, %3957
-  %4109 = fmul float %223, %4106
-  %4110 = fmul float %223, %4107
-  %4111 = fmul float %223, %4108
-  %4112 = fadd float %3675, %4109
-  %4113 = fadd float %3816, %4110
-  %4114 = fadd float %3957, %4111
-  %4115 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %4112), !dx.precise !23
-  %4116 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %4113), !dx.precise !23
-  %4117 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %4114), !dx.precise !23
-  br label %4118
-; <label>:4118
-  %4119 = phi float [ %4115, %4099 ], [ %3675, %3956 ]
-  %4120 = phi float [ %4116, %4099 ], [ %3816, %3956 ]
-  %4121 = phi float [ %4117, %4099 ], [ %3957, %3956 ]
-  %4122 = fcmp ogt float %232, 0.000000e+00
-  br i1 %4122, label %4123, label %4324
-; <label>:4123
-  %4124 = fmul float %4119, 0x3FE532D320000000
-  %4125 = call float @dx.op.tertiary.f32(i32 46, float 0x3FC1270CC0000000, float %4120, float %4124), !dx.precise !23
-  %4126 = call float @dx.op.tertiary.f32(i32 46, float 0x3FC3FDF540000000, float %4121, float %4125), !dx.precise !23
-  %4127 = fmul float %4119, 0x3FD16C3200000000
-  %4128 = call float @dx.op.tertiary.f32(i32 46, float 0x3FE59213E0000000, float %4120, float %4127), !dx.precise !23
-  %4129 = call float @dx.op.tertiary.f32(i32 46, float 0x3FAB7D3140000000, float %4121, float %4128), !dx.precise !23
-  %4130 = fmul float %4119, 0xBF76D571A0000000
-  %4131 = call float @dx.op.tertiary.f32(i32 46, float 0x3F70A1FCE0000000, float %4120, float %4130), !dx.precise !23
-  %4132 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF02A5960000000, float %4121, float %4131), !dx.precise !23
-  %4133 = fmul float %4126, 0x3FFB776740000000
-  %4134 = call float @dx.op.tertiary.f32(i32 46, float 0xBFD6C34F60000000, float %4129, float %4133), !dx.precise !23
-  %4135 = call float @dx.op.tertiary.f32(i32 46, float 0xBFD0372740000000, float %4132, float %4134), !dx.precise !23
-  %4136 = fmul float %4126, 0xBFE5557A60000000
-  %4137 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF9DD1B60000000, float %4129, float %4136), !dx.precise !23
-  %4138 = call float @dx.op.tertiary.f32(i32 46, float 0x3F9025A140000000, float %4132, float %4137), !dx.precise !23
-  %4139 = fmul float %4126, 0x3F92102EC0000000
-  %4140 = call float @dx.op.tertiary.f32(i32 46, float 0xBFA5E607A0000000, float %4129, float %4139), !dx.precise !23
-  %4141 = call float @dx.op.tertiary.f32(i32 46, float 0x3FEE25B580000000, float %4132, float %4140), !dx.precise !23
-  %4142 = fmul float %4135, 0x3FDA600000000000
-  %4143 = call float @dx.op.tertiary.f32(i32 46, float 0x3FE0C40000000000, float %4138, float %4142), !dx.precise !23
-  %4144 = call float @dx.op.tertiary.f32(i32 46, float 0x3FB0600000000000, float %4141, float %4143), !dx.precise !23
-  %4145 = fmul float %4135, 0x3FC5580000000000
-  %4146 = call float @dx.op.tertiary.f32(i32 46, float 0x3FE70E0000000000, float %4138, float %4145), !dx.precise !23
-  %4147 = call float @dx.op.tertiary.f32(i32 46, float 0x3FBCE00000000000, float %4141, float %4146), !dx.precise !23
-  %4148 = fmul float %4135, 0x3F98C00000000000
-  %4149 = call float @dx.op.tertiary.f32(i32 46, float 0x3FB3500000000000, float %4138, float %4148), !dx.precise !23
-  %4150 = call float @dx.op.tertiary.f32(i32 46, float 0x3FECD00000000000, float %4141, float %4149), !dx.precise !23
-  %4151 = fmul float %4144, 0x4000AAAAA0000000
-  %4152 = fmul float %4147, 0x4000AAAAA0000000
-  %4153 = fmul float %4150, 0x4000AAAAA0000000
-  %4154 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %4151), !dx.precise !23
-  %4155 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %4152), !dx.precise !23
-  %4156 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %4153), !dx.precise !23
-  %4157 = call float @dx.op.binary.f32(i32 35, float %4154, float 0.000000e+00), !dx.precise !23
-  %4158 = call float @dx.op.binary.f32(i32 35, float %4155, float 0.000000e+00), !dx.precise !23
-  %4159 = call float @dx.op.binary.f32(i32 35, float %4156, float 0.000000e+00), !dx.precise !23
-  %4160 = fmul float %4157, 0x3F1A36E2E0000000
-  %4161 = fmul float %4158, 0x3F1A36E2E0000000
-  %4162 = fmul float %4159, 0x3F1A36E2E0000000
-  %4163 = call float @dx.op.unary.f32(i32 23, float %4160), !dx.precise !23
-  %4164 = call float @dx.op.unary.f32(i32 23, float %4161), !dx.precise !23
-  %4165 = call float @dx.op.unary.f32(i32 23, float %4162), !dx.precise !23
-  %4166 = fmul float %4163, 0x3FC4640000000000
-  %4167 = fmul float %4164, 0x3FC4640000000000
-  %4168 = fmul float %4165, 0x3FC4640000000000
-  %4169 = call float @dx.op.unary.f32(i32 21, float %4166), !dx.precise !23
-  %4170 = call float @dx.op.unary.f32(i32 21, float %4167), !dx.precise !23
-  %4171 = call float @dx.op.unary.f32(i32 21, float %4168), !dx.precise !23
-  %4172 = fmul float %4169, 0x4032DA0000000000
-  %4173 = fmul float %4170, 0x4032DA0000000000
-  %4174 = fmul float %4171, 0x4032DA0000000000
-  %4175 = fadd float %4172, 8.359375e-01
-  %4176 = fadd float %4173, 8.359375e-01
-  %4177 = fadd float %4174, 8.359375e-01
-  %4178 = fmul float %4169, 1.868750e+01
-  %4179 = fmul float %4170, 1.868750e+01
-  %4180 = fmul float %4171, 1.868750e+01
-  %4181 = fadd float %4178, 1.000000e+00
-  %4182 = fadd float %4179, 1.000000e+00
-  %4183 = fadd float %4180, 1.000000e+00
-  %4184 = fdiv float %4175, %4181
-  %4185 = fdiv float %4176, %4182
-  %4186 = fdiv float %4177, %4183
-  %4187 = call float @dx.op.unary.f32(i32 23, float %4184), !dx.precise !23
-  %4188 = call float @dx.op.unary.f32(i32 23, float %4185), !dx.precise !23
-  %4189 = call float @dx.op.unary.f32(i32 23, float %4186), !dx.precise !23
-  %4190 = fmul float %4187, 7.884375e+01
-  %4191 = fmul float %4188, 7.884375e+01
-  %4192 = fmul float %4189, 7.884375e+01
-  %4193 = call float @dx.op.unary.f32(i32 21, float %4190), !dx.precise !23
-  %4194 = call float @dx.op.unary.f32(i32 21, float %4191), !dx.precise !23
-  %4195 = call float @dx.op.unary.f32(i32 21, float %4192), !dx.precise !23
-  %4196 = fmul float %4193, 5.000000e-01
-  %4197 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %4194, float %4196), !dx.precise !23
-  %4198 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %4195, float %4197), !dx.precise !23
-  %4199 = fmul float %4193, 0x3FF9D20000000000
-  %4200 = call float @dx.op.tertiary.f32(i32 46, float 0xC00A968000000000, float %4194, float %4199), !dx.precise !23
-  %4201 = call float @dx.op.tertiary.f32(i32 46, float 0x3FFB5B0000000000, float %4195, float %4200), !dx.precise !23
-  %4202 = fmul float %4193, 0x4011834000000000
-  %4203 = call float @dx.op.tertiary.f32(i32 46, float 0xC010FB8000000000, float %4194, float %4202), !dx.precise !23
-  %4204 = call float @dx.op.tertiary.f32(i32 46, float 0xBFC0F80000000000, float %4195, float %4203), !dx.precise !23
-  %4205 = call float @dx.op.dot3.f32(i32 55, float %4119, float %4120, float %4121, float 0x3FD16C3200000000, float 0x3FE59213E0000000, float 0x3FAB7D3140000000), !dx.precise !23
-  %4206 = call float @dx.op.binary.f32(i32 35, float 0x3E45798EE0000000, float %4205), !dx.precise !23
-  %4207 = fdiv float %4206, 0x4013333340000000
-  %4208 = call float @dx.op.unary.f32(i32 23, float %4207), !dx.precise !23
-  %4209 = fsub float %242, %241
-  %4210 = fsub float %4208, %241
-  %4211 = fdiv float %4210, %4209
-  %4212 = call float @dx.op.unary.f32(i32 7, float %4211), !dx.precise !23
-  %4213 = fmul float %4212, 2.000000e+00
-  %4214 = fsub float 3.000000e+00, %4213
-  %4215 = fmul float %4212, %4214
-  %4216 = fmul float %4212, %4215
-  %4217 = fsub float %247, %246
-  %4218 = fsub float %4208, %246
-  %4219 = fdiv float %4218, %4217
-  %4220 = call float @dx.op.unary.f32(i32 7, float %4219), !dx.precise !23
-  %4221 = fmul float %4220, 2.000000e+00
-  %4222 = fsub float 3.000000e+00, %4221
-  %4223 = fmul float %4220, %4222
-  %4224 = fmul float %4220, %4223
-  %4225 = fsub float 1.000000e+00, %4224
-  %4226 = fmul float %4216, %4225
-  %4227 = fmul float %250, 0x3FD32E4120000000
-  %4228 = fmul float %4201, %4201
-  %4229 = fmul float %4204, %4204
-  %4230 = fadd float %4228, %4229
-  %4231 = call float @dx.op.unary.f32(i32 24, float %4230), !dx.precise !23
-  %4232 = call float @dx.op.binary.f32(i32 35, float %4198, float %4227), !dx.precise !23
-  %4233 = call float @dx.op.binary.f32(i32 35, float %4232, float 0x3F1A36E2E0000000), !dx.precise !23
-  %4234 = fdiv float %4231, %4233
-  %4235 = fsub float %237, %236
-  %4236 = fsub float %4234, %236
-  %4237 = fdiv float %4236, %4235
-  %4238 = call float @dx.op.unary.f32(i32 7, float %4237), !dx.precise !23
-  %4239 = fmul float %4238, 2.000000e+00
-  %4240 = fsub float 3.000000e+00, %4239
-  %4241 = fmul float %4238, %4240
-  %4242 = fmul float %4238, %4241
-  %4243 = fsub float 1.000000e+00, %4242
-  %4244 = fmul float %232, %4226
-  %4245 = fmul float %4244, %4243
-  %4246 = fadd float %4245, 1.000000e+00
-  %4247 = fmul float %4201, %4246
-  %4248 = fmul float %4204, %4246
-  %4249 = call float @dx.op.tertiary.f32(i32 46, float 0x3F81A19D60000000, float %4247, float %4198), !dx.precise !23
-  %4250 = call float @dx.op.tertiary.f32(i32 46, float 0x3FBC6C7000000000, float %4248, float %4249), !dx.precise !23
-  %4251 = call float @dx.op.tertiary.f32(i32 46, float 0xBF81A19D60000000, float %4247, float %4198), !dx.precise !23
-  %4252 = call float @dx.op.tertiary.f32(i32 46, float 0xBFBC6C7000000000, float %4248, float %4251), !dx.precise !23
-  %4253 = call float @dx.op.tertiary.f32(i32 46, float 0x3FE1EBC6E0000000, float %4247, float %4198), !dx.precise !23
-  %4254 = call float @dx.op.tertiary.f32(i32 46, float 0xBFD48527E0000000, float %4248, float %4253), !dx.precise !23
-  %4255 = call float @dx.op.unary.f32(i32 7, float %4250), !dx.precise !23
-  %4256 = call float @dx.op.unary.f32(i32 7, float %4252), !dx.precise !23
-  %4257 = call float @dx.op.unary.f32(i32 7, float %4254), !dx.precise !23
-  %4258 = call float @dx.op.unary.f32(i32 23, float %4255), !dx.precise !23
-  %4259 = call float @dx.op.unary.f32(i32 23, float %4256), !dx.precise !23
-  %4260 = call float @dx.op.unary.f32(i32 23, float %4257), !dx.precise !23
-  %4261 = fmul float %4258, 0x3F89F9B580000000
-  %4262 = fmul float %4259, 0x3F89F9B580000000
-  %4263 = fmul float %4260, 0x3F89F9B580000000
-  %4264 = call float @dx.op.unary.f32(i32 21, float %4261), !dx.precise !23
-  %4265 = call float @dx.op.unary.f32(i32 21, float %4262), !dx.precise !23
-  %4266 = call float @dx.op.unary.f32(i32 21, float %4263), !dx.precise !23
-  %4267 = fadd float %4264, -8.359375e-01
-  %4268 = fadd float %4265, -8.359375e-01
-  %4269 = fadd float %4266, -8.359375e-01
-  %4270 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %4267), !dx.precise !23
-  %4271 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %4268), !dx.precise !23
-  %4272 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %4269), !dx.precise !23
-  %4273 = fmul float %4264, 1.868750e+01
-  %4274 = fmul float %4265, 1.868750e+01
-  %4275 = fmul float %4266, 1.868750e+01
-  %4276 = fsub float 0x4032DA0000000000, %4273
-  %4277 = fsub float 0x4032DA0000000000, %4274
-  %4278 = fsub float 0x4032DA0000000000, %4275
-  %4279 = fdiv float %4270, %4276
-  %4280 = fdiv float %4271, %4277
-  %4281 = fdiv float %4272, %4278
-  %4282 = call float @dx.op.unary.f32(i32 23, float %4279), !dx.precise !23
-  %4283 = call float @dx.op.unary.f32(i32 23, float %4280), !dx.precise !23
-  %4284 = call float @dx.op.unary.f32(i32 23, float %4281), !dx.precise !23
-  %4285 = fmul float %4282, 0x40191C0D60000000
-  %4286 = fmul float %4283, 0x40191C0D60000000
-  %4287 = fmul float %4284, 0x40191C0D60000000
-  %4288 = call float @dx.op.unary.f32(i32 21, float %4285), !dx.precise !23
-  %4289 = call float @dx.op.unary.f32(i32 21, float %4286), !dx.precise !23
-  %4290 = call float @dx.op.unary.f32(i32 21, float %4287), !dx.precise !23
-  %4291 = fmul float %4288, 1.000000e+04
-  %4292 = fmul float %4289, 1.000000e+04
-  %4293 = fmul float %4290, 1.000000e+04
-  %4294 = fmul float %4291, 0x400B7E2BA0000000
-  %4295 = call float @dx.op.tertiary.f32(i32 46, float 0xC0040D36C0000000, float %4292, float %4294), !dx.precise !23
-  %4296 = call float @dx.op.tertiary.f32(i32 46, float 0x3FB1E163C0000000, float %4293, float %4295), !dx.precise !23
-  %4297 = fmul float %4291, 0xBFE9529260000000
-  %4298 = call float @dx.op.tertiary.f32(i32 46, float 0x3FFFBCD3E0000000, float %4292, float %4297), !dx.precise !23
-  %4299 = call float @dx.op.tertiary.f32(i32 46, float 0xBFC89C5520000000, float %4293, float %4298), !dx.precise !23
-  %4300 = fmul float %4291, 0xBF9A929C40000000
-  %4301 = call float @dx.op.tertiary.f32(i32 46, float 0xBFB95268C0000000, float %4292, float %4300), !dx.precise !23
-  %4302 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF1FF7100000000, float %4293, float %4301), !dx.precise !23
-  %4303 = fmul float %4296, 0x3FE461F5E0000000
-  %4304 = call float @dx.op.tertiary.f32(i32 46, float 0x3FC282CE80000000, float %4299, float %4303), !dx.precise !23
-  %4305 = call float @dx.op.tertiary.f32(i32 46, float 0x3FC59DE440000000, float %4302, float %4304), !dx.precise !23
-  %4306 = fmul float %4296, 0x3FD0D01480000000
-  %4307 = call float @dx.op.tertiary.f32(i32 46, float 0x3FE5B22900000000, float %4299, float %4306), !dx.precise !23
-  %4308 = call float @dx.op.tertiary.f32(i32 46, float 0x3FAE5CCB60000000, float %4302, float %4307), !dx.precise !23
-  %4309 = fmul float %4296, 0.000000e+00
-  %4310 = call float @dx.op.tertiary.f32(i32 46, float 0x3F9CBF1680000000, float %4299, float %4309), !dx.precise !23
-  %4311 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF0F9CB80000000, float %4302, float %4310), !dx.precise !23
-  %4312 = fmul float %4305, 0x3FFA41A1C0000000
-  %4313 = call float @dx.op.tertiary.f32(i32 46, float 0xBFD4C993C0000000, float %4308, float %4312), !dx.precise !23
-  %4314 = call float @dx.op.tertiary.f32(i32 46, float 0xBFCE432A20000000, float %4311, float %4313), !dx.precise !23
-  %4315 = fmul float %4305, 0xBFE53CB9E0000000
-  %4316 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF9D86600000000, float %4308, float %4315), !dx.precise !23
-  %4317 = call float @dx.op.tertiary.f32(i32 46, float 0x3F91289380000000, float %4311, float %4316), !dx.precise !23
-  %4318 = fmul float %4305, 0x3F8801A600000000
-  %4319 = call float @dx.op.tertiary.f32(i32 46, float 0xBF80F76F00000000, float %4308, float %4318), !dx.precise !23
-  %4320 = call float @dx.op.tertiary.f32(i32 46, float 0x3FEFA0EE40000000, float %4311, float %4319), !dx.precise !23
-  %4321 = fdiv float %4314, 0x4000AAAAA0000000
-  %4322 = fdiv float %4317, 0x4000AAAAA0000000
-  %4323 = fdiv float %4320, 0x4000AAAAA0000000
-  br label %4324
-; <label>:4324
-  %4325 = phi float [ %4321, %4123 ], [ %4119, %4118 ]
-  %4326 = phi float [ %4322, %4123 ], [ %4120, %4118 ]
-  %4327 = phi float [ %4323, %4123 ], [ %4121, %4118 ]
-  %4328 = fdiv float %4325, 4.800000e+01
-  %4329 = fdiv float %4326, 4.800000e+01
-  %4330 = fdiv float %4327, 4.800000e+01
-  %4331 = fmul float %4328, 0x3FE532D320000000
-  %4332 = call float @dx.op.tertiary.f32(i32 46, float 0x3FC1270CC0000000, float %4329, float %4331), !dx.precise !23
-  %4333 = call float @dx.op.tertiary.f32(i32 46, float 0x3FC3FDF540000000, float %4330, float %4332), !dx.precise !23
-  %4334 = fmul float %4328, 0x3FD16C3200000000
-  %4335 = call float @dx.op.tertiary.f32(i32 46, float 0x3FE59213E0000000, float %4329, float %4334), !dx.precise !23
-  %4336 = call float @dx.op.tertiary.f32(i32 46, float 0x3FAB7D3140000000, float %4330, float %4335), !dx.precise !23
-  %4337 = fmul float %4328, 0xBF76D571A0000000
-  %4338 = call float @dx.op.tertiary.f32(i32 46, float 0x3F70A1FCE0000000, float %4329, float %4337), !dx.precise !23
-  %4339 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF02A5960000000, float %4330, float %4338), !dx.precise !23
-  %4340 = fadd float %4333, %4336
-  %4341 = fadd float %4340, %4339
-  %4342 = fcmp oeq float %4341, 0.000000e+00
-  %4343 = select i1 %4342, float 0x3DDB7CDFE0000000, float %4341
-  %4344 = fdiv float %4333, %4343
-  %4345 = fdiv float %4336, %4343
-  %4346 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %4336), !dx.precise !23
-  %4347 = call float @dx.op.unary.f32(i32 23, float %4346), !dx.precise !23
-  %4348 = fmul float %214, %4347
-  %4349 = call float @dx.op.unary.f32(i32 21, float %4348), !dx.precise !23
-  %4350 = call float @dx.op.binary.f32(i32 35, float %4345, float 0x3DDB7CDFE0000000), !dx.precise !23
-  %4351 = fdiv float 1.000000e+00, %4350
-  %4352 = fmul float %4344, %4349
-  %4353 = fmul float %4352, %4351
-  %4354 = fsub float 1.000000e+00, %4344
-  %4355 = fsub float %4354, %4345
-  %4356 = fmul float %4355, %4349
-  %4357 = fmul float %4356, %4351
-  %4358 = fmul float %4353, 0x3FFA41A1C0000000
-  %4359 = call float @dx.op.tertiary.f32(i32 46, float 0xBFD4C993C0000000, float %4349, float %4358), !dx.precise !23
-  %4360 = call float @dx.op.tertiary.f32(i32 46, float 0xBFCE432A20000000, float %4357, float %4359), !dx.precise !23
-  %4361 = fmul float %4353, 0xBFE53CB9E0000000
-  %4362 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF9D86600000000, float %4349, float %4361), !dx.precise !23
-  %4363 = call float @dx.op.tertiary.f32(i32 46, float 0x3F91289380000000, float %4357, float %4362), !dx.precise !23
-  %4364 = fmul float %4353, 0x3F8801A600000000
-  %4365 = call float @dx.op.tertiary.f32(i32 46, float 0xBF80F76F00000000, float %4349, float %4364), !dx.precise !23
-  %4366 = call float @dx.op.tertiary.f32(i32 46, float 0x3FEFA0EE40000000, float %4357, float %4365), !dx.precise !23
-  %4367 = call float @dx.op.dot3.f32(i32 55, float %4360, float %4363, float %4366, float 0x3FD16C3200000000, float 0x3FE59213E0000000, float 0x3FAB7D3140000000), !dx.precise !23
-  %4368 = fsub float %4360, %4367
-  %4369 = fsub float %4363, %4367
-  %4370 = fsub float %4366, %4367
-  %4371 = fmul float %217, %4368
-  %4372 = fmul float %217, %4369
-  %4373 = fmul float %217, %4370
-  %4374 = fadd float %4367, %4371
-  %4375 = fadd float %4367, %4372
-  %4376 = fadd float %4367, %4373
-  br label %4990
-; <label>:4377
-  %4378 = fcmp ogt float %3272, 0.000000e+00
-  %4379 = select i1 %4378, float %3272, float 0x3F10000000000000
-  %4380 = call float @dx.op.unary.f32(i32 23, float %4379), !dx.precise !23
-  %4381 = fmul float %4380, 0x3FD3441360000000
-  %4382 = fcmp ugt float %4381, 0xC004533280000000
-  br i1 %4382, label %4383, label %4447
-; <label>:4383
-  %4384 = fcmp olt float %4381, 0x4008051280000000
-  br i1 %4384, label %4385, label %4443
-; <label>:4385
-  %4386 = fcmp olt float %4381, 0x3FE5CCBA40000000
-  br i1 %4386, label %4387, label %4391
-; <label>:4387
-  %4388 = fadd float %4381, 0x4004533280000000
-  %4389 = fmul float %4388, 7.000000e+00
-  %4390 = fdiv float %4389, 0x4009C66100000000
-  br label %4395
-; <label>:4391
-  %4392 = fadd float %4381, 0xBFE5CCBA40000000
-  %4393 = fmul float %4392, 7.000000e+00
-  %4394 = fdiv float %4393, 0x400291E400000000
-  br label %4395
-; <label>:4395
-  %4396 = phi float [ %4390, %4387 ], [ %4394, %4391 ]
-  %4397 = fptosi float %4396 to i32
-  %4398 = sitofp i32 %4397 to float
-  %4399 = fsub float %4396, %4398
-  %4400 = icmp eq i32 %4397, 0
-  br i1 %4386, label %4401, label %4415
-; <label>:4401
-  br i1 %4400, label %4429, label %4402
+  %4088 = fmul float %4083, 0x3FF069C720000000
+  %4089 = call float @dx.op.tertiary.f32(i32 46, float 0xBF9488D240000000, float %4084, float %4088), !dx.precise !23
+  %4090 = call float @dx.op.tertiary.f32(i32 46, float 0xBF77A40000000000, float %4085, float %4089), !dx.precise !23
+  %4091 = fmul float %4083, 0xBF624DE8C0000000
+  %4092 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF012C940000000, float %4084, float %4091), !dx.precise !23
+  %4093 = call float @dx.op.tertiary.f32(i32 46, float 0xBF6344C000000000, float %4085, float %4092), !dx.precise !23
+  %4094 = fmul float %4083, 0xBF7488E120000000
+  %4095 = call float @dx.op.tertiary.f32(i32 46, float 0xBF99E5A3E0000000, float %4084, float %4094), !dx.precise !23
+  %4096 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF07C1FA0000000, float %4085, float %4095), !dx.precise !23
+  %4097 = fmul float %4090, 0x3FDA600000000000
+  %4098 = call float @dx.op.tertiary.f32(i32 46, float 0x3FE0C40000000000, float %4093, float %4097), !dx.precise !23
+  %4099 = call float @dx.op.tertiary.f32(i32 46, float 0x3FB0600000000000, float %4096, float %4098), !dx.precise !23
+  %4100 = fmul float %4090, 0x3FC5580000000000
+  %4101 = call float @dx.op.tertiary.f32(i32 46, float 0x3FE70E0000000000, float %4093, float %4100), !dx.precise !23
+  %4102 = call float @dx.op.tertiary.f32(i32 46, float 0x3FBCE00000000000, float %4096, float %4101), !dx.precise !23
+  %4103 = fmul float %4090, 0x3F98C00000000000
+  %4104 = call float @dx.op.tertiary.f32(i32 46, float 0x3FB3500000000000, float %4093, float %4103), !dx.precise !23
+  %4105 = call float @dx.op.tertiary.f32(i32 46, float 0x3FECD00000000000, float %4096, float %4104), !dx.precise !23
+  %4106 = fmul float %4099, 0x4000AAAAA0000000
+  %4107 = fmul float %4102, 0x4000AAAAA0000000
+  %4108 = fmul float %4105, 0x4000AAAAA0000000
+  %4109 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %4106), !dx.precise !23
+  %4110 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %4107), !dx.precise !23
+  %4111 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %4108), !dx.precise !23
+  %4112 = call float @dx.op.binary.f32(i32 35, float %4109, float 0.000000e+00), !dx.precise !23
+  %4113 = call float @dx.op.binary.f32(i32 35, float %4110, float 0.000000e+00), !dx.precise !23
+  %4114 = call float @dx.op.binary.f32(i32 35, float %4111, float 0.000000e+00), !dx.precise !23
+  %4115 = fmul float %4112, 0x3F1A36E2E0000000
+  %4116 = fmul float %4113, 0x3F1A36E2E0000000
+  %4117 = fmul float %4114, 0x3F1A36E2E0000000
+  %4118 = call float @dx.op.unary.f32(i32 23, float %4115), !dx.precise !23
+  %4119 = call float @dx.op.unary.f32(i32 23, float %4116), !dx.precise !23
+  %4120 = call float @dx.op.unary.f32(i32 23, float %4117), !dx.precise !23
+  %4121 = fmul float %4118, 0x3FC4640000000000
+  %4122 = fmul float %4119, 0x3FC4640000000000
+  %4123 = fmul float %4120, 0x3FC4640000000000
+  %4124 = call float @dx.op.unary.f32(i32 21, float %4121), !dx.precise !23
+  %4125 = call float @dx.op.unary.f32(i32 21, float %4122), !dx.precise !23
+  %4126 = call float @dx.op.unary.f32(i32 21, float %4123), !dx.precise !23
+  %4127 = fmul float %4124, 0x4032DA0000000000
+  %4128 = fmul float %4125, 0x4032DA0000000000
+  %4129 = fmul float %4126, 0x4032DA0000000000
+  %4130 = fadd float %4127, 8.359375e-01
+  %4131 = fadd float %4128, 8.359375e-01
+  %4132 = fadd float %4129, 8.359375e-01
+  %4133 = fmul float %4124, 1.868750e+01
+  %4134 = fmul float %4125, 1.868750e+01
+  %4135 = fmul float %4126, 1.868750e+01
+  %4136 = fadd float %4133, 1.000000e+00
+  %4137 = fadd float %4134, 1.000000e+00
+  %4138 = fadd float %4135, 1.000000e+00
+  %4139 = fdiv float %4130, %4136
+  %4140 = fdiv float %4131, %4137
+  %4141 = fdiv float %4132, %4138
+  %4142 = call float @dx.op.unary.f32(i32 23, float %4139), !dx.precise !23
+  %4143 = call float @dx.op.unary.f32(i32 23, float %4140), !dx.precise !23
+  %4144 = call float @dx.op.unary.f32(i32 23, float %4141), !dx.precise !23
+  %4145 = fmul float %4142, 7.884375e+01
+  %4146 = fmul float %4143, 7.884375e+01
+  %4147 = fmul float %4144, 7.884375e+01
+  %4148 = call float @dx.op.unary.f32(i32 21, float %4145), !dx.precise !23
+  %4149 = call float @dx.op.unary.f32(i32 21, float %4146), !dx.precise !23
+  %4150 = call float @dx.op.unary.f32(i32 21, float %4147), !dx.precise !23
+  %4151 = fmul float %4148, 5.000000e-01
+  %4152 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %4149, float %4151), !dx.precise !23
+  %4153 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %4150, float %4152), !dx.precise !23
+  %4154 = fmul float %4148, 0x3FF9D20000000000
+  %4155 = call float @dx.op.tertiary.f32(i32 46, float 0xC00A968000000000, float %4149, float %4154), !dx.precise !23
+  %4156 = call float @dx.op.tertiary.f32(i32 46, float 0x3FFB5B0000000000, float %4150, float %4155), !dx.precise !23
+  %4157 = fmul float %4148, 0x4011834000000000
+  %4158 = call float @dx.op.tertiary.f32(i32 46, float 0xC010FB8000000000, float %4149, float %4157), !dx.precise !23
+  %4159 = call float @dx.op.tertiary.f32(i32 46, float 0xBFC0F80000000000, float %4150, float %4158), !dx.precise !23
+  %4160 = call float @dx.op.dot3.f32(i32 55, float %4083, float %4084, float %4085, float 0x3FD16C3200000000, float 0x3FE59213E0000000, float 0x3FAB7D3140000000), !dx.precise !23
+  %4161 = call float @dx.op.binary.f32(i32 35, float 0x3E45798EE0000000, float %4160), !dx.precise !23
+  %4162 = fdiv float %4161, 0x4013333340000000
+  %4163 = call float @dx.op.unary.f32(i32 23, float %4162), !dx.precise !23
+  %4164 = fsub float %242, %241
+  %4165 = fsub float %4163, %241
+  %4166 = fdiv float %4165, %4164
+  %4167 = call float @dx.op.unary.f32(i32 7, float %4166), !dx.precise !23
+  %4168 = fmul float %4167, 2.000000e+00
+  %4169 = fsub float 3.000000e+00, %4168
+  %4170 = fmul float %4167, %4169
+  %4171 = fmul float %4167, %4170
+  %4172 = fsub float %247, %246
+  %4173 = fsub float %4163, %246
+  %4174 = fdiv float %4173, %4172
+  %4175 = call float @dx.op.unary.f32(i32 7, float %4174), !dx.precise !23
+  %4176 = fmul float %4175, 2.000000e+00
+  %4177 = fsub float 3.000000e+00, %4176
+  %4178 = fmul float %4175, %4177
+  %4179 = fmul float %4175, %4178
+  %4180 = fsub float 1.000000e+00, %4179
+  %4181 = fmul float %4171, %4180
+  %4182 = fmul float %250, 0x3FD32E4120000000
+  %4183 = fmul float %4156, %4156
+  %4184 = fmul float %4159, %4159
+  %4185 = fadd float %4183, %4184
+  %4186 = call float @dx.op.unary.f32(i32 24, float %4185), !dx.precise !23
+  %4187 = call float @dx.op.binary.f32(i32 35, float %4153, float %4182), !dx.precise !23
+  %4188 = call float @dx.op.binary.f32(i32 35, float %4187, float 0x3F1A36E2E0000000), !dx.precise !23
+  %4189 = fdiv float %4186, %4188
+  %4190 = fsub float %237, %236
+  %4191 = fsub float %4189, %236
+  %4192 = fdiv float %4191, %4190
+  %4193 = call float @dx.op.unary.f32(i32 7, float %4192), !dx.precise !23
+  %4194 = fmul float %4193, 2.000000e+00
+  %4195 = fsub float 3.000000e+00, %4194
+  %4196 = fmul float %4193, %4195
+  %4197 = fmul float %4193, %4196
+  %4198 = fsub float 1.000000e+00, %4197
+  %4199 = fmul float %232, %4181
+  %4200 = fmul float %4199, %4198
+  %4201 = fadd float %4200, 1.000000e+00
+  %4202 = fmul float %4156, %4201
+  %4203 = fmul float %4159, %4201
+  %4204 = call float @dx.op.tertiary.f32(i32 46, float 0x3F81A19D60000000, float %4202, float %4153), !dx.precise !23
+  %4205 = call float @dx.op.tertiary.f32(i32 46, float 0x3FBC6C7000000000, float %4203, float %4204), !dx.precise !23
+  %4206 = call float @dx.op.tertiary.f32(i32 46, float 0xBF81A19D60000000, float %4202, float %4153), !dx.precise !23
+  %4207 = call float @dx.op.tertiary.f32(i32 46, float 0xBFBC6C7000000000, float %4203, float %4206), !dx.precise !23
+  %4208 = call float @dx.op.tertiary.f32(i32 46, float 0x3FE1EBC6E0000000, float %4202, float %4153), !dx.precise !23
+  %4209 = call float @dx.op.tertiary.f32(i32 46, float 0xBFD48527E0000000, float %4203, float %4208), !dx.precise !23
+  %4210 = call float @dx.op.unary.f32(i32 7, float %4205), !dx.precise !23
+  %4211 = call float @dx.op.unary.f32(i32 7, float %4207), !dx.precise !23
+  %4212 = call float @dx.op.unary.f32(i32 7, float %4209), !dx.precise !23
+  %4213 = call float @dx.op.unary.f32(i32 23, float %4210), !dx.precise !23
+  %4214 = call float @dx.op.unary.f32(i32 23, float %4211), !dx.precise !23
+  %4215 = call float @dx.op.unary.f32(i32 23, float %4212), !dx.precise !23
+  %4216 = fmul float %4213, 0x3F89F9B580000000
+  %4217 = fmul float %4214, 0x3F89F9B580000000
+  %4218 = fmul float %4215, 0x3F89F9B580000000
+  %4219 = call float @dx.op.unary.f32(i32 21, float %4216), !dx.precise !23
+  %4220 = call float @dx.op.unary.f32(i32 21, float %4217), !dx.precise !23
+  %4221 = call float @dx.op.unary.f32(i32 21, float %4218), !dx.precise !23
+  %4222 = fadd float %4219, -8.359375e-01
+  %4223 = fadd float %4220, -8.359375e-01
+  %4224 = fadd float %4221, -8.359375e-01
+  %4225 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %4222), !dx.precise !23
+  %4226 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %4223), !dx.precise !23
+  %4227 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %4224), !dx.precise !23
+  %4228 = fmul float %4219, 1.868750e+01
+  %4229 = fmul float %4220, 1.868750e+01
+  %4230 = fmul float %4221, 1.868750e+01
+  %4231 = fsub float 0x4032DA0000000000, %4228
+  %4232 = fsub float 0x4032DA0000000000, %4229
+  %4233 = fsub float 0x4032DA0000000000, %4230
+  %4234 = fdiv float %4225, %4231
+  %4235 = fdiv float %4226, %4232
+  %4236 = fdiv float %4227, %4233
+  %4237 = call float @dx.op.unary.f32(i32 23, float %4234), !dx.precise !23
+  %4238 = call float @dx.op.unary.f32(i32 23, float %4235), !dx.precise !23
+  %4239 = call float @dx.op.unary.f32(i32 23, float %4236), !dx.precise !23
+  %4240 = fmul float %4237, 0x40191C0D60000000
+  %4241 = fmul float %4238, 0x40191C0D60000000
+  %4242 = fmul float %4239, 0x40191C0D60000000
+  %4243 = call float @dx.op.unary.f32(i32 21, float %4240), !dx.precise !23
+  %4244 = call float @dx.op.unary.f32(i32 21, float %4241), !dx.precise !23
+  %4245 = call float @dx.op.unary.f32(i32 21, float %4242), !dx.precise !23
+  %4246 = fmul float %4243, 1.000000e+04
+  %4247 = fmul float %4244, 1.000000e+04
+  %4248 = fmul float %4245, 1.000000e+04
+  %4249 = fmul float %4246, 0x400B7E2BA0000000
+  %4250 = call float @dx.op.tertiary.f32(i32 46, float 0xC0040D36C0000000, float %4247, float %4249), !dx.precise !23
+  %4251 = call float @dx.op.tertiary.f32(i32 46, float 0x3FB1E163C0000000, float %4248, float %4250), !dx.precise !23
+  %4252 = fmul float %4246, 0xBFE9529260000000
+  %4253 = call float @dx.op.tertiary.f32(i32 46, float 0x3FFFBCD3E0000000, float %4247, float %4252), !dx.precise !23
+  %4254 = call float @dx.op.tertiary.f32(i32 46, float 0xBFC89C5520000000, float %4248, float %4253), !dx.precise !23
+  %4255 = fmul float %4246, 0xBF9A929C40000000
+  %4256 = call float @dx.op.tertiary.f32(i32 46, float 0xBFB95268C0000000, float %4247, float %4255), !dx.precise !23
+  %4257 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF1FF7100000000, float %4248, float %4256), !dx.precise !23
+  %4258 = fmul float %4251, 0x3FEF325720000000
+  %4259 = call float @dx.op.tertiary.f32(i32 46, float 0x3F9411CAC0000000, float %4254, float %4258), !dx.precise !23
+  %4260 = call float @dx.op.tertiary.f32(i32 46, float 0x3F768D5800000000, float %4257, float %4259), !dx.precise !23
+  %4261 = fmul float %4251, 0x3F61DAC740000000
+  %4262 = call float @dx.op.tertiary.f32(i32 46, float 0x3FEFDB6D40000000, float %4254, float %4261), !dx.precise !23
+  %4263 = call float @dx.op.tertiary.f32(i32 46, float 0x3F62B7F400000000, float %4257, float %4262), !dx.precise !23
+  %4264 = fmul float %4251, 0x3F73A64540000000
+  %4265 = call float @dx.op.tertiary.f32(i32 46, float 0x3F991EEBA0000000, float %4254, float %4264), !dx.precise !23
+  %4266 = call float @dx.op.tertiary.f32(i32 46, float 0x3FEF0FBC40000000, float %4257, float %4265), !dx.precise !23
+  %4267 = fdiv float %4260, 0x4000AAAAA0000000
+  %4268 = fdiv float %4263, 0x4000AAAAA0000000
+  %4269 = fdiv float %4266, 0x4000AAAAA0000000
+  br label %4270
+; <label>:4270
+  %4271 = phi float [ %4267, %4087 ], [ %4083, %4082 ]
+  %4272 = phi float [ %4268, %4087 ], [ %4084, %4082 ]
+  %4273 = phi float [ %4269, %4087 ], [ %4085, %4082 ]
+  %4274 = fdiv float %4271, 4.800000e+01
+  %4275 = fdiv float %4272, 4.800000e+01
+  %4276 = fdiv float %4273, 4.800000e+01
+  %4277 = fmul float %4274, 0x3FE532D320000000
+  %4278 = call float @dx.op.tertiary.f32(i32 46, float 0x3FC1270CC0000000, float %4275, float %4277), !dx.precise !23
+  %4279 = call float @dx.op.tertiary.f32(i32 46, float 0x3FC3FDF540000000, float %4276, float %4278), !dx.precise !23
+  %4280 = fmul float %4274, 0x3FD16C3200000000
+  %4281 = call float @dx.op.tertiary.f32(i32 46, float 0x3FE59213E0000000, float %4275, float %4280), !dx.precise !23
+  %4282 = call float @dx.op.tertiary.f32(i32 46, float 0x3FAB7D3140000000, float %4276, float %4281), !dx.precise !23
+  %4283 = fmul float %4274, 0xBF76D571A0000000
+  %4284 = call float @dx.op.tertiary.f32(i32 46, float 0x3F70A1FCE0000000, float %4275, float %4283), !dx.precise !23
+  %4285 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF02A5960000000, float %4276, float %4284), !dx.precise !23
+  %4286 = fadd float %4279, %4282
+  %4287 = fadd float %4286, %4285
+  %4288 = fcmp oeq float %4287, 0.000000e+00
+  %4289 = select i1 %4288, float 0x3DDB7CDFE0000000, float %4287
+  %4290 = fdiv float %4279, %4289
+  %4291 = fdiv float %4282, %4289
+  %4292 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %4282), !dx.precise !23
+  %4293 = call float @dx.op.unary.f32(i32 23, float %4292), !dx.precise !23
+  %4294 = fmul float %214, %4293
+  %4295 = call float @dx.op.unary.f32(i32 21, float %4294), !dx.precise !23
+  %4296 = call float @dx.op.binary.f32(i32 35, float %4291, float 0x3DDB7CDFE0000000), !dx.precise !23
+  %4297 = fdiv float 1.000000e+00, %4296
+  %4298 = fmul float %4290, %4295
+  %4299 = fmul float %4298, %4297
+  %4300 = fsub float 1.000000e+00, %4290
+  %4301 = fsub float %4300, %4291
+  %4302 = fmul float %4301, %4295
+  %4303 = fmul float %4302, %4297
+  %4304 = fmul float %4299, 0x3FFA41A1C0000000
+  %4305 = call float @dx.op.tertiary.f32(i32 46, float 0xBFD4C993C0000000, float %4295, float %4304), !dx.precise !23
+  %4306 = call float @dx.op.tertiary.f32(i32 46, float 0xBFCE432A20000000, float %4303, float %4305), !dx.precise !23
+  %4307 = fmul float %4299, 0xBFE53CB9E0000000
+  %4308 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF9D86600000000, float %4295, float %4307), !dx.precise !23
+  %4309 = call float @dx.op.tertiary.f32(i32 46, float 0x3F91289380000000, float %4303, float %4308), !dx.precise !23
+  %4310 = fmul float %4299, 0x3F8801A600000000
+  %4311 = call float @dx.op.tertiary.f32(i32 46, float 0xBF80F76F00000000, float %4295, float %4310), !dx.precise !23
+  %4312 = call float @dx.op.tertiary.f32(i32 46, float 0x3FEFA0EE40000000, float %4303, float %4311), !dx.precise !23
+  %4313 = call float @dx.op.dot3.f32(i32 55, float %4306, float %4309, float %4312, float 0x3FD16C3200000000, float 0x3FE59213E0000000, float 0x3FAB7D3140000000), !dx.precise !23
+  %4314 = fsub float %4306, %4313
+  %4315 = fsub float %4309, %4313
+  %4316 = fsub float %4312, %4313
+  %4317 = fmul float %217, %4314
+  %4318 = fmul float %217, %4315
+  %4319 = fmul float %217, %4316
+  %4320 = fadd float %4313, %4317
+  %4321 = fadd float %4313, %4318
+  %4322 = fadd float %4313, %4319
+  br label %4918
+; <label>:4323
+  %4324 = fcmp ogt float %3236, 0.000000e+00
+  %4325 = select i1 %4324, float %3236, float 0x3F10000000000000
+  %4326 = call float @dx.op.unary.f32(i32 23, float %4325), !dx.precise !23
+  %4327 = fmul float %4326, 0x3FD3441360000000
+  %4328 = fcmp ugt float %4327, 0xC004533280000000
+  br i1 %4328, label %4329, label %4393
+; <label>:4329
+  %4330 = fcmp olt float %4327, 0x4008051280000000
+  br i1 %4330, label %4331, label %4389
+; <label>:4331
+  %4332 = fcmp olt float %4327, 0x3FE5CCBA40000000
+  br i1 %4332, label %4333, label %4337
+; <label>:4333
+  %4334 = fadd float %4327, 0x4004533280000000
+  %4335 = fmul float %4334, 7.000000e+00
+  %4336 = fdiv float %4335, 0x4009C66100000000
+  br label %4341
+; <label>:4337
+  %4338 = fadd float %4327, 0xBFE5CCBA40000000
+  %4339 = fmul float %4338, 7.000000e+00
+  %4340 = fdiv float %4339, 0x400291E400000000
+  br label %4341
+; <label>:4341
+  %4342 = phi float [ %4336, %4333 ], [ %4340, %4337 ]
+  %4343 = fptosi float %4342 to i32
+  %4344 = sitofp i32 %4343 to float
+  %4345 = fsub float %4342, %4344
+  %4346 = icmp eq i32 %4343, 0
+  br i1 %4332, label %4347, label %4361
+; <label>:4347
+  br i1 %4346, label %4375, label %4348
+; <label>:4348
+  %4349 = icmp eq i32 %4343, 1
+  br i1 %4349, label %4375, label %4350
+; <label>:4350
+  %4351 = icmp eq i32 %4343, 2
+  br i1 %4351, label %4375, label %4352
+; <label>:4352
+  %4353 = icmp eq i32 %4343, 3
+  br i1 %4353, label %4375, label %4354
+; <label>:4354
+  %4355 = icmp eq i32 %4343, 4
+  br i1 %4355, label %4375, label %4356
+; <label>:4356
+  %4357 = icmp eq i32 %4343, 5
+  %4358 = select i1 %4357, float 0xBFDCAC0840000000, float 0x3F75379FA0000000
+  %4359 = select i1 %4357, float 0x3F75379FA0000000, float 0x3FDCDEF440000000
+  %4360 = select i1 %4357, float 0x3FDCDEF440000000, float 0x3FED29FAC0000000
+  br label %4375
+; <label>:4361
+  br i1 %4346, label %4375, label %4362
+; <label>:4362
+  %4363 = icmp eq i32 %4343, 1
+  br i1 %4363, label %4375, label %4364
+; <label>:4364
+  %4365 = icmp eq i32 %4343, 2
+  br i1 %4365, label %4375, label %4366
+; <label>:4366
+  %4367 = icmp eq i32 %4343, 3
+  br i1 %4367, label %4375, label %4368
+; <label>:4368
+  %4369 = icmp eq i32 %4343, 4
+  br i1 %4369, label %4375, label %4370
+; <label>:4370
+  %4371 = icmp eq i32 %4343, 5
+  %4372 = select i1 %4371, float 0x3FF99374C0000000, float 0x3FFA58E220000000
+  %4373 = select i1 %4371, float 0x3FFA58E220000000, float 0x3FFACB3300000000
+  %4374 = select i1 %4371, float 0x3FFACB3300000000, float 0x3FFB018780000000
+  br label %4375
+; <label>:4375
+  %4376 = phi float [ 0xBFFB2EFB20000000, %4347 ], [ 0xBFFB2EFB20000000, %4348 ], [ 0xBFF7A57A80000000, %4350 ], [ 0xBFF3AA64C0000000, %4352 ], [ 0xBFEBAC7100000000, %4354 ], [ 0x3FE07E7940000000, %4361 ], [ 0x3FEB1AFB80000000, %4362 ], [ 0x3FF22C3CA0000000, %4364 ], [ 0x3FF6154CA0000000, %4366 ], [ 0x3FF850B100000000, %4368 ], [ %4358, %4356 ], [ %4372, %4370 ]
+  %4377 = phi float [ 0xBFFB2EFB20000000, %4347 ], [ 0xBFF7A57A80000000, %4348 ], [ 0xBFF3AA64C0000000, %4350 ], [ 0xBFEBAC7100000000, %4352 ], [ 0xBFDCAC0840000000, %4354 ], [ 0x3FEB1AFB80000000, %4361 ], [ 0x3FF22C3CA0000000, %4362 ], [ 0x3FF6154CA0000000, %4364 ], [ 0x3FF850B100000000, %4366 ], [ 0x3FF99374C0000000, %4368 ], [ %4359, %4356 ], [ %4373, %4370 ]
+  %4378 = phi float [ 0xBFF7A57A80000000, %4347 ], [ 0xBFF3AA64C0000000, %4348 ], [ 0xBFEBAC7100000000, %4350 ], [ 0xBFDCAC0840000000, %4352 ], [ 0x3F75379FA0000000, %4354 ], [ 0x3FF22C3CA0000000, %4361 ], [ 0x3FF6154CA0000000, %4362 ], [ 0x3FF850B100000000, %4364 ], [ 0x3FF99374C0000000, %4366 ], [ 0x3FFA58E220000000, %4368 ], [ %4360, %4356 ], [ %4374, %4370 ]
+  %4379 = fmul float %4376, 5.000000e-01
+  %4380 = call float @dx.op.tertiary.f32(i32 46, float -1.000000e+00, float %4377, float %4379), !dx.precise !23
+  %4381 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %4378, float %4380), !dx.precise !23
+  %4382 = fsub float -0.000000e+00, %4376
+  %4383 = call float @dx.op.tertiary.f32(i32 46, float 1.000000e+00, float %4377, float %4382), !dx.precise !23
+  %4384 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %4378, float %4383), !dx.precise !23
+  %4385 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %4377, float %4379), !dx.precise !23
+  %4386 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %4378, float %4385), !dx.precise !23
+  %4387 = fmul float %4345, %4345
+  %4388 = call float @dx.op.dot3.f32(i32 55, float %4387, float %4345, float 1.000000e+00, float %4381, float %4384, float %4386), !dx.precise !23
+  br label %4393
+; <label>:4389
+  %4390 = fadd float %4327, 0xC008051280000000
+  %4391 = fmul float %4390, 0x3FA47AE140000000
+  %4392 = fadd float %4391, 0x3FFAE65D40000000
+  br label %4393
+; <label>:4393
+  %4394 = phi float [ %4388, %4375 ], [ %4392, %4389 ], [ 0xBFFB2EFB20000000, %4323 ]
+  %4395 = fmul float %4394, 0x400A934F00000000
+  %4396 = call float @dx.op.unary.f32(i32 21, float %4395), !dx.precise !23
+  %4397 = fcmp ogt float %3237, 0.000000e+00
+  %4398 = select i1 %4397, float %3237, float 0x3F10000000000000
+  %4399 = call float @dx.op.unary.f32(i32 23, float %4398), !dx.precise !23
+  %4400 = fmul float %4399, 0x3FD3441360000000
+  %4401 = fcmp ugt float %4400, 0xC004533280000000
+  br i1 %4401, label %4402, label %4466
 ; <label>:4402
-  %4403 = icmp eq i32 %4397, 1
-  br i1 %4403, label %4429, label %4404
+  %4403 = fcmp olt float %4400, 0x4008051280000000
+  br i1 %4403, label %4404, label %4462
 ; <label>:4404
-  %4405 = icmp eq i32 %4397, 2
-  br i1 %4405, label %4429, label %4406
+  %4405 = fcmp olt float %4400, 0x3FE5CCBA40000000
+  br i1 %4405, label %4406, label %4410
 ; <label>:4406
-  %4407 = icmp eq i32 %4397, 3
-  br i1 %4407, label %4429, label %4408
-; <label>:4408
-  %4409 = icmp eq i32 %4397, 4
-  br i1 %4409, label %4429, label %4410
+  %4407 = fadd float %4400, 0x4004533280000000
+  %4408 = fmul float %4407, 7.000000e+00
+  %4409 = fdiv float %4408, 0x4009C66100000000
+  br label %4414
 ; <label>:4410
-  %4411 = icmp eq i32 %4397, 5
-  %4412 = select i1 %4411, float 0xBFDCAC0840000000, float 0x3F75379FA0000000
-  %4413 = select i1 %4411, float 0x3F75379FA0000000, float 0x3FDCDEF440000000
-  %4414 = select i1 %4411, float 0x3FDCDEF440000000, float 0x3FED29FAC0000000
-  br label %4429
-; <label>:4415
-  br i1 %4400, label %4429, label %4416
-; <label>:4416
-  %4417 = icmp eq i32 %4397, 1
-  br i1 %4417, label %4429, label %4418
-; <label>:4418
-  %4419 = icmp eq i32 %4397, 2
-  br i1 %4419, label %4429, label %4420
+  %4411 = fadd float %4400, 0xBFE5CCBA40000000
+  %4412 = fmul float %4411, 7.000000e+00
+  %4413 = fdiv float %4412, 0x400291E400000000
+  br label %4414
+; <label>:4414
+  %4415 = phi float [ %4409, %4406 ], [ %4413, %4410 ]
+  %4416 = fptosi float %4415 to i32
+  %4417 = sitofp i32 %4416 to float
+  %4418 = fsub float %4415, %4417
+  %4419 = icmp eq i32 %4416, 0
+  br i1 %4405, label %4420, label %4434
 ; <label>:4420
-  %4421 = icmp eq i32 %4397, 3
-  br i1 %4421, label %4429, label %4422
-; <label>:4422
-  %4423 = icmp eq i32 %4397, 4
-  br i1 %4423, label %4429, label %4424
-; <label>:4424
-  %4425 = icmp eq i32 %4397, 5
-  %4426 = select i1 %4425, float 0x3FF99374C0000000, float 0x3FFA58E220000000
-  %4427 = select i1 %4425, float 0x3FFA58E220000000, float 0x3FFACB3300000000
-  %4428 = select i1 %4425, float 0x3FFACB3300000000, float 0x3FFB018780000000
-  br label %4429
+  br i1 %4419, label %4448, label %4421
+; <label>:4421
+  %4422 = icmp eq i32 %4416, 1
+  br i1 %4422, label %4448, label %4423
+; <label>:4423
+  %4424 = icmp eq i32 %4416, 2
+  br i1 %4424, label %4448, label %4425
+; <label>:4425
+  %4426 = icmp eq i32 %4416, 3
+  br i1 %4426, label %4448, label %4427
+; <label>:4427
+  %4428 = icmp eq i32 %4416, 4
+  br i1 %4428, label %4448, label %4429
 ; <label>:4429
-  %4430 = phi float [ 0xBFFB2EFB20000000, %4401 ], [ 0xBFFB2EFB20000000, %4402 ], [ 0xBFF7A57A80000000, %4404 ], [ 0xBFF3AA64C0000000, %4406 ], [ 0xBFEBAC7100000000, %4408 ], [ 0x3FE07E7940000000, %4415 ], [ 0x3FEB1AFB80000000, %4416 ], [ 0x3FF22C3CA0000000, %4418 ], [ 0x3FF6154CA0000000, %4420 ], [ 0x3FF850B100000000, %4422 ], [ %4412, %4410 ], [ %4426, %4424 ]
-  %4431 = phi float [ 0xBFFB2EFB20000000, %4401 ], [ 0xBFF7A57A80000000, %4402 ], [ 0xBFF3AA64C0000000, %4404 ], [ 0xBFEBAC7100000000, %4406 ], [ 0xBFDCAC0840000000, %4408 ], [ 0x3FEB1AFB80000000, %4415 ], [ 0x3FF22C3CA0000000, %4416 ], [ 0x3FF6154CA0000000, %4418 ], [ 0x3FF850B100000000, %4420 ], [ 0x3FF99374C0000000, %4422 ], [ %4413, %4410 ], [ %4427, %4424 ]
-  %4432 = phi float [ 0xBFF7A57A80000000, %4401 ], [ 0xBFF3AA64C0000000, %4402 ], [ 0xBFEBAC7100000000, %4404 ], [ 0xBFDCAC0840000000, %4406 ], [ 0x3F75379FA0000000, %4408 ], [ 0x3FF22C3CA0000000, %4415 ], [ 0x3FF6154CA0000000, %4416 ], [ 0x3FF850B100000000, %4418 ], [ 0x3FF99374C0000000, %4420 ], [ 0x3FFA58E220000000, %4422 ], [ %4414, %4410 ], [ %4428, %4424 ]
-  %4433 = fmul float %4430, 5.000000e-01
-  %4434 = call float @dx.op.tertiary.f32(i32 46, float -1.000000e+00, float %4431, float %4433), !dx.precise !23
-  %4435 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %4432, float %4434), !dx.precise !23
-  %4436 = fsub float -0.000000e+00, %4430
-  %4437 = call float @dx.op.tertiary.f32(i32 46, float 1.000000e+00, float %4431, float %4436), !dx.precise !23
-  %4438 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %4432, float %4437), !dx.precise !23
-  %4439 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %4431, float %4433), !dx.precise !23
-  %4440 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %4432, float %4439), !dx.precise !23
-  %4441 = fmul float %4399, %4399
-  %4442 = call float @dx.op.dot3.f32(i32 55, float %4441, float %4399, float 1.000000e+00, float %4435, float %4438, float %4440), !dx.precise !23
-  br label %4447
+  %4430 = icmp eq i32 %4416, 5
+  %4431 = select i1 %4430, float 0xBFDCAC0840000000, float 0x3F75379FA0000000
+  %4432 = select i1 %4430, float 0x3F75379FA0000000, float 0x3FDCDEF440000000
+  %4433 = select i1 %4430, float 0x3FDCDEF440000000, float 0x3FED29FAC0000000
+  br label %4448
+; <label>:4434
+  br i1 %4419, label %4448, label %4435
+; <label>:4435
+  %4436 = icmp eq i32 %4416, 1
+  br i1 %4436, label %4448, label %4437
+; <label>:4437
+  %4438 = icmp eq i32 %4416, 2
+  br i1 %4438, label %4448, label %4439
+; <label>:4439
+  %4440 = icmp eq i32 %4416, 3
+  br i1 %4440, label %4448, label %4441
+; <label>:4441
+  %4442 = icmp eq i32 %4416, 4
+  br i1 %4442, label %4448, label %4443
 ; <label>:4443
-  %4444 = fadd float %4381, 0xC008051280000000
-  %4445 = fmul float %4444, 0x3FA47AE140000000
-  %4446 = fadd float %4445, 0x3FFAE65D40000000
-  br label %4447
-; <label>:4447
-  %4448 = phi float [ %4442, %4429 ], [ %4446, %4443 ], [ 0xBFFB2EFB20000000, %4377 ]
-  %4449 = fmul float %4448, 0x400A934F00000000
-  %4450 = call float @dx.op.unary.f32(i32 21, float %4449), !dx.precise !23
-  %4451 = fcmp ogt float %3273, 0.000000e+00
-  %4452 = select i1 %4451, float %3273, float 0x3F10000000000000
-  %4453 = call float @dx.op.unary.f32(i32 23, float %4452), !dx.precise !23
-  %4454 = fmul float %4453, 0x3FD3441360000000
-  %4455 = fcmp ugt float %4454, 0xC004533280000000
-  br i1 %4455, label %4456, label %4520
-; <label>:4456
-  %4457 = fcmp olt float %4454, 0x4008051280000000
-  br i1 %4457, label %4458, label %4516
-; <label>:4458
-  %4459 = fcmp olt float %4454, 0x3FE5CCBA40000000
-  br i1 %4459, label %4460, label %4464
-; <label>:4460
-  %4461 = fadd float %4454, 0x4004533280000000
-  %4462 = fmul float %4461, 7.000000e+00
-  %4463 = fdiv float %4462, 0x4009C66100000000
-  br label %4468
-; <label>:4464
-  %4465 = fadd float %4454, 0xBFE5CCBA40000000
-  %4466 = fmul float %4465, 7.000000e+00
-  %4467 = fdiv float %4466, 0x400291E400000000
-  br label %4468
-; <label>:4468
-  %4469 = phi float [ %4463, %4460 ], [ %4467, %4464 ]
-  %4470 = fptosi float %4469 to i32
-  %4471 = sitofp i32 %4470 to float
-  %4472 = fsub float %4469, %4471
-  %4473 = icmp eq i32 %4470, 0
-  br i1 %4459, label %4474, label %4488
-; <label>:4474
-  br i1 %4473, label %4502, label %4475
+  %4444 = icmp eq i32 %4416, 5
+  %4445 = select i1 %4444, float 0x3FF99374C0000000, float 0x3FFA58E220000000
+  %4446 = select i1 %4444, float 0x3FFA58E220000000, float 0x3FFACB3300000000
+  %4447 = select i1 %4444, float 0x3FFACB3300000000, float 0x3FFB018780000000
+  br label %4448
+; <label>:4448
+  %4449 = phi float [ 0xBFFB2EFB20000000, %4420 ], [ 0xBFFB2EFB20000000, %4421 ], [ 0xBFF7A57A80000000, %4423 ], [ 0xBFF3AA64C0000000, %4425 ], [ 0xBFEBAC7100000000, %4427 ], [ 0x3FE07E7940000000, %4434 ], [ 0x3FEB1AFB80000000, %4435 ], [ 0x3FF22C3CA0000000, %4437 ], [ 0x3FF6154CA0000000, %4439 ], [ 0x3FF850B100000000, %4441 ], [ %4431, %4429 ], [ %4445, %4443 ]
+  %4450 = phi float [ 0xBFFB2EFB20000000, %4420 ], [ 0xBFF7A57A80000000, %4421 ], [ 0xBFF3AA64C0000000, %4423 ], [ 0xBFEBAC7100000000, %4425 ], [ 0xBFDCAC0840000000, %4427 ], [ 0x3FEB1AFB80000000, %4434 ], [ 0x3FF22C3CA0000000, %4435 ], [ 0x3FF6154CA0000000, %4437 ], [ 0x3FF850B100000000, %4439 ], [ 0x3FF99374C0000000, %4441 ], [ %4432, %4429 ], [ %4446, %4443 ]
+  %4451 = phi float [ 0xBFF7A57A80000000, %4420 ], [ 0xBFF3AA64C0000000, %4421 ], [ 0xBFEBAC7100000000, %4423 ], [ 0xBFDCAC0840000000, %4425 ], [ 0x3F75379FA0000000, %4427 ], [ 0x3FF22C3CA0000000, %4434 ], [ 0x3FF6154CA0000000, %4435 ], [ 0x3FF850B100000000, %4437 ], [ 0x3FF99374C0000000, %4439 ], [ 0x3FFA58E220000000, %4441 ], [ %4433, %4429 ], [ %4447, %4443 ]
+  %4452 = fmul float %4449, 5.000000e-01
+  %4453 = call float @dx.op.tertiary.f32(i32 46, float -1.000000e+00, float %4450, float %4452), !dx.precise !23
+  %4454 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %4451, float %4453), !dx.precise !23
+  %4455 = fsub float -0.000000e+00, %4449
+  %4456 = call float @dx.op.tertiary.f32(i32 46, float 1.000000e+00, float %4450, float %4455), !dx.precise !23
+  %4457 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %4451, float %4456), !dx.precise !23
+  %4458 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %4450, float %4452), !dx.precise !23
+  %4459 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %4451, float %4458), !dx.precise !23
+  %4460 = fmul float %4418, %4418
+  %4461 = call float @dx.op.dot3.f32(i32 55, float %4460, float %4418, float 1.000000e+00, float %4454, float %4457, float %4459), !dx.precise !23
+  br label %4466
+; <label>:4462
+  %4463 = fadd float %4400, 0xC008051280000000
+  %4464 = fmul float %4463, 0x3FA47AE140000000
+  %4465 = fadd float %4464, 0x3FFAE65D40000000
+  br label %4466
+; <label>:4466
+  %4467 = phi float [ %4461, %4448 ], [ %4465, %4462 ], [ 0xBFFB2EFB20000000, %4393 ]
+  %4468 = fmul float %4467, 0x400A934F00000000
+  %4469 = call float @dx.op.unary.f32(i32 21, float %4468), !dx.precise !23
+  %4470 = fcmp ogt float %3238, 0.000000e+00
+  %4471 = select i1 %4470, float %3238, float 0x3F10000000000000
+  %4472 = call float @dx.op.unary.f32(i32 23, float %4471), !dx.precise !23
+  %4473 = fmul float %4472, 0x3FD3441360000000
+  %4474 = fcmp ugt float %4473, 0xC004533280000000
+  br i1 %4474, label %4475, label %4539
 ; <label>:4475
-  %4476 = icmp eq i32 %4470, 1
-  br i1 %4476, label %4502, label %4477
+  %4476 = fcmp olt float %4473, 0x4008051280000000
+  br i1 %4476, label %4477, label %4535
 ; <label>:4477
-  %4478 = icmp eq i32 %4470, 2
-  br i1 %4478, label %4502, label %4479
+  %4478 = fcmp olt float %4473, 0x3FE5CCBA40000000
+  br i1 %4478, label %4479, label %4483
 ; <label>:4479
-  %4480 = icmp eq i32 %4470, 3
-  br i1 %4480, label %4502, label %4481
-; <label>:4481
-  %4482 = icmp eq i32 %4470, 4
-  br i1 %4482, label %4502, label %4483
+  %4480 = fadd float %4473, 0x4004533280000000
+  %4481 = fmul float %4480, 7.000000e+00
+  %4482 = fdiv float %4481, 0x4009C66100000000
+  br label %4487
 ; <label>:4483
-  %4484 = icmp eq i32 %4470, 5
-  %4485 = select i1 %4484, float 0xBFDCAC0840000000, float 0x3F75379FA0000000
-  %4486 = select i1 %4484, float 0x3F75379FA0000000, float 0x3FDCDEF440000000
-  %4487 = select i1 %4484, float 0x3FDCDEF440000000, float 0x3FED29FAC0000000
-  br label %4502
-; <label>:4488
-  br i1 %4473, label %4502, label %4489
-; <label>:4489
-  %4490 = icmp eq i32 %4470, 1
-  br i1 %4490, label %4502, label %4491
-; <label>:4491
-  %4492 = icmp eq i32 %4470, 2
-  br i1 %4492, label %4502, label %4493
+  %4484 = fadd float %4473, 0xBFE5CCBA40000000
+  %4485 = fmul float %4484, 7.000000e+00
+  %4486 = fdiv float %4485, 0x400291E400000000
+  br label %4487
+; <label>:4487
+  %4488 = phi float [ %4482, %4479 ], [ %4486, %4483 ]
+  %4489 = fptosi float %4488 to i32
+  %4490 = sitofp i32 %4489 to float
+  %4491 = fsub float %4488, %4490
+  %4492 = icmp eq i32 %4489, 0
+  br i1 %4478, label %4493, label %4507
 ; <label>:4493
-  %4494 = icmp eq i32 %4470, 3
-  br i1 %4494, label %4502, label %4495
-; <label>:4495
-  %4496 = icmp eq i32 %4470, 4
-  br i1 %4496, label %4502, label %4497
-; <label>:4497
-  %4498 = icmp eq i32 %4470, 5
-  %4499 = select i1 %4498, float 0x3FF99374C0000000, float 0x3FFA58E220000000
-  %4500 = select i1 %4498, float 0x3FFA58E220000000, float 0x3FFACB3300000000
-  %4501 = select i1 %4498, float 0x3FFACB3300000000, float 0x3FFB018780000000
-  br label %4502
+  br i1 %4492, label %4521, label %4494
+; <label>:4494
+  %4495 = icmp eq i32 %4489, 1
+  br i1 %4495, label %4521, label %4496
+; <label>:4496
+  %4497 = icmp eq i32 %4489, 2
+  br i1 %4497, label %4521, label %4498
+; <label>:4498
+  %4499 = icmp eq i32 %4489, 3
+  br i1 %4499, label %4521, label %4500
+; <label>:4500
+  %4501 = icmp eq i32 %4489, 4
+  br i1 %4501, label %4521, label %4502
 ; <label>:4502
-  %4503 = phi float [ 0xBFFB2EFB20000000, %4474 ], [ 0xBFFB2EFB20000000, %4475 ], [ 0xBFF7A57A80000000, %4477 ], [ 0xBFF3AA64C0000000, %4479 ], [ 0xBFEBAC7100000000, %4481 ], [ 0x3FE07E7940000000, %4488 ], [ 0x3FEB1AFB80000000, %4489 ], [ 0x3FF22C3CA0000000, %4491 ], [ 0x3FF6154CA0000000, %4493 ], [ 0x3FF850B100000000, %4495 ], [ %4485, %4483 ], [ %4499, %4497 ]
-  %4504 = phi float [ 0xBFFB2EFB20000000, %4474 ], [ 0xBFF7A57A80000000, %4475 ], [ 0xBFF3AA64C0000000, %4477 ], [ 0xBFEBAC7100000000, %4479 ], [ 0xBFDCAC0840000000, %4481 ], [ 0x3FEB1AFB80000000, %4488 ], [ 0x3FF22C3CA0000000, %4489 ], [ 0x3FF6154CA0000000, %4491 ], [ 0x3FF850B100000000, %4493 ], [ 0x3FF99374C0000000, %4495 ], [ %4486, %4483 ], [ %4500, %4497 ]
-  %4505 = phi float [ 0xBFF7A57A80000000, %4474 ], [ 0xBFF3AA64C0000000, %4475 ], [ 0xBFEBAC7100000000, %4477 ], [ 0xBFDCAC0840000000, %4479 ], [ 0x3F75379FA0000000, %4481 ], [ 0x3FF22C3CA0000000, %4488 ], [ 0x3FF6154CA0000000, %4489 ], [ 0x3FF850B100000000, %4491 ], [ 0x3FF99374C0000000, %4493 ], [ 0x3FFA58E220000000, %4495 ], [ %4487, %4483 ], [ %4501, %4497 ]
-  %4506 = fmul float %4503, 5.000000e-01
-  %4507 = call float @dx.op.tertiary.f32(i32 46, float -1.000000e+00, float %4504, float %4506), !dx.precise !23
-  %4508 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %4505, float %4507), !dx.precise !23
-  %4509 = fsub float -0.000000e+00, %4503
-  %4510 = call float @dx.op.tertiary.f32(i32 46, float 1.000000e+00, float %4504, float %4509), !dx.precise !23
-  %4511 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %4505, float %4510), !dx.precise !23
-  %4512 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %4504, float %4506), !dx.precise !23
-  %4513 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %4505, float %4512), !dx.precise !23
-  %4514 = fmul float %4472, %4472
-  %4515 = call float @dx.op.dot3.f32(i32 55, float %4514, float %4472, float 1.000000e+00, float %4508, float %4511, float %4513), !dx.precise !23
-  br label %4520
+  %4503 = icmp eq i32 %4489, 5
+  %4504 = select i1 %4503, float 0xBFDCAC0840000000, float 0x3F75379FA0000000
+  %4505 = select i1 %4503, float 0x3F75379FA0000000, float 0x3FDCDEF440000000
+  %4506 = select i1 %4503, float 0x3FDCDEF440000000, float 0x3FED29FAC0000000
+  br label %4521
+; <label>:4507
+  br i1 %4492, label %4521, label %4508
+; <label>:4508
+  %4509 = icmp eq i32 %4489, 1
+  br i1 %4509, label %4521, label %4510
+; <label>:4510
+  %4511 = icmp eq i32 %4489, 2
+  br i1 %4511, label %4521, label %4512
+; <label>:4512
+  %4513 = icmp eq i32 %4489, 3
+  br i1 %4513, label %4521, label %4514
+; <label>:4514
+  %4515 = icmp eq i32 %4489, 4
+  br i1 %4515, label %4521, label %4516
 ; <label>:4516
-  %4517 = fadd float %4454, 0xC008051280000000
-  %4518 = fmul float %4517, 0x3FA47AE140000000
-  %4519 = fadd float %4518, 0x3FFAE65D40000000
-  br label %4520
-; <label>:4520
-  %4521 = phi float [ %4515, %4502 ], [ %4519, %4516 ], [ 0xBFFB2EFB20000000, %4447 ]
-  %4522 = fmul float %4521, 0x400A934F00000000
-  %4523 = call float @dx.op.unary.f32(i32 21, float %4522), !dx.precise !23
-  %4524 = fcmp ogt float %3274, 0.000000e+00
-  %4525 = select i1 %4524, float %3274, float 0x3F10000000000000
-  %4526 = call float @dx.op.unary.f32(i32 23, float %4525), !dx.precise !23
-  %4527 = fmul float %4526, 0x3FD3441360000000
-  %4528 = fcmp ugt float %4527, 0xC004533280000000
-  br i1 %4528, label %4529, label %4593
-; <label>:4529
-  %4530 = fcmp olt float %4527, 0x4008051280000000
-  br i1 %4530, label %4531, label %4589
-; <label>:4531
-  %4532 = fcmp olt float %4527, 0x3FE5CCBA40000000
-  br i1 %4532, label %4533, label %4537
-; <label>:4533
-  %4534 = fadd float %4527, 0x4004533280000000
-  %4535 = fmul float %4534, 7.000000e+00
-  %4536 = fdiv float %4535, 0x4009C66100000000
-  br label %4541
-; <label>:4537
-  %4538 = fadd float %4527, 0xBFE5CCBA40000000
-  %4539 = fmul float %4538, 7.000000e+00
-  %4540 = fdiv float %4539, 0x400291E400000000
-  br label %4541
-; <label>:4541
-  %4542 = phi float [ %4536, %4533 ], [ %4540, %4537 ]
-  %4543 = fptosi float %4542 to i32
-  %4544 = sitofp i32 %4543 to float
-  %4545 = fsub float %4542, %4544
-  %4546 = icmp eq i32 %4543, 0
-  br i1 %4532, label %4547, label %4561
-; <label>:4547
-  br i1 %4546, label %4575, label %4548
-; <label>:4548
-  %4549 = icmp eq i32 %4543, 1
-  br i1 %4549, label %4575, label %4550
+  %4517 = icmp eq i32 %4489, 5
+  %4518 = select i1 %4517, float 0x3FF99374C0000000, float 0x3FFA58E220000000
+  %4519 = select i1 %4517, float 0x3FFA58E220000000, float 0x3FFACB3300000000
+  %4520 = select i1 %4517, float 0x3FFACB3300000000, float 0x3FFB018780000000
+  br label %4521
+; <label>:4521
+  %4522 = phi float [ 0xBFFB2EFB20000000, %4493 ], [ 0xBFFB2EFB20000000, %4494 ], [ 0xBFF7A57A80000000, %4496 ], [ 0xBFF3AA64C0000000, %4498 ], [ 0xBFEBAC7100000000, %4500 ], [ 0x3FE07E7940000000, %4507 ], [ 0x3FEB1AFB80000000, %4508 ], [ 0x3FF22C3CA0000000, %4510 ], [ 0x3FF6154CA0000000, %4512 ], [ 0x3FF850B100000000, %4514 ], [ %4504, %4502 ], [ %4518, %4516 ]
+  %4523 = phi float [ 0xBFFB2EFB20000000, %4493 ], [ 0xBFF7A57A80000000, %4494 ], [ 0xBFF3AA64C0000000, %4496 ], [ 0xBFEBAC7100000000, %4498 ], [ 0xBFDCAC0840000000, %4500 ], [ 0x3FEB1AFB80000000, %4507 ], [ 0x3FF22C3CA0000000, %4508 ], [ 0x3FF6154CA0000000, %4510 ], [ 0x3FF850B100000000, %4512 ], [ 0x3FF99374C0000000, %4514 ], [ %4505, %4502 ], [ %4519, %4516 ]
+  %4524 = phi float [ 0xBFF7A57A80000000, %4493 ], [ 0xBFF3AA64C0000000, %4494 ], [ 0xBFEBAC7100000000, %4496 ], [ 0xBFDCAC0840000000, %4498 ], [ 0x3F75379FA0000000, %4500 ], [ 0x3FF22C3CA0000000, %4507 ], [ 0x3FF6154CA0000000, %4508 ], [ 0x3FF850B100000000, %4510 ], [ 0x3FF99374C0000000, %4512 ], [ 0x3FFA58E220000000, %4514 ], [ %4506, %4502 ], [ %4520, %4516 ]
+  %4525 = fmul float %4522, 5.000000e-01
+  %4526 = call float @dx.op.tertiary.f32(i32 46, float -1.000000e+00, float %4523, float %4525), !dx.precise !23
+  %4527 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %4524, float %4526), !dx.precise !23
+  %4528 = fsub float -0.000000e+00, %4522
+  %4529 = call float @dx.op.tertiary.f32(i32 46, float 1.000000e+00, float %4523, float %4528), !dx.precise !23
+  %4530 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %4524, float %4529), !dx.precise !23
+  %4531 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %4523, float %4525), !dx.precise !23
+  %4532 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %4524, float %4531), !dx.precise !23
+  %4533 = fmul float %4491, %4491
+  %4534 = call float @dx.op.dot3.f32(i32 55, float %4533, float %4491, float 1.000000e+00, float %4527, float %4530, float %4532), !dx.precise !23
+  br label %4539
+; <label>:4535
+  %4536 = fadd float %4473, 0xC008051280000000
+  %4537 = fmul float %4536, 0x3FA47AE140000000
+  %4538 = fadd float %4537, 0x3FFAE65D40000000
+  br label %4539
+; <label>:4539
+  %4540 = phi float [ %4534, %4521 ], [ %4538, %4535 ], [ 0xBFFB2EFB20000000, %4466 ]
+  %4541 = fmul float %4540, 0x400A934F00000000
+  %4542 = call float @dx.op.unary.f32(i32 21, float %4541), !dx.precise !23
+  br i1 %220, label %4543, label %4635
+; <label>:4543
+  %4544 = call float @dx.op.dot3.f32(i32 55, float %3236, float %3237, float %3238, float 0x3FD16C3200000000, float 0x3FE59213E0000000, float 0x3FAB7D3140000000), !dx.precise !23
+  %4545 = fcmp ogt float %4544, 0.000000e+00
+  %4546 = select i1 %4545, float %4544, float 0x3F10000000000000
+  %4547 = call float @dx.op.unary.f32(i32 23, float %4546), !dx.precise !23
+  %4548 = fmul float %4547, 0x3FD3441360000000
+  %4549 = fcmp ugt float %4548, 0xC004533280000000
+  br i1 %4549, label %4550, label %4614
 ; <label>:4550
-  %4551 = icmp eq i32 %4543, 2
-  br i1 %4551, label %4575, label %4552
+  %4551 = fcmp olt float %4548, 0x4008051280000000
+  br i1 %4551, label %4552, label %4610
 ; <label>:4552
-  %4553 = icmp eq i32 %4543, 3
-  br i1 %4553, label %4575, label %4554
+  %4553 = fcmp olt float %4548, 0x3FE5CCBA40000000
+  br i1 %4553, label %4554, label %4558
 ; <label>:4554
-  %4555 = icmp eq i32 %4543, 4
-  br i1 %4555, label %4575, label %4556
-; <label>:4556
-  %4557 = icmp eq i32 %4543, 5
-  %4558 = select i1 %4557, float 0xBFDCAC0840000000, float 0x3F75379FA0000000
-  %4559 = select i1 %4557, float 0x3F75379FA0000000, float 0x3FDCDEF440000000
-  %4560 = select i1 %4557, float 0x3FDCDEF440000000, float 0x3FED29FAC0000000
-  br label %4575
-; <label>:4561
-  br i1 %4546, label %4575, label %4562
+  %4555 = fadd float %4548, 0x4004533280000000
+  %4556 = fmul float %4555, 7.000000e+00
+  %4557 = fdiv float %4556, 0x4009C66100000000
+  br label %4562
+; <label>:4558
+  %4559 = fadd float %4548, 0xBFE5CCBA40000000
+  %4560 = fmul float %4559, 7.000000e+00
+  %4561 = fdiv float %4560, 0x400291E400000000
+  br label %4562
 ; <label>:4562
-  %4563 = icmp eq i32 %4543, 1
-  br i1 %4563, label %4575, label %4564
-; <label>:4564
-  %4565 = icmp eq i32 %4543, 2
-  br i1 %4565, label %4575, label %4566
-; <label>:4566
-  %4567 = icmp eq i32 %4543, 3
-  br i1 %4567, label %4575, label %4568
+  %4563 = phi float [ %4557, %4554 ], [ %4561, %4558 ]
+  %4564 = fptosi float %4563 to i32
+  %4565 = sitofp i32 %4564 to float
+  %4566 = fsub float %4563, %4565
+  %4567 = icmp eq i32 %4564, 0
+  br i1 %4553, label %4568, label %4582
 ; <label>:4568
-  %4569 = icmp eq i32 %4543, 4
-  br i1 %4569, label %4575, label %4570
-; <label>:4570
-  %4571 = icmp eq i32 %4543, 5
-  %4572 = select i1 %4571, float 0x3FF99374C0000000, float 0x3FFA58E220000000
-  %4573 = select i1 %4571, float 0x3FFA58E220000000, float 0x3FFACB3300000000
-  %4574 = select i1 %4571, float 0x3FFACB3300000000, float 0x3FFB018780000000
-  br label %4575
+  br i1 %4567, label %4596, label %4569
+; <label>:4569
+  %4570 = icmp eq i32 %4564, 1
+  br i1 %4570, label %4596, label %4571
+; <label>:4571
+  %4572 = icmp eq i32 %4564, 2
+  br i1 %4572, label %4596, label %4573
+; <label>:4573
+  %4574 = icmp eq i32 %4564, 3
+  br i1 %4574, label %4596, label %4575
 ; <label>:4575
-  %4576 = phi float [ 0xBFFB2EFB20000000, %4547 ], [ 0xBFFB2EFB20000000, %4548 ], [ 0xBFF7A57A80000000, %4550 ], [ 0xBFF3AA64C0000000, %4552 ], [ 0xBFEBAC7100000000, %4554 ], [ 0x3FE07E7940000000, %4561 ], [ 0x3FEB1AFB80000000, %4562 ], [ 0x3FF22C3CA0000000, %4564 ], [ 0x3FF6154CA0000000, %4566 ], [ 0x3FF850B100000000, %4568 ], [ %4558, %4556 ], [ %4572, %4570 ]
-  %4577 = phi float [ 0xBFFB2EFB20000000, %4547 ], [ 0xBFF7A57A80000000, %4548 ], [ 0xBFF3AA64C0000000, %4550 ], [ 0xBFEBAC7100000000, %4552 ], [ 0xBFDCAC0840000000, %4554 ], [ 0x3FEB1AFB80000000, %4561 ], [ 0x3FF22C3CA0000000, %4562 ], [ 0x3FF6154CA0000000, %4564 ], [ 0x3FF850B100000000, %4566 ], [ 0x3FF99374C0000000, %4568 ], [ %4559, %4556 ], [ %4573, %4570 ]
-  %4578 = phi float [ 0xBFF7A57A80000000, %4547 ], [ 0xBFF3AA64C0000000, %4548 ], [ 0xBFEBAC7100000000, %4550 ], [ 0xBFDCAC0840000000, %4552 ], [ 0x3F75379FA0000000, %4554 ], [ 0x3FF22C3CA0000000, %4561 ], [ 0x3FF6154CA0000000, %4562 ], [ 0x3FF850B100000000, %4564 ], [ 0x3FF99374C0000000, %4566 ], [ 0x3FFA58E220000000, %4568 ], [ %4560, %4556 ], [ %4574, %4570 ]
-  %4579 = fmul float %4576, 5.000000e-01
-  %4580 = call float @dx.op.tertiary.f32(i32 46, float -1.000000e+00, float %4577, float %4579), !dx.precise !23
-  %4581 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %4578, float %4580), !dx.precise !23
-  %4582 = fsub float -0.000000e+00, %4576
-  %4583 = call float @dx.op.tertiary.f32(i32 46, float 1.000000e+00, float %4577, float %4582), !dx.precise !23
-  %4584 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %4578, float %4583), !dx.precise !23
-  %4585 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %4577, float %4579), !dx.precise !23
-  %4586 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %4578, float %4585), !dx.precise !23
-  %4587 = fmul float %4545, %4545
-  %4588 = call float @dx.op.dot3.f32(i32 55, float %4587, float %4545, float 1.000000e+00, float %4581, float %4584, float %4586), !dx.precise !23
-  br label %4593
+  %4576 = icmp eq i32 %4564, 4
+  br i1 %4576, label %4596, label %4577
+; <label>:4577
+  %4578 = icmp eq i32 %4564, 5
+  %4579 = select i1 %4578, float 0xBFDCAC0840000000, float 0x3F75379FA0000000
+  %4580 = select i1 %4578, float 0x3F75379FA0000000, float 0x3FDCDEF440000000
+  %4581 = select i1 %4578, float 0x3FDCDEF440000000, float 0x3FED29FAC0000000
+  br label %4596
+; <label>:4582
+  br i1 %4567, label %4596, label %4583
+; <label>:4583
+  %4584 = icmp eq i32 %4564, 1
+  br i1 %4584, label %4596, label %4585
+; <label>:4585
+  %4586 = icmp eq i32 %4564, 2
+  br i1 %4586, label %4596, label %4587
+; <label>:4587
+  %4588 = icmp eq i32 %4564, 3
+  br i1 %4588, label %4596, label %4589
 ; <label>:4589
-  %4590 = fadd float %4527, 0xC008051280000000
-  %4591 = fmul float %4590, 0x3FA47AE140000000
-  %4592 = fadd float %4591, 0x3FFAE65D40000000
-  br label %4593
-; <label>:4593
-  %4594 = phi float [ %4588, %4575 ], [ %4592, %4589 ], [ 0xBFFB2EFB20000000, %4520 ]
-  %4595 = fmul float %4594, 0x400A934F00000000
-  %4596 = call float @dx.op.unary.f32(i32 21, float %4595), !dx.precise !23
-  br i1 %220, label %4597, label %4689
-; <label>:4597
-  %4598 = call float @dx.op.dot3.f32(i32 55, float %3272, float %3273, float %3274, float 0x3FD16C3200000000, float 0x3FE59213E0000000, float 0x3FAB7D3140000000), !dx.precise !23
-  %4599 = fcmp ogt float %4598, 0.000000e+00
-  %4600 = select i1 %4599, float %4598, float 0x3F10000000000000
-  %4601 = call float @dx.op.unary.f32(i32 23, float %4600), !dx.precise !23
-  %4602 = fmul float %4601, 0x3FD3441360000000
-  %4603 = fcmp ugt float %4602, 0xC004533280000000
-  br i1 %4603, label %4604, label %4668
-; <label>:4604
-  %4605 = fcmp olt float %4602, 0x4008051280000000
-  br i1 %4605, label %4606, label %4664
-; <label>:4606
-  %4607 = fcmp olt float %4602, 0x3FE5CCBA40000000
-  br i1 %4607, label %4608, label %4612
-; <label>:4608
-  %4609 = fadd float %4602, 0x4004533280000000
-  %4610 = fmul float %4609, 7.000000e+00
-  %4611 = fdiv float %4610, 0x4009C66100000000
-  br label %4616
-; <label>:4612
-  %4613 = fadd float %4602, 0xBFE5CCBA40000000
-  %4614 = fmul float %4613, 7.000000e+00
-  %4615 = fdiv float %4614, 0x400291E400000000
-  br label %4616
-; <label>:4616
-  %4617 = phi float [ %4611, %4608 ], [ %4615, %4612 ]
-  %4618 = fptosi float %4617 to i32
-  %4619 = sitofp i32 %4618 to float
-  %4620 = fsub float %4617, %4619
-  %4621 = icmp eq i32 %4618, 0
-  br i1 %4607, label %4622, label %4636
-; <label>:4622
-  br i1 %4621, label %4650, label %4623
-; <label>:4623
-  %4624 = icmp eq i32 %4618, 1
-  br i1 %4624, label %4650, label %4625
-; <label>:4625
-  %4626 = icmp eq i32 %4618, 2
-  br i1 %4626, label %4650, label %4627
-; <label>:4627
-  %4628 = icmp eq i32 %4618, 3
-  br i1 %4628, label %4650, label %4629
-; <label>:4629
-  %4630 = icmp eq i32 %4618, 4
-  br i1 %4630, label %4650, label %4631
-; <label>:4631
-  %4632 = icmp eq i32 %4618, 5
-  %4633 = select i1 %4632, float 0xBFDCAC0840000000, float 0x3F75379FA0000000
-  %4634 = select i1 %4632, float 0x3F75379FA0000000, float 0x3FDCDEF440000000
-  %4635 = select i1 %4632, float 0x3FDCDEF440000000, float 0x3FED29FAC0000000
-  br label %4650
-; <label>:4636
-  br i1 %4621, label %4650, label %4637
-; <label>:4637
-  %4638 = icmp eq i32 %4618, 1
-  br i1 %4638, label %4650, label %4639
-; <label>:4639
-  %4640 = icmp eq i32 %4618, 2
-  br i1 %4640, label %4650, label %4641
-; <label>:4641
-  %4642 = icmp eq i32 %4618, 3
-  br i1 %4642, label %4650, label %4643
-; <label>:4643
-  %4644 = icmp eq i32 %4618, 4
-  br i1 %4644, label %4650, label %4645
-; <label>:4645
-  %4646 = icmp eq i32 %4618, 5
-  %4647 = select i1 %4646, float 0x3FF99374C0000000, float 0x3FFA58E220000000
-  %4648 = select i1 %4646, float 0x3FFA58E220000000, float 0x3FFACB3300000000
-  %4649 = select i1 %4646, float 0x3FFACB3300000000, float 0x3FFB018780000000
-  br label %4650
-; <label>:4650
-  %4651 = phi float [ 0xBFFB2EFB20000000, %4622 ], [ 0xBFFB2EFB20000000, %4623 ], [ 0xBFF7A57A80000000, %4625 ], [ 0xBFF3AA64C0000000, %4627 ], [ 0xBFEBAC7100000000, %4629 ], [ 0x3FE07E7940000000, %4636 ], [ 0x3FEB1AFB80000000, %4637 ], [ 0x3FF22C3CA0000000, %4639 ], [ 0x3FF6154CA0000000, %4641 ], [ 0x3FF850B100000000, %4643 ], [ %4633, %4631 ], [ %4647, %4645 ]
-  %4652 = phi float [ 0xBFFB2EFB20000000, %4622 ], [ 0xBFF7A57A80000000, %4623 ], [ 0xBFF3AA64C0000000, %4625 ], [ 0xBFEBAC7100000000, %4627 ], [ 0xBFDCAC0840000000, %4629 ], [ 0x3FEB1AFB80000000, %4636 ], [ 0x3FF22C3CA0000000, %4637 ], [ 0x3FF6154CA0000000, %4639 ], [ 0x3FF850B100000000, %4641 ], [ 0x3FF99374C0000000, %4643 ], [ %4634, %4631 ], [ %4648, %4645 ]
-  %4653 = phi float [ 0xBFF7A57A80000000, %4622 ], [ 0xBFF3AA64C0000000, %4623 ], [ 0xBFEBAC7100000000, %4625 ], [ 0xBFDCAC0840000000, %4627 ], [ 0x3F75379FA0000000, %4629 ], [ 0x3FF22C3CA0000000, %4636 ], [ 0x3FF6154CA0000000, %4637 ], [ 0x3FF850B100000000, %4639 ], [ 0x3FF99374C0000000, %4641 ], [ 0x3FFA58E220000000, %4643 ], [ %4635, %4631 ], [ %4649, %4645 ]
-  %4654 = fmul float %4651, 5.000000e-01
-  %4655 = call float @dx.op.tertiary.f32(i32 46, float -1.000000e+00, float %4652, float %4654), !dx.precise !23
-  %4656 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %4653, float %4655), !dx.precise !23
-  %4657 = fsub float -0.000000e+00, %4651
-  %4658 = call float @dx.op.tertiary.f32(i32 46, float 1.000000e+00, float %4652, float %4657), !dx.precise !23
-  %4659 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %4653, float %4658), !dx.precise !23
-  %4660 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %4652, float %4654), !dx.precise !23
-  %4661 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %4653, float %4660), !dx.precise !23
-  %4662 = fmul float %4620, %4620
-  %4663 = call float @dx.op.dot3.f32(i32 55, float %4662, float %4620, float 1.000000e+00, float %4656, float %4659, float %4661), !dx.precise !23
-  br label %4668
-; <label>:4664
-  %4665 = fadd float %4602, 0xC008051280000000
-  %4666 = fmul float %4665, 0x3FA47AE140000000
-  %4667 = fadd float %4666, 0x3FFAE65D40000000
-  br label %4668
-; <label>:4668
-  %4669 = phi float [ %4663, %4650 ], [ %4667, %4664 ], [ 0xBFFB2EFB20000000, %4597 ]
-  %4670 = fmul float %4669, 0x400A934F00000000
-  %4671 = call float @dx.op.unary.f32(i32 21, float %4670), !dx.precise !23
-  %4672 = call float @dx.op.binary.f32(i32 35, float %4598, float 0x3E45798EE0000000), !dx.precise !23
-  %4673 = fdiv float %4671, %4672
-  %4674 = fmul float %3272, %4673
-  %4675 = fmul float %3273, %4673
-  %4676 = fmul float %3274, %4673
-  %4677 = fsub float %4674, %4450
-  %4678 = fsub float %4675, %4523
-  %4679 = fsub float %4676, %4596
-  %4680 = fmul float %223, %4677
-  %4681 = fmul float %223, %4678
-  %4682 = fmul float %223, %4679
-  %4683 = fadd float %4450, %4680
-  %4684 = fadd float %4523, %4681
-  %4685 = fadd float %4596, %4682
-  %4686 = call float @dx.op.binary.f32(i32 35, float 0x3F947AE140000000, float %4683), !dx.precise !23
-  %4687 = call float @dx.op.binary.f32(i32 35, float 0x3F947AE140000000, float %4684), !dx.precise !23
-  %4688 = call float @dx.op.binary.f32(i32 35, float 0x3F947AE140000000, float %4685), !dx.precise !23
-  br label %4689
-; <label>:4689
-  %4690 = phi float [ %4686, %4668 ], [ %4450, %4593 ]
-  %4691 = phi float [ %4687, %4668 ], [ %4523, %4593 ]
-  %4692 = phi float [ %4688, %4668 ], [ %4596, %4593 ]
-  %4693 = fcmp ogt float %232, 0.000000e+00
-  br i1 %4693, label %4694, label %4895
-; <label>:4694
-  %4695 = fmul float %4690, 0x3FE532D320000000
-  %4696 = call float @dx.op.tertiary.f32(i32 46, float 0x3FC1270CC0000000, float %4691, float %4695), !dx.precise !23
-  %4697 = call float @dx.op.tertiary.f32(i32 46, float 0x3FC3FDF540000000, float %4692, float %4696), !dx.precise !23
-  %4698 = fmul float %4690, 0x3FD16C3200000000
-  %4699 = call float @dx.op.tertiary.f32(i32 46, float 0x3FE59213E0000000, float %4691, float %4698), !dx.precise !23
-  %4700 = call float @dx.op.tertiary.f32(i32 46, float 0x3FAB7D3140000000, float %4692, float %4699), !dx.precise !23
-  %4701 = fmul float %4690, 0xBF76D571A0000000
-  %4702 = call float @dx.op.tertiary.f32(i32 46, float 0x3F70A1FCE0000000, float %4691, float %4701), !dx.precise !23
-  %4703 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF02A5960000000, float %4692, float %4702), !dx.precise !23
-  %4704 = fmul float %4697, 0x3FFB776740000000
-  %4705 = call float @dx.op.tertiary.f32(i32 46, float 0xBFD6C34F60000000, float %4700, float %4704), !dx.precise !23
-  %4706 = call float @dx.op.tertiary.f32(i32 46, float 0xBFD0372740000000, float %4703, float %4705), !dx.precise !23
-  %4707 = fmul float %4697, 0xBFE5557A60000000
-  %4708 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF9DD1B60000000, float %4700, float %4707), !dx.precise !23
-  %4709 = call float @dx.op.tertiary.f32(i32 46, float 0x3F9025A140000000, float %4703, float %4708), !dx.precise !23
-  %4710 = fmul float %4697, 0x3F92102EC0000000
-  %4711 = call float @dx.op.tertiary.f32(i32 46, float 0xBFA5E607A0000000, float %4700, float %4710), !dx.precise !23
-  %4712 = call float @dx.op.tertiary.f32(i32 46, float 0x3FEE25B580000000, float %4703, float %4711), !dx.precise !23
-  %4713 = fmul float %4706, 0x3FDA600000000000
-  %4714 = call float @dx.op.tertiary.f32(i32 46, float 0x3FE0C40000000000, float %4709, float %4713), !dx.precise !23
-  %4715 = call float @dx.op.tertiary.f32(i32 46, float 0x3FB0600000000000, float %4712, float %4714), !dx.precise !23
-  %4716 = fmul float %4706, 0x3FC5580000000000
-  %4717 = call float @dx.op.tertiary.f32(i32 46, float 0x3FE70E0000000000, float %4709, float %4716), !dx.precise !23
-  %4718 = call float @dx.op.tertiary.f32(i32 46, float 0x3FBCE00000000000, float %4712, float %4717), !dx.precise !23
-  %4719 = fmul float %4706, 0x3F98C00000000000
-  %4720 = call float @dx.op.tertiary.f32(i32 46, float 0x3FB3500000000000, float %4709, float %4719), !dx.precise !23
-  %4721 = call float @dx.op.tertiary.f32(i32 46, float 0x3FECD00000000000, float %4712, float %4720), !dx.precise !23
-  %4722 = fmul float %4715, 0x4000AAAAA0000000
-  %4723 = fmul float %4718, 0x4000AAAAA0000000
-  %4724 = fmul float %4721, 0x4000AAAAA0000000
-  %4725 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %4722), !dx.precise !23
-  %4726 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %4723), !dx.precise !23
-  %4727 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %4724), !dx.precise !23
-  %4728 = call float @dx.op.binary.f32(i32 35, float %4725, float 0.000000e+00), !dx.precise !23
-  %4729 = call float @dx.op.binary.f32(i32 35, float %4726, float 0.000000e+00), !dx.precise !23
-  %4730 = call float @dx.op.binary.f32(i32 35, float %4727, float 0.000000e+00), !dx.precise !23
-  %4731 = fmul float %4728, 0x3F1A36E2E0000000
-  %4732 = fmul float %4729, 0x3F1A36E2E0000000
-  %4733 = fmul float %4730, 0x3F1A36E2E0000000
-  %4734 = call float @dx.op.unary.f32(i32 23, float %4731), !dx.precise !23
-  %4735 = call float @dx.op.unary.f32(i32 23, float %4732), !dx.precise !23
-  %4736 = call float @dx.op.unary.f32(i32 23, float %4733), !dx.precise !23
-  %4737 = fmul float %4734, 0x3FC4640000000000
-  %4738 = fmul float %4735, 0x3FC4640000000000
-  %4739 = fmul float %4736, 0x3FC4640000000000
-  %4740 = call float @dx.op.unary.f32(i32 21, float %4737), !dx.precise !23
-  %4741 = call float @dx.op.unary.f32(i32 21, float %4738), !dx.precise !23
-  %4742 = call float @dx.op.unary.f32(i32 21, float %4739), !dx.precise !23
-  %4743 = fmul float %4740, 0x4032DA0000000000
-  %4744 = fmul float %4741, 0x4032DA0000000000
-  %4745 = fmul float %4742, 0x4032DA0000000000
-  %4746 = fadd float %4743, 8.359375e-01
-  %4747 = fadd float %4744, 8.359375e-01
-  %4748 = fadd float %4745, 8.359375e-01
-  %4749 = fmul float %4740, 1.868750e+01
-  %4750 = fmul float %4741, 1.868750e+01
-  %4751 = fmul float %4742, 1.868750e+01
-  %4752 = fadd float %4749, 1.000000e+00
-  %4753 = fadd float %4750, 1.000000e+00
-  %4754 = fadd float %4751, 1.000000e+00
-  %4755 = fdiv float %4746, %4752
-  %4756 = fdiv float %4747, %4753
-  %4757 = fdiv float %4748, %4754
-  %4758 = call float @dx.op.unary.f32(i32 23, float %4755), !dx.precise !23
-  %4759 = call float @dx.op.unary.f32(i32 23, float %4756), !dx.precise !23
-  %4760 = call float @dx.op.unary.f32(i32 23, float %4757), !dx.precise !23
-  %4761 = fmul float %4758, 7.884375e+01
-  %4762 = fmul float %4759, 7.884375e+01
-  %4763 = fmul float %4760, 7.884375e+01
-  %4764 = call float @dx.op.unary.f32(i32 21, float %4761), !dx.precise !23
-  %4765 = call float @dx.op.unary.f32(i32 21, float %4762), !dx.precise !23
-  %4766 = call float @dx.op.unary.f32(i32 21, float %4763), !dx.precise !23
-  %4767 = fmul float %4764, 5.000000e-01
-  %4768 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %4765, float %4767), !dx.precise !23
-  %4769 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %4766, float %4768), !dx.precise !23
-  %4770 = fmul float %4764, 0x3FF9D20000000000
-  %4771 = call float @dx.op.tertiary.f32(i32 46, float 0xC00A968000000000, float %4765, float %4770), !dx.precise !23
-  %4772 = call float @dx.op.tertiary.f32(i32 46, float 0x3FFB5B0000000000, float %4766, float %4771), !dx.precise !23
-  %4773 = fmul float %4764, 0x4011834000000000
-  %4774 = call float @dx.op.tertiary.f32(i32 46, float 0xC010FB8000000000, float %4765, float %4773), !dx.precise !23
-  %4775 = call float @dx.op.tertiary.f32(i32 46, float 0xBFC0F80000000000, float %4766, float %4774), !dx.precise !23
-  %4776 = call float @dx.op.dot3.f32(i32 55, float %4690, float %4691, float %4692, float 0x3FD16C3200000000, float 0x3FE59213E0000000, float 0x3FAB7D3140000000), !dx.precise !23
-  %4777 = call float @dx.op.binary.f32(i32 35, float 0x3E45798EE0000000, float %4776), !dx.precise !23
-  %4778 = fdiv float %4777, 0x4013333340000000
-  %4779 = call float @dx.op.unary.f32(i32 23, float %4778), !dx.precise !23
-  %4780 = fsub float %242, %241
-  %4781 = fsub float %4779, %241
-  %4782 = fdiv float %4781, %4780
-  %4783 = call float @dx.op.unary.f32(i32 7, float %4782), !dx.precise !23
-  %4784 = fmul float %4783, 2.000000e+00
-  %4785 = fsub float 3.000000e+00, %4784
-  %4786 = fmul float %4783, %4785
-  %4787 = fmul float %4783, %4786
-  %4788 = fsub float %247, %246
-  %4789 = fsub float %4779, %246
-  %4790 = fdiv float %4789, %4788
-  %4791 = call float @dx.op.unary.f32(i32 7, float %4790), !dx.precise !23
-  %4792 = fmul float %4791, 2.000000e+00
-  %4793 = fsub float 3.000000e+00, %4792
-  %4794 = fmul float %4791, %4793
-  %4795 = fmul float %4791, %4794
-  %4796 = fsub float 1.000000e+00, %4795
-  %4797 = fmul float %4787, %4796
-  %4798 = fmul float %250, 0x3FD32E4120000000
-  %4799 = fmul float %4772, %4772
-  %4800 = fmul float %4775, %4775
-  %4801 = fadd float %4799, %4800
-  %4802 = call float @dx.op.unary.f32(i32 24, float %4801), !dx.precise !23
-  %4803 = call float @dx.op.binary.f32(i32 35, float %4769, float %4798), !dx.precise !23
-  %4804 = call float @dx.op.binary.f32(i32 35, float %4803, float 0x3F1A36E2E0000000), !dx.precise !23
-  %4805 = fdiv float %4802, %4804
-  %4806 = fsub float %237, %236
-  %4807 = fsub float %4805, %236
-  %4808 = fdiv float %4807, %4806
-  %4809 = call float @dx.op.unary.f32(i32 7, float %4808), !dx.precise !23
-  %4810 = fmul float %4809, 2.000000e+00
-  %4811 = fsub float 3.000000e+00, %4810
-  %4812 = fmul float %4809, %4811
-  %4813 = fmul float %4809, %4812
-  %4814 = fsub float 1.000000e+00, %4813
-  %4815 = fmul float %232, %4797
-  %4816 = fmul float %4815, %4814
-  %4817 = fadd float %4816, 1.000000e+00
-  %4818 = fmul float %4772, %4817
-  %4819 = fmul float %4775, %4817
-  %4820 = call float @dx.op.tertiary.f32(i32 46, float 0x3F81A19D60000000, float %4818, float %4769), !dx.precise !23
-  %4821 = call float @dx.op.tertiary.f32(i32 46, float 0x3FBC6C7000000000, float %4819, float %4820), !dx.precise !23
-  %4822 = call float @dx.op.tertiary.f32(i32 46, float 0xBF81A19D60000000, float %4818, float %4769), !dx.precise !23
-  %4823 = call float @dx.op.tertiary.f32(i32 46, float 0xBFBC6C7000000000, float %4819, float %4822), !dx.precise !23
-  %4824 = call float @dx.op.tertiary.f32(i32 46, float 0x3FE1EBC6E0000000, float %4818, float %4769), !dx.precise !23
-  %4825 = call float @dx.op.tertiary.f32(i32 46, float 0xBFD48527E0000000, float %4819, float %4824), !dx.precise !23
-  %4826 = call float @dx.op.unary.f32(i32 7, float %4821), !dx.precise !23
-  %4827 = call float @dx.op.unary.f32(i32 7, float %4823), !dx.precise !23
-  %4828 = call float @dx.op.unary.f32(i32 7, float %4825), !dx.precise !23
-  %4829 = call float @dx.op.unary.f32(i32 23, float %4826), !dx.precise !23
-  %4830 = call float @dx.op.unary.f32(i32 23, float %4827), !dx.precise !23
-  %4831 = call float @dx.op.unary.f32(i32 23, float %4828), !dx.precise !23
-  %4832 = fmul float %4829, 0x3F89F9B580000000
-  %4833 = fmul float %4830, 0x3F89F9B580000000
-  %4834 = fmul float %4831, 0x3F89F9B580000000
-  %4835 = call float @dx.op.unary.f32(i32 21, float %4832), !dx.precise !23
-  %4836 = call float @dx.op.unary.f32(i32 21, float %4833), !dx.precise !23
-  %4837 = call float @dx.op.unary.f32(i32 21, float %4834), !dx.precise !23
-  %4838 = fadd float %4835, -8.359375e-01
-  %4839 = fadd float %4836, -8.359375e-01
-  %4840 = fadd float %4837, -8.359375e-01
-  %4841 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %4838), !dx.precise !23
-  %4842 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %4839), !dx.precise !23
-  %4843 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %4840), !dx.precise !23
-  %4844 = fmul float %4835, 1.868750e+01
-  %4845 = fmul float %4836, 1.868750e+01
-  %4846 = fmul float %4837, 1.868750e+01
-  %4847 = fsub float 0x4032DA0000000000, %4844
-  %4848 = fsub float 0x4032DA0000000000, %4845
-  %4849 = fsub float 0x4032DA0000000000, %4846
-  %4850 = fdiv float %4841, %4847
-  %4851 = fdiv float %4842, %4848
-  %4852 = fdiv float %4843, %4849
-  %4853 = call float @dx.op.unary.f32(i32 23, float %4850), !dx.precise !23
-  %4854 = call float @dx.op.unary.f32(i32 23, float %4851), !dx.precise !23
-  %4855 = call float @dx.op.unary.f32(i32 23, float %4852), !dx.precise !23
-  %4856 = fmul float %4853, 0x40191C0D60000000
-  %4857 = fmul float %4854, 0x40191C0D60000000
-  %4858 = fmul float %4855, 0x40191C0D60000000
-  %4859 = call float @dx.op.unary.f32(i32 21, float %4856), !dx.precise !23
-  %4860 = call float @dx.op.unary.f32(i32 21, float %4857), !dx.precise !23
-  %4861 = call float @dx.op.unary.f32(i32 21, float %4858), !dx.precise !23
-  %4862 = fmul float %4859, 1.000000e+04
-  %4863 = fmul float %4860, 1.000000e+04
-  %4864 = fmul float %4861, 1.000000e+04
-  %4865 = fmul float %4862, 0x400B7E2BA0000000
-  %4866 = call float @dx.op.tertiary.f32(i32 46, float 0xC0040D36C0000000, float %4863, float %4865), !dx.precise !23
-  %4867 = call float @dx.op.tertiary.f32(i32 46, float 0x3FB1E163C0000000, float %4864, float %4866), !dx.precise !23
-  %4868 = fmul float %4862, 0xBFE9529260000000
-  %4869 = call float @dx.op.tertiary.f32(i32 46, float 0x3FFFBCD3E0000000, float %4863, float %4868), !dx.precise !23
-  %4870 = call float @dx.op.tertiary.f32(i32 46, float 0xBFC89C5520000000, float %4864, float %4869), !dx.precise !23
-  %4871 = fmul float %4862, 0xBF9A929C40000000
-  %4872 = call float @dx.op.tertiary.f32(i32 46, float 0xBFB95268C0000000, float %4863, float %4871), !dx.precise !23
-  %4873 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF1FF7100000000, float %4864, float %4872), !dx.precise !23
-  %4874 = fmul float %4867, 0x3FE461F5E0000000
-  %4875 = call float @dx.op.tertiary.f32(i32 46, float 0x3FC282CE80000000, float %4870, float %4874), !dx.precise !23
-  %4876 = call float @dx.op.tertiary.f32(i32 46, float 0x3FC59DE440000000, float %4873, float %4875), !dx.precise !23
-  %4877 = fmul float %4867, 0x3FD0D01480000000
-  %4878 = call float @dx.op.tertiary.f32(i32 46, float 0x3FE5B22900000000, float %4870, float %4877), !dx.precise !23
-  %4879 = call float @dx.op.tertiary.f32(i32 46, float 0x3FAE5CCB60000000, float %4873, float %4878), !dx.precise !23
-  %4880 = fmul float %4867, 0.000000e+00
-  %4881 = call float @dx.op.tertiary.f32(i32 46, float 0x3F9CBF1680000000, float %4870, float %4880), !dx.precise !23
-  %4882 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF0F9CB80000000, float %4873, float %4881), !dx.precise !23
-  %4883 = fmul float %4876, 0x3FFA41A1C0000000
-  %4884 = call float @dx.op.tertiary.f32(i32 46, float 0xBFD4C993C0000000, float %4879, float %4883), !dx.precise !23
-  %4885 = call float @dx.op.tertiary.f32(i32 46, float 0xBFCE432A20000000, float %4882, float %4884), !dx.precise !23
-  %4886 = fmul float %4876, 0xBFE53CB9E0000000
-  %4887 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF9D86600000000, float %4879, float %4886), !dx.precise !23
-  %4888 = call float @dx.op.tertiary.f32(i32 46, float 0x3F91289380000000, float %4882, float %4887), !dx.precise !23
-  %4889 = fmul float %4876, 0x3F8801A600000000
-  %4890 = call float @dx.op.tertiary.f32(i32 46, float 0xBF80F76F00000000, float %4879, float %4889), !dx.precise !23
-  %4891 = call float @dx.op.tertiary.f32(i32 46, float 0x3FEFA0EE40000000, float %4882, float %4890), !dx.precise !23
-  %4892 = fdiv float %4885, 0x4000AAAAA0000000
-  %4893 = fdiv float %4888, 0x4000AAAAA0000000
-  %4894 = fdiv float %4891, 0x4000AAAAA0000000
-  br label %4895
-; <label>:4895
-  %4896 = phi float [ %4892, %4694 ], [ %4690, %4689 ]
-  %4897 = phi float [ %4893, %4694 ], [ %4691, %4689 ]
-  %4898 = phi float [ %4894, %4694 ], [ %4692, %4689 ]
-  %4899 = fadd float %4896, 0xBF947AE140000000
-  %4900 = fadd float %4897, 0xBF947AE140000000
-  %4901 = fadd float %4898, 0xBF947AE140000000
-  %4902 = fdiv float %4899, 0x4047FD70A0000000
-  %4903 = fdiv float %4900, 0x4047FD70A0000000
-  %4904 = fdiv float %4901, 0x4047FD70A0000000
-  %4905 = fmul float %4902, 0x3FE532D320000000
-  %4906 = call float @dx.op.tertiary.f32(i32 46, float 0x3FC1270CC0000000, float %4903, float %4905), !dx.precise !23
-  %4907 = call float @dx.op.tertiary.f32(i32 46, float 0x3FC3FDF540000000, float %4904, float %4906), !dx.precise !23
-  %4908 = fmul float %4902, 0x3FD16C3200000000
-  %4909 = call float @dx.op.tertiary.f32(i32 46, float 0x3FE59213E0000000, float %4903, float %4908), !dx.precise !23
-  %4910 = call float @dx.op.tertiary.f32(i32 46, float 0x3FAB7D3140000000, float %4904, float %4909), !dx.precise !23
-  %4911 = fmul float %4902, 0xBF76D571A0000000
-  %4912 = call float @dx.op.tertiary.f32(i32 46, float 0x3F70A1FCE0000000, float %4903, float %4911), !dx.precise !23
-  %4913 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF02A5960000000, float %4904, float %4912), !dx.precise !23
-  %4914 = fadd float %4907, %4910
-  %4915 = fadd float %4914, %4913
-  %4916 = fcmp oeq float %4915, 0.000000e+00
-  %4917 = select i1 %4916, float 0x3DDB7CDFE0000000, float %4915
-  %4918 = fdiv float %4907, %4917
-  %4919 = fdiv float %4910, %4917
-  %4920 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %4910), !dx.precise !23
-  %4921 = call float @dx.op.unary.f32(i32 23, float %4920), !dx.precise !23
-  %4922 = fmul float %214, %4921
-  %4923 = call float @dx.op.unary.f32(i32 21, float %4922), !dx.precise !23
-  %4924 = call float @dx.op.binary.f32(i32 35, float %4919, float 0x3DDB7CDFE0000000), !dx.precise !23
-  %4925 = fdiv float 1.000000e+00, %4924
-  %4926 = fmul float %4918, %4923
-  %4927 = fmul float %4926, %4925
-  %4928 = fsub float 1.000000e+00, %4918
-  %4929 = fsub float %4928, %4919
-  %4930 = fmul float %4929, %4923
-  %4931 = fmul float %4930, %4925
-  %4932 = fmul float %4927, 0x3FFA41A1C0000000
-  %4933 = call float @dx.op.tertiary.f32(i32 46, float 0xBFD4C993C0000000, float %4923, float %4932), !dx.precise !23
-  %4934 = call float @dx.op.tertiary.f32(i32 46, float 0xBFCE432A20000000, float %4931, float %4933), !dx.precise !23
-  %4935 = fmul float %4927, 0xBFE53CB9E0000000
-  %4936 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF9D86600000000, float %4923, float %4935), !dx.precise !23
-  %4937 = call float @dx.op.tertiary.f32(i32 46, float 0x3F91289380000000, float %4931, float %4936), !dx.precise !23
-  %4938 = fmul float %4927, 0x3F8801A600000000
-  %4939 = call float @dx.op.tertiary.f32(i32 46, float 0xBF80F76F00000000, float %4923, float %4938), !dx.precise !23
-  %4940 = call float @dx.op.tertiary.f32(i32 46, float 0x3FEFA0EE40000000, float %4931, float %4939), !dx.precise !23
-  %4941 = call float @dx.op.dot3.f32(i32 55, float %4934, float %4937, float %4940, float 0x3FD16C3200000000, float 0x3FE59213E0000000, float 0x3FAB7D3140000000), !dx.precise !23
-  %4942 = fsub float %4934, %4941
-  %4943 = fsub float %4937, %4941
-  %4944 = fsub float %4940, %4941
-  %4945 = fmul float %217, %4942
-  %4946 = fmul float %217, %4943
-  %4947 = fmul float %217, %4944
-  %4948 = fadd float %4941, %4945
-  %4949 = fadd float %4941, %4946
-  %4950 = fadd float %4941, %4947
-  %4951 = fmul float %4948, 0x3FE532D320000000
-  %4952 = call float @dx.op.tertiary.f32(i32 46, float 0x3FC1270CC0000000, float %4949, float %4951), !dx.precise !23
-  %4953 = call float @dx.op.tertiary.f32(i32 46, float 0x3FC3FDF540000000, float %4950, float %4952), !dx.precise !23
-  %4954 = fmul float %4948, 0x3FD16C3200000000
-  %4955 = call float @dx.op.tertiary.f32(i32 46, float 0x3FE59213E0000000, float %4949, float %4954), !dx.precise !23
-  %4956 = call float @dx.op.tertiary.f32(i32 46, float 0x3FAB7D3140000000, float %4950, float %4955), !dx.precise !23
-  %4957 = fmul float %4948, 0xBF76D571A0000000
-  %4958 = call float @dx.op.tertiary.f32(i32 46, float 0x3F70A1FCE0000000, float %4949, float %4957), !dx.precise !23
-  %4959 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF02A5960000000, float %4950, float %4958), !dx.precise !23
-  %4960 = fmul float %4953, 0x3FEF9756C0000000
-  %4961 = call float @dx.op.tertiary.f32(i32 46, float 0xBF790A2F40000000, float %4956, float %4960), !dx.precise !23
-  %4962 = call float @dx.op.tertiary.f32(i32 46, float 0x3F90560F00000000, float %4959, float %4961), !dx.precise !23
-  %4963 = fmul float %4953, 0xBF7F1F7860000000
-  %4964 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF0079FE0000000, float %4956, float %4963), !dx.precise !23
-  %4965 = call float @dx.op.tertiary.f32(i32 46, float 0x3F75D4F2A0000000, float %4959, float %4964), !dx.precise !23
-  %4966 = fmul float %4953, 0x3F692BA920000000
-  %4967 = call float @dx.op.tertiary.f32(i32 46, float 0xBF74DF80C0000000, float %4956, float %4966), !dx.precise !23
-  %4968 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF14E9060000000, float %4959, float %4967), !dx.precise !23
-  %4969 = fmul float %4962, 0x4009ED81A0000000
-  %4970 = call float @dx.op.tertiary.f32(i32 46, float 0xBFF8991F20000000, float %4965, float %4969), !dx.precise !23
-  %4971 = call float @dx.op.tertiary.f32(i32 46, float 0xBFDFE93D20000000, float %4968, float %4970), !dx.precise !23
-  %4972 = fmul float %4962, 0xBFEF040B40000000
-  %4973 = call float @dx.op.tertiary.f32(i32 46, float 0x3FFE03F680000000, float %4965, float %4972), !dx.precise !23
-  %4974 = call float @dx.op.tertiary.f32(i32 46, float 0x3FA546B460000000, float %4968, float %4973), !dx.precise !23
-  %4975 = fmul float %4962, 0x3FAC7B8BC0000000
-  %4976 = call float @dx.op.tertiary.f32(i32 46, float 0xBFCA1BEAC0000000, float %4965, float %4975), !dx.precise !23
-  %4977 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF0E95B00000000, float %4968, float %4976), !dx.precise !23
-  %4978 = call float @dx.op.unary.f32(i32 7, float %4971), !dx.precise !23
-  %4979 = call float @dx.op.unary.f32(i32 7, float %4974), !dx.precise !23
-  %4980 = call float @dx.op.unary.f32(i32 7, float %4977), !dx.precise !23
-  %4981 = fmul float %4978, 0x3FE39E7E60000000
-  %4982 = call float @dx.op.tertiary.f32(i32 46, float 0x3FD5BABF40000000, float %4979, float %4981), !dx.precise !23
-  %4983 = call float @dx.op.tertiary.f32(i32 46, float 0x3FA8421D80000000, float %4980, float %4982), !dx.precise !23
-  %4984 = fmul float %4978, 0x3FB1F83740000000
-  %4985 = call float @dx.op.tertiary.f32(i32 46, float 0x3FED52C560000000, float %4979, float %4984), !dx.precise !23
-  %4986 = call float @dx.op.tertiary.f32(i32 46, float 0x3F8B8CF180000000, float %4980, float %4985), !dx.precise !23
-  %4987 = fmul float %4978, 0x3F951C4100000000
-  %4988 = call float @dx.op.tertiary.f32(i32 46, float 0x3FBC0CC3E0000000, float %4979, float %4987), !dx.precise !23
-  %4989 = call float @dx.op.tertiary.f32(i32 46, float 0x3FEBD58560000000, float %4980, float %4988), !dx.precise !23
-  br label %4990
-; <label>:4990
-  %4991 = phi float [ %2089, %2085 ], [ %2931, %2927 ], [ %4983, %4895 ], [ %4374, %4324 ]
-  %4992 = phi float [ %2090, %2085 ], [ %2932, %2927 ], [ %4986, %4895 ], [ %4375, %4324 ]
-  %4993 = phi float [ %2091, %2085 ], [ %2933, %2927 ], [ %4989, %4895 ], [ %4376, %4324 ]
-  %4994 = fmul float %253, %4991
-  %4995 = fmul float %253, %4992
-  %4996 = fmul float %253, %4993
-  %4997 = call i1 @dx.op.isSpecialFloat.f32(i32 10, float %4994)
-  br i1 %4997, label %4998, label %5000
-; <label>:4998
-  %4999 = call float @dx.op.binary.f32(i32 35, float %4994, float 0.000000e+00), !dx.precise !23
-  br label %5000
-; <label>:5000
-  %5001 = phi float [ %4999, %4998 ], [ 0.000000e+00, %4990 ]
-  %5002 = call i1 @dx.op.isSpecialFloat.f32(i32 10, float %4995)
-  br i1 %5002, label %5003, label %5005
-; <label>:5003
-  %5004 = call float @dx.op.binary.f32(i32 35, float %4995, float 0.000000e+00), !dx.precise !23
-  br label %5005
-; <label>:5005
-  %5006 = phi float [ %5004, %5003 ], [ 0.000000e+00, %5000 ]
-  %5007 = call i1 @dx.op.isSpecialFloat.f32(i32 10, float %4996)
-  br i1 %5007, label %5008, label %5010
-; <label>:5008
-  %5009 = call float @dx.op.binary.f32(i32 35, float %4996, float 0.000000e+00), !dx.precise !23
-  br label %5010
-; <label>:5010
-  %5011 = phi float [ %5009, %5008 ], [ 0.000000e+00, %5005 ]
-  call void @dx.op.storeOutput.f32(i32 5, i32 0, i32 0, i8 0, float %5001)
-  call void @dx.op.storeOutput.f32(i32 5, i32 0, i32 0, i8 1, float %5006)
-  call void @dx.op.storeOutput.f32(i32 5, i32 0, i32 0, i8 2, float %5011)
+  %4590 = icmp eq i32 %4564, 4
+  br i1 %4590, label %4596, label %4591
+; <label>:4591
+  %4592 = icmp eq i32 %4564, 5
+  %4593 = select i1 %4592, float 0x3FF99374C0000000, float 0x3FFA58E220000000
+  %4594 = select i1 %4592, float 0x3FFA58E220000000, float 0x3FFACB3300000000
+  %4595 = select i1 %4592, float 0x3FFACB3300000000, float 0x3FFB018780000000
+  br label %4596
+; <label>:4596
+  %4597 = phi float [ 0xBFFB2EFB20000000, %4568 ], [ 0xBFFB2EFB20000000, %4569 ], [ 0xBFF7A57A80000000, %4571 ], [ 0xBFF3AA64C0000000, %4573 ], [ 0xBFEBAC7100000000, %4575 ], [ 0x3FE07E7940000000, %4582 ], [ 0x3FEB1AFB80000000, %4583 ], [ 0x3FF22C3CA0000000, %4585 ], [ 0x3FF6154CA0000000, %4587 ], [ 0x3FF850B100000000, %4589 ], [ %4579, %4577 ], [ %4593, %4591 ]
+  %4598 = phi float [ 0xBFFB2EFB20000000, %4568 ], [ 0xBFF7A57A80000000, %4569 ], [ 0xBFF3AA64C0000000, %4571 ], [ 0xBFEBAC7100000000, %4573 ], [ 0xBFDCAC0840000000, %4575 ], [ 0x3FEB1AFB80000000, %4582 ], [ 0x3FF22C3CA0000000, %4583 ], [ 0x3FF6154CA0000000, %4585 ], [ 0x3FF850B100000000, %4587 ], [ 0x3FF99374C0000000, %4589 ], [ %4580, %4577 ], [ %4594, %4591 ]
+  %4599 = phi float [ 0xBFF7A57A80000000, %4568 ], [ 0xBFF3AA64C0000000, %4569 ], [ 0xBFEBAC7100000000, %4571 ], [ 0xBFDCAC0840000000, %4573 ], [ 0x3F75379FA0000000, %4575 ], [ 0x3FF22C3CA0000000, %4582 ], [ 0x3FF6154CA0000000, %4583 ], [ 0x3FF850B100000000, %4585 ], [ 0x3FF99374C0000000, %4587 ], [ 0x3FFA58E220000000, %4589 ], [ %4581, %4577 ], [ %4595, %4591 ]
+  %4600 = fmul float %4597, 5.000000e-01
+  %4601 = call float @dx.op.tertiary.f32(i32 46, float -1.000000e+00, float %4598, float %4600), !dx.precise !23
+  %4602 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %4599, float %4601), !dx.precise !23
+  %4603 = fsub float -0.000000e+00, %4597
+  %4604 = call float @dx.op.tertiary.f32(i32 46, float 1.000000e+00, float %4598, float %4603), !dx.precise !23
+  %4605 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %4599, float %4604), !dx.precise !23
+  %4606 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %4598, float %4600), !dx.precise !23
+  %4607 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %4599, float %4606), !dx.precise !23
+  %4608 = fmul float %4566, %4566
+  %4609 = call float @dx.op.dot3.f32(i32 55, float %4608, float %4566, float 1.000000e+00, float %4602, float %4605, float %4607), !dx.precise !23
+  br label %4614
+; <label>:4610
+  %4611 = fadd float %4548, 0xC008051280000000
+  %4612 = fmul float %4611, 0x3FA47AE140000000
+  %4613 = fadd float %4612, 0x3FFAE65D40000000
+  br label %4614
+; <label>:4614
+  %4615 = phi float [ %4609, %4596 ], [ %4613, %4610 ], [ 0xBFFB2EFB20000000, %4543 ]
+  %4616 = fmul float %4615, 0x400A934F00000000
+  %4617 = call float @dx.op.unary.f32(i32 21, float %4616), !dx.precise !23
+  %4618 = call float @dx.op.binary.f32(i32 35, float %4544, float 0x3E45798EE0000000), !dx.precise !23
+  %4619 = fdiv float %4617, %4618
+  %4620 = fmul float %3236, %4619
+  %4621 = fmul float %3237, %4619
+  %4622 = fmul float %3238, %4619
+  %4623 = fsub float %4620, %4396
+  %4624 = fsub float %4621, %4469
+  %4625 = fsub float %4622, %4542
+  %4626 = fmul float %223, %4623
+  %4627 = fmul float %223, %4624
+  %4628 = fmul float %223, %4625
+  %4629 = fadd float %4396, %4626
+  %4630 = fadd float %4469, %4627
+  %4631 = fadd float %4542, %4628
+  %4632 = call float @dx.op.binary.f32(i32 35, float 0x3F947AE140000000, float %4629), !dx.precise !23
+  %4633 = call float @dx.op.binary.f32(i32 35, float 0x3F947AE140000000, float %4630), !dx.precise !23
+  %4634 = call float @dx.op.binary.f32(i32 35, float 0x3F947AE140000000, float %4631), !dx.precise !23
+  br label %4635
+; <label>:4635
+  %4636 = phi float [ %4632, %4614 ], [ %4396, %4539 ]
+  %4637 = phi float [ %4633, %4614 ], [ %4469, %4539 ]
+  %4638 = phi float [ %4634, %4614 ], [ %4542, %4539 ]
+  %4639 = fcmp ogt float %232, 0.000000e+00
+  br i1 %4639, label %4640, label %4823
+; <label>:4640
+  %4641 = fmul float %4636, 0x3FF069C720000000
+  %4642 = call float @dx.op.tertiary.f32(i32 46, float 0xBF9488D240000000, float %4637, float %4641), !dx.precise !23
+  %4643 = call float @dx.op.tertiary.f32(i32 46, float 0xBF77A40000000000, float %4638, float %4642), !dx.precise !23
+  %4644 = fmul float %4636, 0xBF624DE8C0000000
+  %4645 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF012C940000000, float %4637, float %4644), !dx.precise !23
+  %4646 = call float @dx.op.tertiary.f32(i32 46, float 0xBF6344C000000000, float %4638, float %4645), !dx.precise !23
+  %4647 = fmul float %4636, 0xBF7488E120000000
+  %4648 = call float @dx.op.tertiary.f32(i32 46, float 0xBF99E5A3E0000000, float %4637, float %4647), !dx.precise !23
+  %4649 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF07C1FA0000000, float %4638, float %4648), !dx.precise !23
+  %4650 = fmul float %4643, 0x3FDA600000000000
+  %4651 = call float @dx.op.tertiary.f32(i32 46, float 0x3FE0C40000000000, float %4646, float %4650), !dx.precise !23
+  %4652 = call float @dx.op.tertiary.f32(i32 46, float 0x3FB0600000000000, float %4649, float %4651), !dx.precise !23
+  %4653 = fmul float %4643, 0x3FC5580000000000
+  %4654 = call float @dx.op.tertiary.f32(i32 46, float 0x3FE70E0000000000, float %4646, float %4653), !dx.precise !23
+  %4655 = call float @dx.op.tertiary.f32(i32 46, float 0x3FBCE00000000000, float %4649, float %4654), !dx.precise !23
+  %4656 = fmul float %4643, 0x3F98C00000000000
+  %4657 = call float @dx.op.tertiary.f32(i32 46, float 0x3FB3500000000000, float %4646, float %4656), !dx.precise !23
+  %4658 = call float @dx.op.tertiary.f32(i32 46, float 0x3FECD00000000000, float %4649, float %4657), !dx.precise !23
+  %4659 = fmul float %4652, 0x4000AAAAA0000000
+  %4660 = fmul float %4655, 0x4000AAAAA0000000
+  %4661 = fmul float %4658, 0x4000AAAAA0000000
+  %4662 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %4659), !dx.precise !23
+  %4663 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %4660), !dx.precise !23
+  %4664 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %4661), !dx.precise !23
+  %4665 = call float @dx.op.binary.f32(i32 35, float %4662, float 0.000000e+00), !dx.precise !23
+  %4666 = call float @dx.op.binary.f32(i32 35, float %4663, float 0.000000e+00), !dx.precise !23
+  %4667 = call float @dx.op.binary.f32(i32 35, float %4664, float 0.000000e+00), !dx.precise !23
+  %4668 = fmul float %4665, 0x3F1A36E2E0000000
+  %4669 = fmul float %4666, 0x3F1A36E2E0000000
+  %4670 = fmul float %4667, 0x3F1A36E2E0000000
+  %4671 = call float @dx.op.unary.f32(i32 23, float %4668), !dx.precise !23
+  %4672 = call float @dx.op.unary.f32(i32 23, float %4669), !dx.precise !23
+  %4673 = call float @dx.op.unary.f32(i32 23, float %4670), !dx.precise !23
+  %4674 = fmul float %4671, 0x3FC4640000000000
+  %4675 = fmul float %4672, 0x3FC4640000000000
+  %4676 = fmul float %4673, 0x3FC4640000000000
+  %4677 = call float @dx.op.unary.f32(i32 21, float %4674), !dx.precise !23
+  %4678 = call float @dx.op.unary.f32(i32 21, float %4675), !dx.precise !23
+  %4679 = call float @dx.op.unary.f32(i32 21, float %4676), !dx.precise !23
+  %4680 = fmul float %4677, 0x4032DA0000000000
+  %4681 = fmul float %4678, 0x4032DA0000000000
+  %4682 = fmul float %4679, 0x4032DA0000000000
+  %4683 = fadd float %4680, 8.359375e-01
+  %4684 = fadd float %4681, 8.359375e-01
+  %4685 = fadd float %4682, 8.359375e-01
+  %4686 = fmul float %4677, 1.868750e+01
+  %4687 = fmul float %4678, 1.868750e+01
+  %4688 = fmul float %4679, 1.868750e+01
+  %4689 = fadd float %4686, 1.000000e+00
+  %4690 = fadd float %4687, 1.000000e+00
+  %4691 = fadd float %4688, 1.000000e+00
+  %4692 = fdiv float %4683, %4689
+  %4693 = fdiv float %4684, %4690
+  %4694 = fdiv float %4685, %4691
+  %4695 = call float @dx.op.unary.f32(i32 23, float %4692), !dx.precise !23
+  %4696 = call float @dx.op.unary.f32(i32 23, float %4693), !dx.precise !23
+  %4697 = call float @dx.op.unary.f32(i32 23, float %4694), !dx.precise !23
+  %4698 = fmul float %4695, 7.884375e+01
+  %4699 = fmul float %4696, 7.884375e+01
+  %4700 = fmul float %4697, 7.884375e+01
+  %4701 = call float @dx.op.unary.f32(i32 21, float %4698), !dx.precise !23
+  %4702 = call float @dx.op.unary.f32(i32 21, float %4699), !dx.precise !23
+  %4703 = call float @dx.op.unary.f32(i32 21, float %4700), !dx.precise !23
+  %4704 = fmul float %4701, 5.000000e-01
+  %4705 = call float @dx.op.tertiary.f32(i32 46, float 5.000000e-01, float %4702, float %4704), !dx.precise !23
+  %4706 = call float @dx.op.tertiary.f32(i32 46, float 0.000000e+00, float %4703, float %4705), !dx.precise !23
+  %4707 = fmul float %4701, 0x3FF9D20000000000
+  %4708 = call float @dx.op.tertiary.f32(i32 46, float 0xC00A968000000000, float %4702, float %4707), !dx.precise !23
+  %4709 = call float @dx.op.tertiary.f32(i32 46, float 0x3FFB5B0000000000, float %4703, float %4708), !dx.precise !23
+  %4710 = fmul float %4701, 0x4011834000000000
+  %4711 = call float @dx.op.tertiary.f32(i32 46, float 0xC010FB8000000000, float %4702, float %4710), !dx.precise !23
+  %4712 = call float @dx.op.tertiary.f32(i32 46, float 0xBFC0F80000000000, float %4703, float %4711), !dx.precise !23
+  %4713 = call float @dx.op.dot3.f32(i32 55, float %4636, float %4637, float %4638, float 0x3FD16C3200000000, float 0x3FE59213E0000000, float 0x3FAB7D3140000000), !dx.precise !23
+  %4714 = call float @dx.op.binary.f32(i32 35, float 0x3E45798EE0000000, float %4713), !dx.precise !23
+  %4715 = fdiv float %4714, 0x4013333340000000
+  %4716 = call float @dx.op.unary.f32(i32 23, float %4715), !dx.precise !23
+  %4717 = fsub float %242, %241
+  %4718 = fsub float %4716, %241
+  %4719 = fdiv float %4718, %4717
+  %4720 = call float @dx.op.unary.f32(i32 7, float %4719), !dx.precise !23
+  %4721 = fmul float %4720, 2.000000e+00
+  %4722 = fsub float 3.000000e+00, %4721
+  %4723 = fmul float %4720, %4722
+  %4724 = fmul float %4720, %4723
+  %4725 = fsub float %247, %246
+  %4726 = fsub float %4716, %246
+  %4727 = fdiv float %4726, %4725
+  %4728 = call float @dx.op.unary.f32(i32 7, float %4727), !dx.precise !23
+  %4729 = fmul float %4728, 2.000000e+00
+  %4730 = fsub float 3.000000e+00, %4729
+  %4731 = fmul float %4728, %4730
+  %4732 = fmul float %4728, %4731
+  %4733 = fsub float 1.000000e+00, %4732
+  %4734 = fmul float %4724, %4733
+  %4735 = fmul float %250, 0x3FD32E4120000000
+  %4736 = fmul float %4709, %4709
+  %4737 = fmul float %4712, %4712
+  %4738 = fadd float %4736, %4737
+  %4739 = call float @dx.op.unary.f32(i32 24, float %4738), !dx.precise !23
+  %4740 = call float @dx.op.binary.f32(i32 35, float %4706, float %4735), !dx.precise !23
+  %4741 = call float @dx.op.binary.f32(i32 35, float %4740, float 0x3F1A36E2E0000000), !dx.precise !23
+  %4742 = fdiv float %4739, %4741
+  %4743 = fsub float %237, %236
+  %4744 = fsub float %4742, %236
+  %4745 = fdiv float %4744, %4743
+  %4746 = call float @dx.op.unary.f32(i32 7, float %4745), !dx.precise !23
+  %4747 = fmul float %4746, 2.000000e+00
+  %4748 = fsub float 3.000000e+00, %4747
+  %4749 = fmul float %4746, %4748
+  %4750 = fmul float %4746, %4749
+  %4751 = fsub float 1.000000e+00, %4750
+  %4752 = fmul float %232, %4734
+  %4753 = fmul float %4752, %4751
+  %4754 = fadd float %4753, 1.000000e+00
+  %4755 = fmul float %4709, %4754
+  %4756 = fmul float %4712, %4754
+  %4757 = call float @dx.op.tertiary.f32(i32 46, float 0x3F81A19D60000000, float %4755, float %4706), !dx.precise !23
+  %4758 = call float @dx.op.tertiary.f32(i32 46, float 0x3FBC6C7000000000, float %4756, float %4757), !dx.precise !23
+  %4759 = call float @dx.op.tertiary.f32(i32 46, float 0xBF81A19D60000000, float %4755, float %4706), !dx.precise !23
+  %4760 = call float @dx.op.tertiary.f32(i32 46, float 0xBFBC6C7000000000, float %4756, float %4759), !dx.precise !23
+  %4761 = call float @dx.op.tertiary.f32(i32 46, float 0x3FE1EBC6E0000000, float %4755, float %4706), !dx.precise !23
+  %4762 = call float @dx.op.tertiary.f32(i32 46, float 0xBFD48527E0000000, float %4756, float %4761), !dx.precise !23
+  %4763 = call float @dx.op.unary.f32(i32 7, float %4758), !dx.precise !23
+  %4764 = call float @dx.op.unary.f32(i32 7, float %4760), !dx.precise !23
+  %4765 = call float @dx.op.unary.f32(i32 7, float %4762), !dx.precise !23
+  %4766 = call float @dx.op.unary.f32(i32 23, float %4763), !dx.precise !23
+  %4767 = call float @dx.op.unary.f32(i32 23, float %4764), !dx.precise !23
+  %4768 = call float @dx.op.unary.f32(i32 23, float %4765), !dx.precise !23
+  %4769 = fmul float %4766, 0x3F89F9B580000000
+  %4770 = fmul float %4767, 0x3F89F9B580000000
+  %4771 = fmul float %4768, 0x3F89F9B580000000
+  %4772 = call float @dx.op.unary.f32(i32 21, float %4769), !dx.precise !23
+  %4773 = call float @dx.op.unary.f32(i32 21, float %4770), !dx.precise !23
+  %4774 = call float @dx.op.unary.f32(i32 21, float %4771), !dx.precise !23
+  %4775 = fadd float %4772, -8.359375e-01
+  %4776 = fadd float %4773, -8.359375e-01
+  %4777 = fadd float %4774, -8.359375e-01
+  %4778 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %4775), !dx.precise !23
+  %4779 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %4776), !dx.precise !23
+  %4780 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %4777), !dx.precise !23
+  %4781 = fmul float %4772, 1.868750e+01
+  %4782 = fmul float %4773, 1.868750e+01
+  %4783 = fmul float %4774, 1.868750e+01
+  %4784 = fsub float 0x4032DA0000000000, %4781
+  %4785 = fsub float 0x4032DA0000000000, %4782
+  %4786 = fsub float 0x4032DA0000000000, %4783
+  %4787 = fdiv float %4778, %4784
+  %4788 = fdiv float %4779, %4785
+  %4789 = fdiv float %4780, %4786
+  %4790 = call float @dx.op.unary.f32(i32 23, float %4787), !dx.precise !23
+  %4791 = call float @dx.op.unary.f32(i32 23, float %4788), !dx.precise !23
+  %4792 = call float @dx.op.unary.f32(i32 23, float %4789), !dx.precise !23
+  %4793 = fmul float %4790, 0x40191C0D60000000
+  %4794 = fmul float %4791, 0x40191C0D60000000
+  %4795 = fmul float %4792, 0x40191C0D60000000
+  %4796 = call float @dx.op.unary.f32(i32 21, float %4793), !dx.precise !23
+  %4797 = call float @dx.op.unary.f32(i32 21, float %4794), !dx.precise !23
+  %4798 = call float @dx.op.unary.f32(i32 21, float %4795), !dx.precise !23
+  %4799 = fmul float %4796, 1.000000e+04
+  %4800 = fmul float %4797, 1.000000e+04
+  %4801 = fmul float %4798, 1.000000e+04
+  %4802 = fmul float %4799, 0x400B7E2BA0000000
+  %4803 = call float @dx.op.tertiary.f32(i32 46, float 0xC0040D36C0000000, float %4800, float %4802), !dx.precise !23
+  %4804 = call float @dx.op.tertiary.f32(i32 46, float 0x3FB1E163C0000000, float %4801, float %4803), !dx.precise !23
+  %4805 = fmul float %4799, 0xBFE9529260000000
+  %4806 = call float @dx.op.tertiary.f32(i32 46, float 0x3FFFBCD3E0000000, float %4800, float %4805), !dx.precise !23
+  %4807 = call float @dx.op.tertiary.f32(i32 46, float 0xBFC89C5520000000, float %4801, float %4806), !dx.precise !23
+  %4808 = fmul float %4799, 0xBF9A929C40000000
+  %4809 = call float @dx.op.tertiary.f32(i32 46, float 0xBFB95268C0000000, float %4800, float %4808), !dx.precise !23
+  %4810 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF1FF7100000000, float %4801, float %4809), !dx.precise !23
+  %4811 = fmul float %4804, 0x3FEF325720000000
+  %4812 = call float @dx.op.tertiary.f32(i32 46, float 0x3F9411CAC0000000, float %4807, float %4811), !dx.precise !23
+  %4813 = call float @dx.op.tertiary.f32(i32 46, float 0x3F768D5800000000, float %4810, float %4812), !dx.precise !23
+  %4814 = fmul float %4804, 0x3F61DAC740000000
+  %4815 = call float @dx.op.tertiary.f32(i32 46, float 0x3FEFDB6D40000000, float %4807, float %4814), !dx.precise !23
+  %4816 = call float @dx.op.tertiary.f32(i32 46, float 0x3F62B7F400000000, float %4810, float %4815), !dx.precise !23
+  %4817 = fmul float %4804, 0x3F73A64540000000
+  %4818 = call float @dx.op.tertiary.f32(i32 46, float 0x3F991EEBA0000000, float %4807, float %4817), !dx.precise !23
+  %4819 = call float @dx.op.tertiary.f32(i32 46, float 0x3FEF0FBC40000000, float %4810, float %4818), !dx.precise !23
+  %4820 = fdiv float %4813, 0x4000AAAAA0000000
+  %4821 = fdiv float %4816, 0x4000AAAAA0000000
+  %4822 = fdiv float %4819, 0x4000AAAAA0000000
+  br label %4823
+; <label>:4823
+  %4824 = phi float [ %4820, %4640 ], [ %4636, %4635 ]
+  %4825 = phi float [ %4821, %4640 ], [ %4637, %4635 ]
+  %4826 = phi float [ %4822, %4640 ], [ %4638, %4635 ]
+  %4827 = fadd float %4824, 0xBF947AE140000000
+  %4828 = fadd float %4825, 0xBF947AE140000000
+  %4829 = fadd float %4826, 0xBF947AE140000000
+  %4830 = fdiv float %4827, 0x4047FD70A0000000
+  %4831 = fdiv float %4828, 0x4047FD70A0000000
+  %4832 = fdiv float %4829, 0x4047FD70A0000000
+  %4833 = fmul float %4830, 0x3FE532D320000000
+  %4834 = call float @dx.op.tertiary.f32(i32 46, float 0x3FC1270CC0000000, float %4831, float %4833), !dx.precise !23
+  %4835 = call float @dx.op.tertiary.f32(i32 46, float 0x3FC3FDF540000000, float %4832, float %4834), !dx.precise !23
+  %4836 = fmul float %4830, 0x3FD16C3200000000
+  %4837 = call float @dx.op.tertiary.f32(i32 46, float 0x3FE59213E0000000, float %4831, float %4836), !dx.precise !23
+  %4838 = call float @dx.op.tertiary.f32(i32 46, float 0x3FAB7D3140000000, float %4832, float %4837), !dx.precise !23
+  %4839 = fmul float %4830, 0xBF76D571A0000000
+  %4840 = call float @dx.op.tertiary.f32(i32 46, float 0x3F70A1FCE0000000, float %4831, float %4839), !dx.precise !23
+  %4841 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF02A5960000000, float %4832, float %4840), !dx.precise !23
+  %4842 = fadd float %4835, %4838
+  %4843 = fadd float %4842, %4841
+  %4844 = fcmp oeq float %4843, 0.000000e+00
+  %4845 = select i1 %4844, float 0x3DDB7CDFE0000000, float %4843
+  %4846 = fdiv float %4835, %4845
+  %4847 = fdiv float %4838, %4845
+  %4848 = call float @dx.op.binary.f32(i32 35, float 0.000000e+00, float %4838), !dx.precise !23
+  %4849 = call float @dx.op.unary.f32(i32 23, float %4848), !dx.precise !23
+  %4850 = fmul float %214, %4849
+  %4851 = call float @dx.op.unary.f32(i32 21, float %4850), !dx.precise !23
+  %4852 = call float @dx.op.binary.f32(i32 35, float %4847, float 0x3DDB7CDFE0000000), !dx.precise !23
+  %4853 = fdiv float 1.000000e+00, %4852
+  %4854 = fmul float %4846, %4851
+  %4855 = fmul float %4854, %4853
+  %4856 = fsub float 1.000000e+00, %4846
+  %4857 = fsub float %4856, %4847
+  %4858 = fmul float %4857, %4851
+  %4859 = fmul float %4858, %4853
+  %4860 = fmul float %4855, 0x3FFA41A1C0000000
+  %4861 = call float @dx.op.tertiary.f32(i32 46, float 0xBFD4C993C0000000, float %4851, float %4860), !dx.precise !23
+  %4862 = call float @dx.op.tertiary.f32(i32 46, float 0xBFCE432A20000000, float %4859, float %4861), !dx.precise !23
+  %4863 = fmul float %4855, 0xBFE53CB9E0000000
+  %4864 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF9D86600000000, float %4851, float %4863), !dx.precise !23
+  %4865 = call float @dx.op.tertiary.f32(i32 46, float 0x3F91289380000000, float %4859, float %4864), !dx.precise !23
+  %4866 = fmul float %4855, 0x3F8801A600000000
+  %4867 = call float @dx.op.tertiary.f32(i32 46, float 0xBF80F76F00000000, float %4851, float %4866), !dx.precise !23
+  %4868 = call float @dx.op.tertiary.f32(i32 46, float 0x3FEFA0EE40000000, float %4859, float %4867), !dx.precise !23
+  %4869 = call float @dx.op.dot3.f32(i32 55, float %4862, float %4865, float %4868, float 0x3FD16C3200000000, float 0x3FE59213E0000000, float 0x3FAB7D3140000000), !dx.precise !23
+  %4870 = fsub float %4862, %4869
+  %4871 = fsub float %4865, %4869
+  %4872 = fsub float %4868, %4869
+  %4873 = fmul float %217, %4870
+  %4874 = fmul float %217, %4871
+  %4875 = fmul float %217, %4872
+  %4876 = fadd float %4869, %4873
+  %4877 = fadd float %4869, %4874
+  %4878 = fadd float %4869, %4875
+  %4879 = fmul float %4876, 0x3FE532D320000000
+  %4880 = call float @dx.op.tertiary.f32(i32 46, float 0x3FC1270CC0000000, float %4877, float %4879), !dx.precise !23
+  %4881 = call float @dx.op.tertiary.f32(i32 46, float 0x3FC3FDF540000000, float %4878, float %4880), !dx.precise !23
+  %4882 = fmul float %4876, 0x3FD16C3200000000
+  %4883 = call float @dx.op.tertiary.f32(i32 46, float 0x3FE59213E0000000, float %4877, float %4882), !dx.precise !23
+  %4884 = call float @dx.op.tertiary.f32(i32 46, float 0x3FAB7D3140000000, float %4878, float %4883), !dx.precise !23
+  %4885 = fmul float %4876, 0xBF76D571A0000000
+  %4886 = call float @dx.op.tertiary.f32(i32 46, float 0x3F70A1FCE0000000, float %4877, float %4885), !dx.precise !23
+  %4887 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF02A5960000000, float %4878, float %4886), !dx.precise !23
+  %4888 = fmul float %4881, 0x3FEF9756C0000000
+  %4889 = call float @dx.op.tertiary.f32(i32 46, float 0xBF790A2F40000000, float %4884, float %4888), !dx.precise !23
+  %4890 = call float @dx.op.tertiary.f32(i32 46, float 0x3F90560F00000000, float %4887, float %4889), !dx.precise !23
+  %4891 = fmul float %4881, 0xBF7F1F7860000000
+  %4892 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF0079FE0000000, float %4884, float %4891), !dx.precise !23
+  %4893 = call float @dx.op.tertiary.f32(i32 46, float 0x3F75D4F2A0000000, float %4887, float %4892), !dx.precise !23
+  %4894 = fmul float %4881, 0x3F692BA920000000
+  %4895 = call float @dx.op.tertiary.f32(i32 46, float 0xBF74DF80C0000000, float %4884, float %4894), !dx.precise !23
+  %4896 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF14E9060000000, float %4887, float %4895), !dx.precise !23
+  %4897 = fmul float %4890, 0x4009ED81A0000000
+  %4898 = call float @dx.op.tertiary.f32(i32 46, float 0xBFF8991F20000000, float %4893, float %4897), !dx.precise !23
+  %4899 = call float @dx.op.tertiary.f32(i32 46, float 0xBFDFE93D20000000, float %4896, float %4898), !dx.precise !23
+  %4900 = fmul float %4890, 0xBFEF040B40000000
+  %4901 = call float @dx.op.tertiary.f32(i32 46, float 0x3FFE03F680000000, float %4893, float %4900), !dx.precise !23
+  %4902 = call float @dx.op.tertiary.f32(i32 46, float 0x3FA546B460000000, float %4896, float %4901), !dx.precise !23
+  %4903 = fmul float %4890, 0x3FAC7B8BC0000000
+  %4904 = call float @dx.op.tertiary.f32(i32 46, float 0xBFCA1BEAC0000000, float %4893, float %4903), !dx.precise !23
+  %4905 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF0E95B00000000, float %4896, float %4904), !dx.precise !23
+  %4906 = call float @dx.op.unary.f32(i32 7, float %4899), !dx.precise !23
+  %4907 = call float @dx.op.unary.f32(i32 7, float %4902), !dx.precise !23
+  %4908 = call float @dx.op.unary.f32(i32 7, float %4905), !dx.precise !23
+  %4909 = fmul float %4906, 0x3FE39E7E60000000
+  %4910 = call float @dx.op.tertiary.f32(i32 46, float 0x3FD5BABF40000000, float %4907, float %4909), !dx.precise !23
+  %4911 = call float @dx.op.tertiary.f32(i32 46, float 0x3FA8421D80000000, float %4908, float %4910), !dx.precise !23
+  %4912 = fmul float %4906, 0x3FB1F83740000000
+  %4913 = call float @dx.op.tertiary.f32(i32 46, float 0x3FED52C560000000, float %4907, float %4912), !dx.precise !23
+  %4914 = call float @dx.op.tertiary.f32(i32 46, float 0x3F8B8CF180000000, float %4908, float %4913), !dx.precise !23
+  %4915 = fmul float %4906, 0x3F951C4100000000
+  %4916 = call float @dx.op.tertiary.f32(i32 46, float 0x3FBC0CC3E0000000, float %4907, float %4915), !dx.precise !23
+  %4917 = call float @dx.op.tertiary.f32(i32 46, float 0x3FEBD58560000000, float %4908, float %4916), !dx.precise !23
+  br label %4918
+; <label>:4918
+  %4919 = phi float [ %2071, %2067 ], [ %2895, %2891 ], [ %4911, %4823 ], [ %4320, %4270 ]
+  %4920 = phi float [ %2072, %2067 ], [ %2896, %2891 ], [ %4914, %4823 ], [ %4321, %4270 ]
+  %4921 = phi float [ %2073, %2067 ], [ %2897, %2891 ], [ %4917, %4823 ], [ %4322, %4270 ]
+  %4922 = fmul float %253, %4919
+  %4923 = fmul float %253, %4920
+  %4924 = fmul float %253, %4921
+  %4925 = call i1 @dx.op.isSpecialFloat.f32(i32 10, float %4922)
+  br i1 %4925, label %4926, label %4928
+; <label>:4926
+  %4927 = call float @dx.op.binary.f32(i32 35, float %4922, float 0.000000e+00), !dx.precise !23
+  br label %4928
+; <label>:4928
+  %4929 = phi float [ %4927, %4926 ], [ 0.000000e+00, %4918 ]
+  %4930 = call i1 @dx.op.isSpecialFloat.f32(i32 10, float %4923)
+  br i1 %4930, label %4931, label %4933
+; <label>:4931
+  %4932 = call float @dx.op.binary.f32(i32 35, float %4923, float 0.000000e+00), !dx.precise !23
+  br label %4933
+; <label>:4933
+  %4934 = phi float [ %4932, %4931 ], [ 0.000000e+00, %4928 ]
+  %4935 = call i1 @dx.op.isSpecialFloat.f32(i32 10, float %4924)
+  br i1 %4935, label %4936, label %4938
+; <label>:4936
+  %4937 = call float @dx.op.binary.f32(i32 35, float %4924, float 0.000000e+00), !dx.precise !23
+  br label %4938
+; <label>:4938
+  %4939 = phi float [ %4937, %4936 ], [ 0.000000e+00, %4933 ]
+  call void @dx.op.storeOutput.f32(i32 5, i32 0, i32 0, i8 0, float %4929)
+  call void @dx.op.storeOutput.f32(i32 5, i32 0, i32 0, i8 1, float %4934)
+  call void @dx.op.storeOutput.f32(i32 5, i32 0, i32 0, i8 2, float %4939)
   call void @dx.op.storeOutput.f32(i32 5, i32 0, i32 0, i8 3, float 1.000000e+00)
   ret void
 }

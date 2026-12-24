@@ -668,6 +668,12 @@ pub(super) fn emit(
                             for (kd, o) in &a[1..] {
                                 vs.push(value(s, &vals, *kd, o)?);
                             }
+                            if let Some((_, Operand::Value(hid))) = a.get(1)
+                                && let Some(&base) = buf_base.get(hid)
+                                && let Some(off) = vs.get_mut(1)
+                            {
+                                *off = s.m.bin(b, Bin::Add, base, *off);
+                            }
                             let v = s.op(b, name, Attr::ReadOnly, ret, 139, &vs);
                             vals.insert(r.ok_or("rawBufferLoad without a result")?, v);
                         }

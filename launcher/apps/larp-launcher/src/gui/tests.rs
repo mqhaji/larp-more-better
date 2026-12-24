@@ -2013,6 +2013,13 @@ fn hdr_defaults_photopic_auto_peak_and_203_nits() -> Result<()> {
     a.cfg.display.hdr_tonemap = "game".into();
     a.recheck();
     assert_eq!(a.value_label(key("hdr_tonemap")), "Vanilla (Game)");
+    // Vanilla dims diffuse white and UI brightness as custom mapper only.
+    a.cfg.display.hdr = true;
+    a.cfg.display.hdr_tonemap = "vanilla".into();
+    a.recheck();
+    assert_eq!(a.renodx_badge("hdr_paper_white"), Some("Custom mapper only"));
+    assert_eq!(a.renodx_badge("hdr_ui_nits"), Some("Custom mapper only"));
+    a.cfg.display.hdr = false;
 
     // Enable HDR, disable auto peak, step peak up to 1001 and back down to 1000, re-enable auto peak, save, and verify round-trip.
     a.cfg.display.hdr_tonemap = "photopic_drt".into();
