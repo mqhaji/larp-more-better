@@ -1,5 +1,5 @@
 ; dxc 1.10(5607-b6a4228f)(1.10.2611.19) | -T ps_6_0 -E main -HV 2021 -O3 -Gis
-; src-fnv1a64: 0afd2530928feee3
+; src-fnv1a64: 9bc3c5065ba31959
 ; LarpHdrConfig                     cbuffer      NA          NA     CB0   cb13,space50     1
 define void @main() {
   %1 = call %dx.types.Handle @dx.op.createHandle(i32 57, i8 2, i32 0, i32 13, i1 false)
@@ -23,47 +23,56 @@ define void @main() {
   %19 = fdiv float %14, %8
   %20 = fdiv float %17, %8
   %21 = call float @dx.op.unary.f32(i32 6, float %18), !dx.precise !17
-  %22 = fcmp ugt float %21, 0.000000e+00
-  br i1 %22, label %23, label %30
+  %22 = fcmp ogt float %21, 0.000000e+00
+  br i1 %22, label %23, label %32
 ; <label>:23
-  %24 = call float @dx.op.unary.f32(i32 23, float %21), !dx.precise !17
-  %25 = fmul float %24, 0x3FDAAAAAA0000000
-  %26 = call float @dx.op.unary.f32(i32 21, float %25), !dx.precise !17
-  %27 = fcmp olt float %18, 0.000000e+00
-  %28 = fsub float -0.000000e+00, %26
-  %29 = select i1 %27, float %28, float %26
-  br label %30
-; <label>:30
-  %31 = phi float [ %29, %23 ], [ 0.000000e+00, %0 ]
-  %32 = call float @dx.op.unary.f32(i32 6, float %19), !dx.precise !17
-  %33 = fcmp ugt float %32, 0.000000e+00
-  br i1 %33, label %34, label %41
-; <label>:34
-  %35 = call float @dx.op.unary.f32(i32 23, float %32), !dx.precise !17
-  %36 = fmul float %35, 0x3FDAAAAAA0000000
-  %37 = call float @dx.op.unary.f32(i32 21, float %36), !dx.precise !17
-  %38 = fcmp olt float %19, 0.000000e+00
-  %39 = fsub float -0.000000e+00, %37
-  %40 = select i1 %38, float %39, float %37
-  br label %41
-; <label>:41
-  %42 = phi float [ %40, %34 ], [ 0.000000e+00, %30 ]
-  %43 = call float @dx.op.unary.f32(i32 6, float %20), !dx.precise !17
-  %44 = fcmp ugt float %43, 0.000000e+00
-  br i1 %44, label %45, label %52
+  %24 = call i1 @dx.op.isSpecialFloat.f32(i32 10, float %18)
+  br i1 %24, label %25, label %32
+; <label>:25
+  %26 = call float @dx.op.unary.f32(i32 23, float %21), !dx.precise !17
+  %27 = fmul float %26, 0x3FDAAAAAA0000000
+  %28 = call float @dx.op.unary.f32(i32 21, float %27), !dx.precise !17
+  %29 = fcmp olt float %18, 0.000000e+00
+  %30 = fsub float -0.000000e+00, %28
+  %31 = select i1 %29, float %30, float %28
+  br label %32
+; <label>:32
+  %33 = phi float [ %31, %25 ], [ 0.000000e+00, %23 ], [ 0.000000e+00, %0 ]
+  %34 = call float @dx.op.unary.f32(i32 6, float %19), !dx.precise !17
+  %35 = fcmp ogt float %34, 0.000000e+00
+  br i1 %35, label %36, label %45
+; <label>:36
+  %37 = call i1 @dx.op.isSpecialFloat.f32(i32 10, float %19)
+  br i1 %37, label %38, label %45
+; <label>:38
+  %39 = call float @dx.op.unary.f32(i32 23, float %34), !dx.precise !17
+  %40 = fmul float %39, 0x3FDAAAAAA0000000
+  %41 = call float @dx.op.unary.f32(i32 21, float %40), !dx.precise !17
+  %42 = fcmp olt float %19, 0.000000e+00
+  %43 = fsub float -0.000000e+00, %41
+  %44 = select i1 %42, float %43, float %41
+  br label %45
 ; <label>:45
-  %46 = call float @dx.op.unary.f32(i32 23, float %43), !dx.precise !17
-  %47 = fmul float %46, 0x3FDAAAAAA0000000
-  %48 = call float @dx.op.unary.f32(i32 21, float %47), !dx.precise !17
-  %49 = fcmp olt float %20, 0.000000e+00
-  %50 = fsub float -0.000000e+00, %48
-  %51 = select i1 %49, float %50, float %48
-  br label %52
-; <label>:52
-  %53 = phi float [ %51, %45 ], [ 0.000000e+00, %41 ]
-  call void @dx.op.storeOutput.f32(i32 5, i32 0, i32 0, i8 0, float %31)
-  call void @dx.op.storeOutput.f32(i32 5, i32 0, i32 0, i8 1, float %42)
-  call void @dx.op.storeOutput.f32(i32 5, i32 0, i32 0, i8 2, float %53)
+  %46 = phi float [ %44, %38 ], [ 0.000000e+00, %36 ], [ 0.000000e+00, %32 ]
+  %47 = call float @dx.op.unary.f32(i32 6, float %20), !dx.precise !17
+  %48 = fcmp ogt float %47, 0.000000e+00
+  br i1 %48, label %49, label %58
+; <label>:49
+  %50 = call i1 @dx.op.isSpecialFloat.f32(i32 10, float %20)
+  br i1 %50, label %51, label %58
+; <label>:51
+  %52 = call float @dx.op.unary.f32(i32 23, float %47), !dx.precise !17
+  %53 = fmul float %52, 0x3FDAAAAAA0000000
+  %54 = call float @dx.op.unary.f32(i32 21, float %53), !dx.precise !17
+  %55 = fcmp olt float %20, 0.000000e+00
+  %56 = fsub float -0.000000e+00, %54
+  %57 = select i1 %55, float %56, float %54
+  br label %58
+; <label>:58
+  %59 = phi float [ %57, %51 ], [ 0.000000e+00, %49 ], [ 0.000000e+00, %45 ]
+  call void @dx.op.storeOutput.f32(i32 5, i32 0, i32 0, i8 0, float %33)
+  call void @dx.op.storeOutput.f32(i32 5, i32 0, i32 0, i8 1, float %46)
+  call void @dx.op.storeOutput.f32(i32 5, i32 0, i32 0, i8 2, float %59)
   call void @dx.op.storeOutput.f32(i32 5, i32 0, i32 0, i8 3, float 1.000000e+00)
   ret void
 }

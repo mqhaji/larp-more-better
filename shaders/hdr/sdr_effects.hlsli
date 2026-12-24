@@ -11,7 +11,7 @@
 
 float larp_sign_pow1(float x, float p) {
   float ax = abs(x);
-  if (ax <= 0.f) return 0.f;
+  if (!(ax > 0.f) || !isfinite(x)) return 0.f;
   float r = pow(ax, p);
   return x < 0.f ? -r : r;
 }

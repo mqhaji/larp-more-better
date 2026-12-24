@@ -531,7 +531,10 @@ fn is_hdr_color_space(color_space: i32) -> bool {
 }
 
 fn edid_peak_from_summary(d: &OutputSummary) -> Option<f32> {
-    (is_hdr_color_space(d.color_space) && d.max_luminance.is_finite() && d.max_luminance > 100.0)
+    (is_hdr_color_space(d.color_space)
+        && d.max_luminance.is_finite()
+        && d.max_luminance > 100.0
+        && d.max_luminance <= 10000.0)
         .then_some(d.max_luminance)
 }
 
@@ -583,7 +586,7 @@ fn active_metadata_primaries() -> [[f64; 2]; 3] {
         1 => PRIMARIES_DCI_P3,
         2 => PRIMARIES_BT2020,
         _ => active_output_snapshot()
-            .and_then(|s| s.clamped_primaries)
+            .and_then(|s| is_hdr_color_space(s.summary.color_space).then_some(s.clamped_primaries).flatten())
             .unwrap_or(PRIMARIES_BT2020),
     }
 }
@@ -1013,6 +1016,9 @@ mod tests {
         let hdr_low = make(DXGI_COLOR_SPACE_RGB_FULL_G2084_NONE_P2020.0, 80.0);
         assert_eq!(edid_peak_from_summary(&hdr_low.summary), None);
         assert!(edid_primaries_from_snapshot(&hdr_low).is_some());
+
+        let hdr_absurd = make(DXGI_COLOR_SPACE_RGB_FULL_G2084_NONE_P2020.0, 65535.0);
+        assert_eq!(edid_peak_from_summary(&hdr_absurd.summary), None);
 
         let hdr_ok = make(DXGI_COLOR_SPACE_RGB_FULL_G2084_NONE_P2020.0, 1000.0);
         assert_eq!(edid_peak_from_summary(&hdr_ok.summary), Some(1000.0));

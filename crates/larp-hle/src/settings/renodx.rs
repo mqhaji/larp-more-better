@@ -61,7 +61,10 @@ pub(super) fn apply_live_kept(s: &State, id: SettingId, v: u16) -> bool {
 }
 
 pub(super) fn reset_pairs() -> Vec<(SettingId, u16)> {
-    let edid_peak_nits = larp_gpu::hdr::edid_peak_nits().unwrap_or(1000.0).round() as u16;
+    let edid_peak_nits = larp_gpu::hdr::edid_peak_nits()
+        .unwrap_or(1000.0)
+        .clamp(48.0, 10000.0)
+        .round() as u16;
     let edid_peak_idx = peak_nits_to_index(f32::from(edid_peak_nits));
     larp_ingame_ui::renodx::RENODX_RESET_IDS
         .iter()

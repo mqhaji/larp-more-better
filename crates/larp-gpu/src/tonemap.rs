@@ -231,7 +231,7 @@ pub fn set_vignette_enabled(on: bool, strength: f32) {
     start();
     VIGNETTE_MASTER_OFF.store(!on, Relaxed);
     if on {
-        let clamped = strength.clamp(0.0, 1.0);
+        let clamped = if strength.is_finite() { strength.clamp(0.0, 1.0) } else { 1.0 };
         put(Field::Vignette, clamped);
         put(Field::VignetteOverride, f32::from((clamped - 1.0).abs() > 0.001));
     } else {
@@ -538,6 +538,10 @@ pub fn ask(field: u8, value: Option<f64>) {
         if i == Field::Vignette as usize {
             let def_vig = f32::from_bits(DEFAULTS[Field::Vignette as usize].load(Relaxed));
             put(Field::VignetteOverride, f32::from((def_vig - 1.0).abs() > 0.001 || VIGNETTE_MASTER_OFF.load(Relaxed)));
+        }
+        if i == Field::GamutTarget as usize {
+            let def_gamut = f32::from_bits(DEFAULTS[Field::GamutTarget as usize].load(Relaxed));
+            crate::hdr::set_gamut_target(def_gamut.round() as u32);
         }
         return;
     };
@@ -967,5 +971,26 @@ mod vignette_tests {
 
         ask(Field::Vignette as u8, None);
         ask(Field::ToneMapper as u8, Some(f64::from(prev_tm)));
+    }
+
+    #[test]
+    fn non_finite_vignette_and_gamut_revert_stay_safe() {
+        use super::{get, set_vignette_enabled};
+
+        let _serial = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
+        set_vignette_enabled(true, f32::NAN);
+        assert!(get(Field::Vignette).is_finite());
+        assert_eq!(get(Field::Vignette), 1.0);
+        set_vignette_enabled(true, f32::INFINITY);
+        assert_eq!(get(Field::Vignette), 1.0);
+        ask(Field::Vignette as u8, None);
+
+        ask(Field::GamutTarget as u8, Some(2.0));
+        assert_eq!(get(Field::GamutTarget), 2.0);
+        ask(Field::GamutTarget as u8, None);
+        assert_eq!(
+            get(Field::GamutTarget),
+            f32::from_bits(super::DEFAULTS[Field::GamutTarget as usize].load(super::Relaxed))
+        );
     }
 }
