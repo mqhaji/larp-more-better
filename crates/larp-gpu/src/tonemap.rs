@@ -174,6 +174,8 @@ fn start() {
         put(Field::Flags, if wanted() { 1.0 } else { 0.0 });
         if manual_peak {
             crate::hdr::set_peak_nits(Some(get(Field::PeakNits)));
+        } else {
+            crate::hdr::set_peak_nits(Some(0.0));
         }
         for (d, v) in DEFAULTS.iter().zip(&VALUES) {
             d.store(v.load(Relaxed), Relaxed);

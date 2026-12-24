@@ -227,6 +227,22 @@ fn set_metadata(swap_chain: &IDXGISwapChain3) -> bool {
     set.is_ok()
 }
 
+fn parse_peak_auto_env(value: Option<&str>) -> Option<bool> {
+    match value?.trim().to_ascii_lowercase().as_str() {
+        "1" | "on" | "true" | "yes" => Some(true),
+        "0" | "off" | "false" | "no" => Some(false),
+        _ => None,
+    }
+}
+
+fn env_peak_override(peak_auto: Option<&str>, peak_nits: Option<&str>) -> Option<f32> {
+    if parse_peak_auto_env(peak_auto) == Some(true) {
+        None
+    } else {
+        parse_peak_env(peak_nits)
+    }
+}
+
 fn parse_peak_env(value: Option<&str>) -> Option<f32> {
     value
         .and_then(|v| v.trim().parse::<f32>().ok())
@@ -653,7 +669,10 @@ pub fn display_info() -> Option<[f32; 3]> {
     let raw = [min, max, max_full];
     let &(peak_env, max_env) = ENV_PEAKS.get_or_init(|| {
         (
-            parse_peak_env(std::env::var("LARP_HDR_PEAK_NITS").ok().as_deref()),
+            env_peak_override(
+                std::env::var("LARP_HDR_PEAK_AUTO").ok().as_deref(),
+                std::env::var("LARP_HDR_PEAK_NITS").ok().as_deref(),
+            ),
             parse_peak_env(std::env::var("LARP_HDR_MAX_NITS").ok().as_deref()),
         )
     });
@@ -881,6 +900,18 @@ mod tests {
         assert_eq!(parse_peak_env(Some("-100")), None);
         assert_eq!(parse_peak_env(Some("NaN")), None);
         assert_eq!(apply_peak_override([0.001, 1000.0, 800.0], Some(400.0)), [0.001, 400.0, 400.0]);
+        // LARP_HDR_PEAK_AUTO=1 suppresses LARP_HDR_PEAK_NITS on boot so EDID 400 nits is preserved.
+        assert_eq!(env_peak_override(Some("1"), Some("1000")), None);
+        assert_eq!(env_peak_override(Some("true"), Some("1000")), None);
+        assert_eq!(env_peak_override(Some("0"), Some("1000")), Some(1000.0));
+        assert_eq!(env_peak_override(None, Some("1000")), Some(1000.0));
+        assert_eq!(
+            apply_peak_override(
+                [0.001, 400.0, 400.0],
+                resolve_peak_override(0, env_peak_override(Some("1"), Some("1000")), None)
+            ),
+            [0.001, 400.0, 400.0]
+        );
     }
 
     #[test]
