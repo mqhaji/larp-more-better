@@ -771,7 +771,10 @@ pub(super) fn apply(s: &mut State, id: SettingId, v: u16) -> Result<Takes, HostE
                 SettingId::RainFix => super::set_rain_fix_enabled(v == value::ON),
                 SettingId::TouchpadMap => crate::modules::gameinput::set_touchpad_map(v == value::ON),
                 SettingId::PadFirstPerson => crate::modules::gameinput::set_pad_first_person(v as u8),
-                SettingId::Vignette if vignette_live() => larp_gpu::tonemap::set_vignette_off(v == value::OFF),
+                SettingId::Vignette if vignette_live() => {
+                    let saved = saved_hdr_vignette_strength(s);
+                    larp_gpu::tonemap::set_vignette_enabled(v == value::ON, saved);
+                }
                 SettingId::HdrPeakAuto => {
                     larp_gpu::tonemap::set_peak_auto(v == value::ON);
                 }
@@ -1150,6 +1153,13 @@ fn boot_from(s: &State) -> Settings {
 
 pub(super) fn vignette_live() -> bool {
     larp_gpu::tonemap::vignette_switchable_at_runtime()
+}
+
+pub(super) fn saved_hdr_vignette_strength(s: &State) -> f32 {
+    opt(s, "hdr_vignette")
+        .ok()
+        .and_then(|o| s.opts[o].written().or_else(|| s.opts[o].running.map(|i| s.opts[o].def.choices[i].value)))
+        .map_or(1.0, |v| (v as f32).clamp(0.0, 1.0))
 }
 
 fn kept_timing(id: SettingId, takes: Takes) -> Takes {

@@ -214,13 +214,20 @@ pub fn vignette_strength() -> f32 {
 
 /// Enables or disables the screen vignette at runtime (SDR and HDR, even with tone mapping off).
 pub fn set_vignette_off(off: bool) {
+    set_vignette_enabled(!off, 1.0);
+}
+
+/// Enables or disables the screen vignette at runtime, restoring `strength` (`0.0..=1.0`)
+/// when re-enabled so RenoDX's Vignette slider is preserved across Graphics toggles.
+pub fn set_vignette_enabled(on: bool, strength: f32) {
     start();
-    if off {
+    if on {
+        let clamped = strength.clamp(0.0, 1.0);
+        put(Field::Vignette, clamped);
+        put(Field::VignetteOverride, f32::from((clamped - 1.0).abs() > 0.001));
+    } else {
         put(Field::Vignette, 0.0);
         put(Field::VignetteOverride, 1.0);
-    } else {
-        put(Field::Vignette, 1.0);
-        put(Field::VignetteOverride, 0.0);
     }
 }
 

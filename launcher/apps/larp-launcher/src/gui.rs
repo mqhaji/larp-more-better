@@ -169,6 +169,7 @@ const CACHE_PORTABLE: u32 = 2049;
 const HOME_DLC_ULTIMATE: u32 = 2050;
 const HOME_DLC_VICE_CITY: u32 = 2051;
 const LARGE_PAGES: u32 = 2052;
+const RESET_RENODX: u32 = 2053;
 const POWER_SETTINGS: u32 = 2054;
 const BEER_RR: u32 = 2055;
 const PAGEFILE: u32 = 2056;
@@ -233,6 +234,7 @@ pub(crate) enum Item {
     Choice(usize, usize),
     Guard(usize),
     MfgUnlocker,
+    ResetRenodx,
 }
 #[derive(Debug, PartialEq)]
 pub enum Action {
@@ -1298,7 +1300,9 @@ impl AppState {
         }
     }
     fn enabled(&self, i: usize) -> bool {
-        self.writable() && !self.overridden(i)
+        self.writable()
+            && !self.overridden(i)
+            && !(ROWS[i].key == "hdr_vignette" && !self.cfg.graphics.vignette)
     }
     fn row_badge(&self, i: usize) -> Option<&'static str> {
         if self.overridden(i) {
@@ -1316,6 +1320,9 @@ impl AppState {
         }
         if !self.cfg.display.hdr {
             return Some("Requires HDR output");
+        }
+        if key == "hdr_vignette" && !self.cfg.graphics.vignette {
+            return Some("Vignette off in Graphics");
         }
         let tm = self.cfg.display.hdr_tonemap.as_str();
         match key {
@@ -1488,6 +1495,9 @@ impl AppState {
                         })
                         .map(|(index, _)| Item::Guard(index)),
                 );
+            }
+            if query.is_empty() && section == Section::Display {
+                out.push(Item::ResetRenodx);
             }
         }
         out
@@ -3133,6 +3143,36 @@ impl AppState {
                 self.raw_tweaks = !self.raw_tweaks;
                 self.focus = RAW_TOGGLE;
             }
+            RESET_RENODX => {
+                ensure!(self.writable(), "Read only");
+                self.save_now("RenoDX settings reset to defaults", |c| {
+                    let def = larp_settings::lmb_config::DisplayConfig::default();
+                    c.display.hdr_tonemap = def.hdr_tonemap;
+                    c.display.hdr_peak_auto = def.hdr_peak_auto;
+                    c.display.hdr_peak_nits = def.hdr_peak_nits;
+                    c.display.hdr_paper_white = def.hdr_paper_white;
+                    c.display.hdr_ui_nits = def.hdr_ui_nits;
+                    c.display.hdr_gamut_target = def.hdr_gamut_target;
+                    c.display.hdr_exposure = def.hdr_exposure;
+                    c.display.hdr_highlights = def.hdr_highlights;
+                    c.display.hdr_shadows = def.hdr_shadows;
+                    c.display.hdr_contrast = def.hdr_contrast;
+                    c.display.hdr_saturation = def.hdr_saturation;
+                    c.display.hdr_blowout = def.hdr_blowout;
+                    c.display.hdr_black_floor = def.hdr_black_floor;
+                    c.display.hdr_grade_strength = def.hdr_grade_strength;
+                    c.display.hdr_scotopic_shift = def.hdr_scotopic_shift;
+                    c.display.hdr_local_exposure_shadow = def.hdr_local_exposure_shadow;
+                    c.display.hdr_local_exposure_highlight = def.hdr_local_exposure_highlight;
+                    c.display.hdr_local_exposure_detail = def.hdr_local_exposure_detail;
+                    c.display.hdr_bloom = def.hdr_bloom;
+                    c.display.hdr_lens_flares = def.hdr_lens_flares;
+                    c.display.hdr_dynamic_gradient = def.hdr_dynamic_gradient;
+                    c.display.hdr_vignette = def.hdr_vignette;
+                    Ok(())
+                })?;
+                self.focus = RESET_RENODX;
+            }
             CHOICE..TEMPLATE => {
                 let row = self.open_choice.context("Setting unavailable")?;
                 let value = self
@@ -3696,6 +3736,7 @@ impl AppState {
             .filter_map(|item| match item {
                 Item::Row(i) => Some(ROW + *i as u32),
                 Item::Head(Section::Raw) => Some(RAW_TOGGLE),
+                Item::ResetRenodx if self.writable() => Some(RESET_RENODX),
                 Item::Preset(i) => Some(TEMPLATE + *i as u32),
                 Item::Choice(_, j) => Some(CHOICE + *j as u32),
                 Item::Guard(i) if self.writable() && !self.guardrails[*i].fixes.is_empty() => {
@@ -3711,7 +3752,7 @@ impl AppState {
                         MFG_DOWNLOAD
                     },
                 ),
-                Item::Guard(_) | Item::Head(_) | Item::Subhead(_) | Item::MfgUnlocker => None,
+                Item::Guard(_) | Item::Head(_) | Item::Subhead(_) | Item::MfgUnlocker | Item::ResetRenodx => None,
             })
             .collect();
         let Some(at) = ids.iter().position(|id| *id == self.focus) else {

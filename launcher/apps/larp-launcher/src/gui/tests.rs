@@ -1383,7 +1383,7 @@ fn disabled_row_click_only_focuses_and_stale_frame_is_rejected() -> Result<()> {
     let mut a = app(d.path())?;
     a.save_now("HDR override", |c| {
         c.overrides
-            .insert("LARP_HDR_PAPER_WHITE".into(), "203".into());
+            .insert("LARP_HDR_GAME_NITS".into(), "203".into());
         Ok(())
     })?;
     click(&mut a, NAV + 2)?;
@@ -2011,13 +2011,17 @@ fn hdr_defaults_photopic_auto_peak_and_203_nits() -> Result<()> {
 
     // Legacy "game" value also renders cleanly as Vanilla (Game).
     a.cfg.display.hdr_tonemap = "game".into();
+    a.recheck();
     assert_eq!(a.value_label(key("hdr_tonemap")), "Vanilla (Game)");
 
-    // Enable HDR, step peak up to 1001 and back down to 1000, save, and verify round-trip.
+    // Enable HDR, disable auto peak, step peak up to 1001 and back down to 1000, re-enable auto peak, save, and verify round-trip.
     a.cfg.display.hdr_tonemap = "photopic_drt".into();
+    a.recheck();
     a.goto(Page::Display);
     show(&mut a, "hdr")?;
     click(&mut a, row_id("hdr"))?;
+    show(&mut a, "hdr_peak_auto")?;
+    click(&mut a, row_id("hdr_peak_auto"))?;
     show(&mut a, "hdr_peak_nits")?;
     a.activate(row_id("hdr_peak_nits"), 1, None)?;
     assert_eq!(a.cfg.display.hdr_peak_nits, 1001);
@@ -2025,6 +2029,8 @@ fn hdr_defaults_photopic_auto_peak_and_203_nits() -> Result<()> {
     a.activate(row_id("hdr_peak_nits"), -1, None)?;
     assert_eq!(a.cfg.display.hdr_peak_nits, 1000);
     assert_eq!(a.value_label(key("hdr_peak_nits")), "1000 nits");
+    show(&mut a, "hdr_peak_auto")?;
+    click(&mut a, row_id("hdr_peak_auto"))?;
     a.flush()?;
     let disk = saved(&a)?;
     assert_eq!(disk.display.hdr_peak_nits, 1000);
@@ -2739,5 +2745,50 @@ fn large_pages_ui_renders_active_button_and_post_uac_states() -> Result<()> {
             "GrantedRebootAndRunAsAdmin must replace button with non-looping admin notice on {page:?}"
         );
     }
+    Ok(())
+}
+
+#[test]
+fn renodx_vignette_tracks_graphics_vignette_and_reset_renodx_restores_defaults() -> Result<()> {
+    let d = tempfile::tempdir()?;
+    let mut a = app(d.path())?;
+    a.save_now("Tune display and RenoDX", |c| {
+        c.display.hdr = true;
+        c.display.vsync = true;
+        c.display.hdr_tonemap = "psychov".into();
+        c.display.hdr_peak_auto = false;
+        c.display.hdr_peak_nits = 1600;
+        c.display.hdr_exposure = 135;
+        c.display.hdr_saturation = 72;
+        c.display.hdr_vignette = 40;
+        c.graphics.vignette = false;
+        Ok(())
+    })?;
+    click(&mut a, NAV + 2)?; // Display & HDR
+
+    // With Graphics -> Vignette off, RenoDX Vignette is disabled with a clear badge.
+    let vig_idx = key("hdr_vignette");
+    assert!(!a.enabled(vig_idx));
+    assert_eq!(a.row_badge(vig_idx), Some("Vignette off in Graphics"));
+
+    // Turning Graphics -> Vignette back on re-enables RenoDX Vignette.
+    a.save_now("Vignette on", |c| {
+        c.graphics.vignette = true;
+        Ok(())
+    })?;
+    assert!(a.enabled(vig_idx));
+    assert_eq!(a.row_badge(vig_idx), None);
+
+    // Reset RenoDX Settings resets all RenoDX values without touching HDR Output or VSync.
+    a.activate(RESET_RENODX, 1, None)?;
+    let def = larp_settings::lmb_config::DisplayConfig::default();
+    assert!(a.cfg.display.hdr);
+    assert!(a.cfg.display.vsync);
+    assert_eq!(a.cfg.display.hdr_tonemap, def.hdr_tonemap);
+    assert_eq!(a.cfg.display.hdr_peak_auto, def.hdr_peak_auto);
+    assert_eq!(a.cfg.display.hdr_peak_nits, def.hdr_peak_nits);
+    assert_eq!(a.cfg.display.hdr_exposure, def.hdr_exposure);
+    assert_eq!(a.cfg.display.hdr_saturation, def.hdr_saturation);
+    assert_eq!(a.cfg.display.hdr_vignette, def.hdr_vignette);
     Ok(())
 }

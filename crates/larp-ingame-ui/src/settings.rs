@@ -3059,6 +3059,9 @@ pub fn row_disabled_reason(settings: &Settings, id: SettingId) -> Option<&'stati
         {
             Some("PhotopicDRT only")
         }
+        SettingId::HdrVignette if settings.known(SettingId::Vignette) == Some(value::OFF) => {
+            Some("Vignette off in Graphics")
+        }
         _ => None,
     }
 }
@@ -3688,6 +3691,17 @@ mod tests {
         let sdr = with_tm(4);
         assert_eq!(row_disabled_reason(&sdr, SettingId::HdrPaperWhite), None);
         assert_eq!(row_disabled_reason(&sdr, SettingId::HdrPeak), Some("HDR mapper only"));
+
+        // RenoDX Vignette is only available when Graphics -> Vignette is On.
+        let vig_off = photopic.with(SettingId::Vignette, value::OFF);
+        assert_eq!(
+            row_disabled_reason(&vig_off, SettingId::HdrVignette),
+            Some("Vignette off in Graphics")
+        );
+        assert_eq!(
+            row_disabled_reason(&vig_off.with(SettingId::Vignette, value::ON), SettingId::HdrVignette),
+            None
+        );
     }
 
     #[test]

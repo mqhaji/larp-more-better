@@ -970,7 +970,7 @@ impl AppState {
     }
     fn item_height(item: Item) -> f32 {
         match item {
-            Item::Head(_) | Item::Subhead(_) => HEAD_H,
+            Item::Head(_) | Item::Subhead(_) | Item::ResetRenodx => HEAD_H,
             Item::Row(_) | Item::MfgUnlocker => ROW_STRIDE,
             Item::Guard(_) => GUARD_H,
             Item::Preset(_) | Item::Choice(..) => OPTION_H,
@@ -1048,6 +1048,7 @@ impl AppState {
                 let id = match item {
                     Item::Row(i) => ROW + *i as u32,
                     Item::Head(Section::Raw) => RAW_TOGGLE,
+                    Item::ResetRenodx => RESET_RENODX,
                     Item::Preset(i) => TEMPLATE + *i as u32,
                     Item::Choice(_, j) => CHOICE + *j as u32,
                     Item::Guard(i) => GUARD + *i as u32 * 4,
@@ -1129,6 +1130,15 @@ impl AppState {
                     }
                     Item::Guard(i) => self.setting_guard(p, x, top, i),
                     Item::MfgUnlocker => self.mfg_controls(p, x + LIST_X, top),
+                    Item::ResetRenodx => {
+                        self.button(
+                            p,
+                            RESET_RENODX,
+                            Rect::new(x + LIST_X, top + 6., LIST_W, HEAD_H - 10.),
+                            "Reset RenoDX Settings",
+                            false,
+                        );
+                    }
                 }
             }
             top += hh;
@@ -1236,11 +1246,19 @@ impl AppState {
             Kind::Slider { min, max, .. } => {
                 let raw = row.value(&self.settings);
                 let v = raw.parse::<i64>().unwrap_or(min);
+                let def = row.default().parse::<i64>().unwrap_or(v);
+                let span = (max - min).max(1) as f32;
                 let track = Rect::new(r.right() - 330., r.y + 27., 200., 6.);
-                let f = ((v - min) as f32 / (max - min).max(1) as f32).clamp(0., 1.);
+                let f = ((v - min) as f32 / span).clamp(0., 1.);
+                let d = ((def - min) as f32 / span).clamp(0., 1.);
                 p.hit(id, Part::Row, r);
                 p.rect(track, LINE, 3.);
                 p.rect(Rect::new(track.x, track.y, track.w * f, 6.), CYAN, 3.);
+                p.rect(
+                    Rect::new(track.x + track.w * d - 1., r.y + 22., 2., 16.),
+                    SUB.alpha(0.65),
+                    1.,
+                );
                 p.rect(
                     Rect::new(track.x + track.w * f - 9., r.y + 21., 18., 18.),
                     WHITE,
@@ -1252,7 +1270,7 @@ impl AppState {
                     r.right() - 20.,
                     r.y + 37.,
                     ty(16.),
-                    WHITE,
+                    if v != def { CYAN } else { WHITE },
                     true,
                 );
             }
