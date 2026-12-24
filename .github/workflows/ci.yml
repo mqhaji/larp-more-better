@@ -1,0 +1,118 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
+  pull_request:
+    branches:
+      - main
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  engine-tests:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install Rust toolchain
+        run: |
+          rustup show
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Cache Cargo dependencies and build artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: "ci-engine"
+
+      - name: Configure LLVM and Opus include flags
+        run: |
+          $llvmBin = 'C:\Program Files\LLVM\bin'
+          if (Test-Path (Join-Path $llvmBin 'clang-cl.exe')) {
+            $llvmBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          }
+          $ws = $env:GITHUB_WORKSPACE.Replace('\', '/')
+          $cflags = @(
+            "-I$ws/third-party/opus-1.5.2/celt",
+            "-I$ws/third-party/opus-1.5.2/include",
+            "-I$ws/third-party/opus-1.5.2",
+            "-I$ws/third-party/opus-1.5.2/silk",
+            "-I$ws/third-party/opus-1.5.2/silk/float",
+            "-I$ws/third-party/opus-1.5.2/src"
+          ) -join ' '
+          "CFLAGS=$cflags" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Verify mirrored settings registry parity
+        run: |
+          $h1 = (Get-FileHash -Algorithm SHA256 'crates/larp-settings-core/src/registry.rs').Hash
+          $h2 = (Get-FileHash -Algorithm SHA256 'launcher/crates/larp-settings-core/src/registry.rs').Hash
+          if ($h1 -ne $h2) {
+            throw "registry.rs mismatch between engine ($h1) and launcher ($h2)"
+          }
+
+      - name: Run engine verification tests
+        run: |
+          cargo test --locked -p larp-shader --lib emit::join::tests::join_ir_files_are_up_to_date_with_hlsl_sources
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo test --locked -p larp-shader --lib scoped_gates
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo test --locked -p larp-shader --lib mode_tags_are_distinct
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo test --locked -p larp-shader --test composite_sources
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo test --locked -p larp-shader --test sources -- every_source_file_sits_in_exactly_one_list
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo test --locked -p larp-gpu --lib tonemap::
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo test --locked -p larp-gpu --lib hdr::
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo test --locked -p larp-settings-core
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo test --locked -p larp-ingame-ui
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+  launcher-tests:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install Rust toolchain
+        run: |
+          rustup show
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Cache Cargo dependencies and build artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: "ci-launcher"
+          workspaces: "launcher"
+
+      - name: Run launcher verification tests
+        run: |
+          cargo test --locked --manifest-path launcher/Cargo.toml -p larp-settings-core
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo test --locked --manifest-path launcher/Cargo.toml -p larp-settings
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo test --locked --manifest-path launcher/Cargo.toml -p larp-launcher hdr_defaults_photopic_auto_peak_and_203_nits
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

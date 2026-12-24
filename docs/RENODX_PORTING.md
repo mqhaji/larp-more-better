@@ -26,6 +26,7 @@ These files and directories are completely owned by the RenoDX integration and c
 - `crates/larp-hle/src/settings/renodx.rs`
 - `launcher/apps/larp-launcher/src/gui/renodx.rs`
 - `docs/RENODX_PORTING.md`
+- `.github/workflows/ci.yml`
 - `.github/workflows/release.yml`
 
 ### Thin Hooks to Re-Apply on Upstream Updates
