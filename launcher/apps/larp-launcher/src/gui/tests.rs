@@ -2792,3 +2792,57 @@ fn renodx_vignette_tracks_graphics_vignette_and_reset_renodx_restores_defaults()
     assert_eq!(a.cfg.display.hdr_vignette, def.hdr_vignette);
     Ok(())
 }
+
+#[test]
+fn launcher_slider_supports_drag_scrub_and_per_slider_reset() -> Result<()> {
+    let d = tempfile::tempdir()?;
+    let mut a = app(d.path())?;
+    a.save_now("Enable HDR", |c| {
+        c.display.hdr = true;
+        Ok(())
+    })?;
+    click(&mut a, NAV + 2)?; // Display & HDR
+    show(&mut a, "hdr_exposure")?;
+    let id = row_id("hdr_exposure");
+    let track = a
+        .hits
+        .iter()
+        .find(|h| h.node == id && h.part == Part::SliderTrack)
+        .context("hdr_exposure slider track")?
+        .rect;
+
+    // Click-and-drag across the track updates live on Down + Move and finishes cleanly on Up.
+    let y = track.y + track.h / 2.;
+    a.input(Input::Down(track.x + track.w * 0.75, y))?;
+    assert_eq!(a.cfg.display.hdr_exposure, 150);
+    a.input(Input::Move(track.x + track.w, y + 40.))?;
+    assert_eq!(a.cfg.display.hdr_exposure, 200);
+    a.input(Input::Up(track.x + track.w, y + 40.))?;
+    assert_eq!(a.cfg.display.hdr_exposure, 200);
+
+    // Right-click resets the hovered slider to its neutral default.
+    a.input(Input::RightClick(track.x + 10., y))?;
+    assert_eq!(a.cfg.display.hdr_exposure, 100);
+
+    // Delete key resets the focused slider to its default.
+    a.activate(id, 1, None)?;
+    assert_ne!(a.cfg.display.hdr_exposure, 100);
+    a.focus = id;
+    a.input(Input::Key(46))?;
+    assert_eq!(a.cfg.display.hdr_exposure, 100);
+
+    // Backspace key also resets the focused slider when not typing/searching.
+    a.activate(id, -1, None)?;
+    assert_ne!(a.cfg.display.hdr_exposure, 100);
+    a.focus = id;
+    a.input(Input::Key(8))?;
+    assert_eq!(a.cfg.display.hdr_exposure, 100);
+
+    // Gamepad X button resets the focused slider on settings tabs.
+    a.activate(id, 1, None)?;
+    assert_ne!(a.cfg.display.hdr_exposure, 100);
+    a.focus = id;
+    a.input(Input::Pad(16384))?;
+    assert_eq!(a.cfg.display.hdr_exposure, 100);
+    Ok(())
+}

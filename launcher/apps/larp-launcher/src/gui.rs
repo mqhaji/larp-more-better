@@ -263,6 +263,7 @@ pub enum Input {
     Move(f32, f32),
     Down(f32, f32),
     Up(f32, f32),
+    RightClick(f32, f32),
     Wheel(f32),
     Key(u32),
     Char(char),
@@ -391,6 +392,7 @@ pub struct AppState {
     page: Page,
     focus: u32,
     down: Option<(u32, Part)>,
+    slider_drag: Option<(u32, Rect)>,
     hover: Option<u32>,
     pointer: Option<(f32, f32)>,
     mode: InputMode,
@@ -620,6 +622,7 @@ impl AppState {
             page: Page::Home,
             focus: PLAY,
             down: None,
+            slider_drag: None,
             hover: None,
             pointer: None,
             mode: InputMode::Pointer,
@@ -1568,7 +1571,11 @@ impl AppState {
                 } else {
                     value
                 };
-                self.set_row(i, &value.to_string())
+                let next = value.to_string();
+                if fraction.is_some() && next == row.value(&self.settings) {
+                    return Ok(());
+                }
+                self.set_row(i, &next)
             }
             Kind::Text => {
                 self.typing = Some((i, current));
@@ -1659,6 +1666,7 @@ impl AppState {
         self.scroll = 0.;
         self.springs.remove(&902);
         self.down = None;
+        self.slider_drag = None;
         self.mask = 0;
         self.focus = match page {
             Page::Home | Page::Setup(3) => PLAY,
@@ -3638,8 +3646,24 @@ impl AppState {
             }
             self.hover = None
         } else {
-            self.down = None
+            self.down = None;
+            self.slider_drag = None;
         }
+    }
+    fn reset_slider_row(&mut self, node: u32) -> Result<Action> {
+        if !(ROW..TITLE).contains(&node) {
+            return Ok(Action::None);
+        }
+        let i = (node - ROW) as usize;
+        if i >= ROWS.len() || !matches!(ROWS[i].kind, Kind::Slider { .. }) || !self.enabled(i) {
+            return Ok(Action::None);
+        }
+        let def = ROWS[i].default();
+        if ROWS[i].value(&self.settings) != def {
+            self.set_row(i, def)?;
+            self.toast(format!("{} reset to default", ROWS[i].title), None);
+        }
+        Ok(Action::None)
     }
     pub fn prepare_close(&mut self) {
         if let Err(e) = self.commit_edits(false).and_then(|_| self.flush()) {
@@ -3792,7 +3816,9 @@ impl AppState {
             self.wheel(notches);
             return Ok(Action::None);
         }
-        if let Input::Move(x, y) | Input::Down(x, y) | Input::Up(x, y) = input {
+        if let Input::Move(x, y) | Input::Down(x, y) | Input::Up(x, y) | Input::RightClick(x, y) =
+            input
+        {
             let prev = self.pointer.replace((x, y));
             if matches!(input, Input::Move(..))
                 && (prev == Some((x, y)) || (prev.is_none() && self.mode != InputMode::Pointer))
@@ -3801,7 +3827,9 @@ impl AppState {
             }
         }
         let mode = match input {
-            Input::Move(..) | Input::Down(..) | Input::Up(..) => InputMode::Pointer,
+            Input::Move(..) | Input::Down(..) | Input::Up(..) | Input::RightClick(..) => {
+                InputMode::Pointer
+            }
             Input::Pad(_) => InputMode::Gamepad,
             _ => InputMode::Keyboard,
         };
@@ -3811,13 +3839,19 @@ impl AppState {
             self.mode = mode;
         }
         let hit = |x, y| self.hits.test(x, y, self.displayed, self.mask);
-        if let Input::Down(x, y) | Input::Up(x, y) = input {
+        if let Input::Down(x, y) | Input::Up(x, y) | Input::RightClick(x, y) = input {
             self.hover = hit(x, y).map(|h| h.node);
         }
         let typing_id = self.typing.as_ref().map(|(i, _)| ROW + *i as u32);
         let key = match input {
             Input::Wheel(_) | Input::DropFiles(_) => return Ok(Action::None),
             Input::Move(x, y) => {
+                if let Some((node, rect)) = self.slider_drag {
+                    self.focus = node;
+                    self.hover = Some(node);
+                    let frac = ((x - rect.x) / rect.w).clamp(0., 1.);
+                    return self.activate(node, 1, Some(frac));
+                }
                 self.hover = hit(x, y).map(|h| h.node);
                 if let Some(h) = hit(x, y) {
                     self.focus = h.node;
@@ -3825,10 +3859,40 @@ impl AppState {
                 return Ok(Action::None);
             }
             Input::Down(x, y) => {
-                self.down = hit(x, y).map(|h| (h.node, h.part));
+                let h = hit(x, y);
+                self.down = h.map(|h| (h.node, h.part));
+                if let Some(h) = h
+                    && h.part == Part::SliderTrack
+                {
+                    if typing_id.is_some() && Some(h.node) != typing_id {
+                        self.commit_edits(false)?;
+                    }
+                    if self.search_focused {
+                        self.search_focused = false;
+                    }
+                    self.focus = h.node;
+                    self.slider_drag = Some((h.node, h.rect));
+                    let frac = ((x - h.rect.x) / h.rect.w).clamp(0., 1.);
+                    return self.activate(h.node, 1, Some(frac));
+                }
+                return Ok(Action::None);
+            }
+            Input::RightClick(x, y) => {
+                if let Some(h) = hit(x, y)
+                    && h.part != Part::Label
+                {
+                    self.focus = h.node;
+                    return self.reset_slider_row(h.node);
+                }
                 return Ok(Action::None);
             }
             Input::Up(x, y) => {
+                if let Some((node, rect)) = self.slider_drag.take() {
+                    self.down = None;
+                    self.focus = node;
+                    let frac = ((x - rect.x) / rect.w).clamp(0., 1.);
+                    return self.activate(node, 1, Some(frac));
+                }
                 let h = hit(x, y);
                 let pressed = h.filter(|h| Some((h.node, h.part)) == self.down.take());
                 if typing_id.is_some() && pressed.is_none_or(|h| Some(h.node) != typing_id) {
@@ -3952,6 +4016,9 @@ impl AppState {
                     }
                     return self.activate(MOD_OPEN_ROOT, 1, None);
                 }
+                16384 if self.page.list() && self.launch.is_none() => {
+                    return self.reset_slider_row(self.focus);
+                }
                 _ => 0,
             },
             Input::Key(k) => k,
@@ -4032,6 +4099,9 @@ impl AppState {
             return Ok(Action::None);
         }
         let i = ids.iter().position(|v| *v == self.focus);
+        if i.is_some() && matches!(key, 8 | 46) {
+            return self.reset_slider_row(self.focus);
+        }
         if i.is_some()
             && (key == 13
                 || key == 32

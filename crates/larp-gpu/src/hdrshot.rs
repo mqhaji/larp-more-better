@@ -1,24 +1,22 @@
-//! HDR screenshots for the launcher's HDR calibration (F11 in play): the scene before the tone mapping,
-//! saved so that the launcher can tone map it again with any calibration, live, as the game would.
+//! HDR screenshots and HUD-less captures (F11 / F12 in play):
 //!
-//! The tone mapping's replacement (`7c649c422f6208e4.pixel.hdr.hlsl`) draws, while a shot is taken, the
-//! scene it would tone map instead of its picture: tone mapper 10 the ungraded scene, 11 the scene through
-//! the game's own grade (the two the grade strength blends), each times [`SCALE`] nits, with a marker in
-//! the top left corner so the frame that shows it is known. The picture before the interface planes (the
-//! HUD-less one) is read back at the present, decoded (PQ, BT.2020) to the tone mapping's own units (AP1,
-//! 1.0 the paper white) and, both read, saved as `<LARP_HDR_SHOTS>\hdr-<unix seconds>.lhdr`:
+//! When a calibration shot is requested, the native HDR output join pass (`shaders/hdr/join.hlsl`,
+//! linked via `crates/larp-shader/src/emit/hdr_join.rs`) can draw the pre-tonemap scene instead of
+//! its display output: tone mapper `10` writes the ungraded scene and `11` writes the graded scene,
+//! each scaled by [`SCALE`] nits with a corner marker so the captured frame is identified. The
+//! HUD-less render target is read back at present, decoded (PQ, BT.2020) into AP1 linear units
+//! (`1.0` = diffuse white), and saved as `<LARP_HDR_SHOTS>\hdr-<unix seconds>.lhdr`:
 //!
-//! - `LHDR` and the version (u32, 1), the width and height (u32), the paper white and peak in nits at the
-//!   shot (f32, as the settings stood);
+//! - `LHDR` and the version (u32, 1), the width and height (u32), the diffuse white and peak in nits
+//!   at the shot (f32, as the settings stood);
 //! - the ungraded scene, then the graded one: width x height x RGB, half floats, rows top first.
 //!
-//! The two marked frames flash on the screen. Only where the tone mapping runs (HDR on, the tone mapper
-//! not off, at the start) and the picture is HDR10.
+//! The two marked frames flash on the screen only when HDR10 output is active.
 //!
-//! Before them, the same press saves the frame as it is shown (the HUD in it, the tone mapping as set) to
-//! `LARP_SCREENSHOTS` as `larp <date> <time>`: in HDR a `.jxr` (JPEG XR, scRGB half floats, as Windows'
-//! Game Bar saves HDR captures: Photos, browsers and editors show it in HDR) and a `.png` tone mapped to SDR
-//! beside it; in SDR the `.png` alone.
+//! Alongside them, screenshot capture saves the presented frame to `LARP_SCREENSHOTS` as
+//! `larp <date> <time>`: in HDR a `.jxr` (JPEG XR, scRGB half floats, matching Windows Game Bar HDR
+//! captures so Photos, browsers, and editors show it in HDR) and an SDR-tonemapped `.png` beside
+//! it; in SDR the `.png` alone.
 
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicU32, AtomicU8, Ordering::Relaxed};
@@ -517,7 +515,7 @@ fn hdr10_nits(word: u32) -> [f32; 3] {
 }
 
 /// Linear BT.709 nits tone mapped to 8-bit sRGB: the brightest channel through an extended Reinhard,
-/// paper white at half and `white_ratio` (peak over paper) at white, the hue kept.
+/// diffuse white at half and `white_ratio` (peak over diffuse white) at white, the hue kept.
 fn sdr_from_nits(n: [f32; 3], paper: f32, white_ratio: f32) -> [u8; 3] {
     let m = n.iter().fold(0.0f32, |a, &b| a.max(b)) / paper;
     let k = if m > 1e-6 { (m * (1.0 + m / (white_ratio * white_ratio)) / (1.0 + m)) / m } else { 0.0 };
@@ -652,7 +650,7 @@ pub(crate) fn take_final(buffer: &ID3D12Resource, footprint: &D3D12_PLACED_SUBRE
             return;
         }
         // HDR10: PQ BT.2020 to linear BT.709 nits; scRGB (1.0 = 80 nits) for the JPEG XR, and an SDR picture
-        // (the brightest channel through an extended Reinhard: paper white at half, the peak at white, hue kept).
+        // (the brightest channel through an extended Reinhard: diffuse white at half, the peak at white, hue kept).
         let wr = peak / paper;
         let mut scrgb = Vec::with_capacity(w * h * 8);
         for y in 0..h {

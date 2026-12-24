@@ -396,13 +396,13 @@ unsafe extern "system" fn proc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) -> LR
                 }
                 LRESULT(0)
             }
-            WM_KEYDOWN if matches!(w.0, 8 | 9 | 13 | 27 | 32 | 37..=40) => {
-                if !matches!(w.0, 13 | 32) || l.0 & (1 << 30) == 0 {
+            WM_KEYDOWN if matches!(w.0, 8 | 9 | 13 | 27 | 32 | 37..=40 | 46) => {
+                if !matches!(w.0, 13 | 32 | 46) || l.0 & (1 << 30) == 0 {
                     send(Event::Input(Input::Key(w.0 as u32)));
                 }
                 LRESULT(0)
             }
-            WM_MOUSEMOVE | WM_LBUTTONDOWN | WM_LBUTTONUP => {
+            WM_MOUSEMOVE | WM_LBUTTONDOWN | WM_LBUTTONUP | WM_RBUTTONUP => {
                 let x = l.0 as i16 as f32;
                 let y = (l.0 >> 16) as i16 as f32;
                 match msg {
@@ -418,6 +418,9 @@ unsafe extern "system" fn proc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) -> LR
                     WM_LBUTTONDOWN => {
                         SetCapture(hwnd);
                         send(Event::Input(Input::Down(x, y)));
+                    }
+                    WM_RBUTTONUP => {
+                        send(Event::Input(Input::RightClick(x, y)));
                     }
                     _ => {
                         send(Event::Input(Input::Up(x, y)));

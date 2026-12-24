@@ -37,7 +37,7 @@ cbuffer LarpHdrConfig : register(b13, space50) {
   float larp_gamut_to_xyz_20;       // 22
   float larp_gamut_to_xyz_21;       // 23
   // Row 6
-  float larp_dither;                // 24: Output PQ dither (read by lower.rs row 6 .x)
+  float larp_reserved_24;           // 24: Reserved (kept at 0.0 for CBV layout compatibility)
   float larp_vignette_override;     // 25: Vignette override flag (read by lower.rs row 6 .y)
   float larp_gamut_to_xyz_22;       // 26
   float larp_scotopic_shift;        // 27: Dark-area scotopic shift strength (neutral 1)

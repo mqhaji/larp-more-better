@@ -61,7 +61,7 @@ pub enum Field {
     GamutToXyz20 = 22,
     GamutToXyz21 = 23,
     /// Reserved slot (kept at 0.0 for CBV layout compatibility).
-    Dither = 24,
+    Reserved24 = 24,
     VignetteOverride = 25,
     GamutToXyz22 = 26,
     /// Dark-area scotopic blue shift strength (`LARP_HDR_SCOTOPIC_SHIFT`, default 1.0).
@@ -170,7 +170,7 @@ fn start() {
         let vignette_off = vignette_off();
         put(Field::VignetteOverride, f32::from(vignette_off));
         put(Field::Vignette, initial_vignette(vignette_off, env_f32("LARP_HDR_VIGNETTE")));
-        put(Field::Dither, 0.0);
+        put(Field::Reserved24, 0.0);
         put(Field::Flags, if wanted() { 1.0 } else { 0.0 });
         if manual_peak {
             crate::hdr::set_peak_nits(Some(get(Field::PeakNits)));
@@ -394,7 +394,7 @@ pub fn set(field: Field, value: f32) {
     start();
     match field {
         Field::HeapViewSlot
-        | Field::Dither
+        | Field::Reserved24
         | Field::GamutToXyz00
         | Field::GamutToXyz01
         | Field::GamutToXyz02
@@ -436,7 +436,7 @@ pub fn ask(field: u8, value: Option<f64>) {
     let i = usize::from(field);
     if i > Field::LocalExposureDetailContrast as usize
         || i == Field::HeapViewSlot as usize
-        || i == Field::Dither as usize
+        || i == Field::Reserved24 as usize
         || i == Field::VignetteOverride as usize
         || (Field::GamutToXyz00 as usize..=Field::GamutToXyz21 as usize).contains(&i)
         || i == Field::GamutToXyz22 as usize
@@ -630,7 +630,7 @@ mod tests {
         assert_eq!(Field::Vignette as usize, 14);
         assert_eq!(Field::Flags as usize, 15);
         assert_eq!(Field::GamutToXyz00 as usize, 16);
-        assert_eq!(Field::Dither as usize, 24);
+        assert_eq!(Field::Reserved24 as usize, 24);
         assert_eq!(Field::VignetteOverride as usize, 25);
         assert_eq!(Field::GamutToXyz22 as usize, 26);
         assert_eq!(Field::ScotopicShift as usize, 27);

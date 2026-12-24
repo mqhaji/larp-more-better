@@ -1264,7 +1264,11 @@ impl AppState {
                     WHITE,
                     9.,
                 );
-                p.hit(id, Part::SliderTrack, track);
+                p.hit(
+                    id,
+                    Part::SliderTrack,
+                    Rect::new(track.x, r.y + 14., track.w, 32.),
+                );
                 p.text_right(
                     &row.label(&raw),
                     r.right() - 20.,
