@@ -331,6 +331,7 @@ pub struct OverlayShell {
     tab_pos: Anim,
     focus: usize,
     focus_y: Anim,
+    row_scroll: Anim,
     hint: Toast,
     notice: Toast,
     hint_shown: bool,
@@ -350,6 +351,8 @@ pub struct OverlayShell {
     last_spec: Option<OutputSpec>,
     presented: Option<Presented>,
     hover: Option<usize>,
+    hover_node: Option<u32>,
+    last_pointer: Option<(f32, f32)>,
     slider_drag: Option<SliderDrag>,
     pending_persist: Option<(SettingId, u16, f64)>,
     focus_visible: bool,
@@ -410,6 +413,7 @@ impl OverlayShell {
             tab_pos: Anim::unit(0.0, SPRING_FOCUS, t),
             focus: 0,
             focus_y: Anim::px(0.0, SPRING_FOCUS, t),
+            row_scroll: Anim::px(0.0, SPRING_FOCUS, t),
             hint: Toast::new(t),
             notice: Toast::new(t),
             hint_shown: false,
@@ -429,6 +433,8 @@ impl OverlayShell {
             last_spec: None,
             presented: None,
             hover: None,
+            hover_node: None,
+            last_pointer: None,
             slider_drag: None,
             pending_persist: None,
             focus_visible: true,
@@ -508,6 +514,8 @@ impl OverlayShell {
     /// Hands every held key, button and pointer press back to the game.
     pub fn release_input(&mut self) -> Replays {
         self.hover = None;
+        self.hover_node = None;
+        self.last_pointer = None;
         self.input.release_all()
     }
 
@@ -653,6 +661,13 @@ impl OverlayShell {
 
     pub fn presented(&mut self, stamp: Stamp, drawn_mask: u32) {
         self.presented = Some(Presented { stamp, drawn_mask });
+        if self.sheet_open
+            && !self.focus_visible
+            && self.slider_drag.is_none()
+            && let Some((x, y)) = self.last_pointer
+        {
+            self.hover_at(x, y);
+        }
     }
 
     pub fn input(&self) -> &InputController {
@@ -668,6 +683,7 @@ impl OverlayShell {
     fn relayout(&mut self) {
         self.layout += 1;
         self.hover = None;
+        self.hover_node = None;
     }
 
     fn reduce_motion(&self) -> bool {
@@ -697,6 +713,9 @@ impl OverlayShell {
         let (routed, actions) = self.input.route(ev, ctx);
         if ev.kind == InputKind::FocusLost {
             self.slider_drag = None;
+            self.hover = None;
+            self.hover_node = None;
+            self.last_pointer = None;
             self.flush_pending_persist(t, host);
             self.close_sheet(t);
         }
@@ -782,6 +801,7 @@ impl OverlayShell {
         self.relayout();
         self.sheet.set(1.0, t, false);
         self.hint.dismiss(t);
+        self.row_scroll.set(0.0, t, true);
         self.clamp_focus(t, true);
         if self.focus == self.bundle_slot() || self.focus == self.exit_game_slot() {
             self.set_focus(0, t, true);
@@ -836,6 +856,9 @@ impl OverlayShell {
         self.sheet_open = false;
         self.exit_confirm = false;
         self.slider_drag = None;
+        self.hover = None;
+        self.hover_node = None;
+        self.last_pointer = None;
         self.fps_base = None;
         self.input.reset_held();
         self.relayout();
@@ -868,6 +891,48 @@ impl OverlayShell {
         self.footer_slot_base() + 3
     }
 
+    fn rows_viewport_h(&self) -> f32 {
+        let fh = self
+            .last_spec
+            .map_or(1080.0, |s| s.height as f32 / ui_scale(s.width, s.height).max(1e-3));
+        paint::rows_view_height(fh, &self.view())
+    }
+
+    fn rows_max_scroll(&self, rows: &[SettingId]) -> f32 {
+        let content_h = paint::rows_content_height(self.tab, self.found.is_some(), rows);
+        (content_h - self.rows_viewport_h()).max(0.0)
+    }
+
+    fn ensure_row_visible(&mut self, i: usize, t: f64, instant: bool) {
+        let rows = self.rows();
+        let slice = rows.as_slice();
+        if i >= slice.len() {
+            return;
+        }
+        let searching = self.found.is_some();
+        let row_top = paint::row_top_offset(self.tab, searching, slice, i);
+        let visible_top = if paint::row_section_header(self.tab, searching, slice[i]).is_some() {
+            (row_top - paint::SECTION_H).max(0.0)
+        } else {
+            row_top
+        };
+        let row_bottom = row_top + paint::ROW_H - 6.0;
+        let view_h = self.rows_viewport_h();
+        let max_scroll = self.rows_max_scroll(slice);
+        let cur = self.row_scroll.target().clamp(0.0, max_scroll);
+        let next = if visible_top < cur {
+            visible_top
+        } else if row_bottom > cur + view_h {
+            row_bottom - view_h
+        } else {
+            cur
+        }
+        .clamp(0.0, max_scroll);
+        if (next - cur).abs() > 0.01 || (next - self.row_scroll.value(t)).abs() > 0.01 {
+            self.row_scroll.set(next, t, instant);
+        }
+    }
+
     fn set_focus(&mut self, i: usize, t: f64, instant: bool) {
         self.exit_confirm &= i == self.exit_game_slot();
         self.focus = i;
@@ -876,8 +941,10 @@ impl OverlayShell {
         if i < rows.len() {
             let fy = paint::row_top_offset(self.tab, self.found.is_some(), rows.as_slice(), i);
             self.focus_y.set(fy, t, instant);
+            self.ensure_row_visible(i, t, instant);
         } else if rows.is_empty() {
             self.focus_y.set(0.0, t, instant);
+            self.row_scroll.set(0.0, t, instant);
         }
         if self.tab == Tab::Achievements && i >= 1 && i <= self.ach_filtered_count() {
             self.ach_scroll_manual = false;
@@ -928,6 +995,7 @@ impl OverlayShell {
         }
         self.found = self.search();
         self.relayout();
+        self.row_scroll.set(0.0, t, true);
         self.set_focus(0, t, true);
     }
 
@@ -937,6 +1005,7 @@ impl OverlayShell {
             self.query.clear();
             self.found = None;
             self.relayout();
+            self.row_scroll.set(0.0, t, true);
             self.set_focus(0, t, true);
         }
     }
@@ -954,6 +1023,7 @@ impl OverlayShell {
             .set(tab.index() as f32, t, self.reduce_motion());
         self.ach_scroll_px = 0.0;
         self.ach_scroll_manual = false;
+        self.row_scroll.set(0.0, t, true);
         self.set_focus(0, t, true);
     }
 
@@ -968,6 +1038,7 @@ impl OverlayShell {
         self.relayout();
         let target = if mode == ViewMode::Advanced { 1.0 } else { 0.0 };
         self.mode.set(target, t, self.reduce_motion());
+        self.row_scroll.set(0.0, t, true);
         let i = keep
             .and_then(|id| self.rows().as_slice().iter().position(|&r| r == id))
             .unwrap_or(0);
@@ -1326,12 +1397,15 @@ impl OverlayShell {
             self.ach_scroll_manual = true;
             return;
         }
-        let n = self.rows().len();
-        if n == 0 {
+        let rows = self.rows();
+        let slice = rows.as_slice();
+        if slice.is_empty() {
             return;
         }
-        let at = self.focus.min(n - 1) as i32 - i32::from(notches);
-        self.set_focus(at.clamp(0, n as i32 - 1) as usize, t, false);
+        let max_scroll = self.rows_max_scroll(slice);
+        let target = (self.row_scroll.target() - f32::from(notches) * paint::ROW_H)
+            .clamp(0.0, max_scroll);
+        self.row_scroll.set(target, t, self.reduce_motion());
     }
 
     fn set_ach_filter(&mut self, filter: AchievementFilter, t: f64) {
@@ -1484,6 +1558,7 @@ impl OverlayShell {
             _ if !self.sheet_open => {}
             Action::Hover { x, y } => {
                 self.focus_visible = false;
+                self.last_pointer = Some((x, y));
                 if let Some(drag) = self.slider_drag {
                     let v = self.slider_value_at(drag, x);
                     self.scrub_slider(drag.id, v, t, host);
@@ -1491,11 +1566,17 @@ impl OverlayShell {
                     self.hover_at(x, y);
                 }
             }
-            Action::Click { .. } | Action::SecondaryClick { .. } | Action::PointerUp => {
+            Action::Click { x, y, .. } | Action::SecondaryClick { x, y, .. } => {
+                self.focus_visible = false;
+                self.last_pointer = Some((x, y));
+            }
+            Action::PointerUp | Action::Scroll(_) => {
                 self.focus_visible = false;
             }
             _ => {
                 self.hover = None;
+                self.hover_node = None;
+                self.last_pointer = None;
                 self.focus_visible = true;
             }
         }
@@ -1679,17 +1760,23 @@ impl OverlayShell {
     }
 
     fn hover_at(&mut self, x: f32, y: f32) {
+        let hit = self.presented.and_then(|p| self.hit(x, y, p.stamp));
         let row_end = node::ROW_BASE + SETTING_COUNT as u32;
-        self.hover = self
-            .presented
-            .and_then(|p| self.hit(x, y, p.stamp))
-            .filter(|hit| (node::ROW_BASE..row_end).contains(&hit.node))
-            .map(|hit| SettingId::ALL[(hit.node - node::ROW_BASE) as usize])
+        self.hover_node = hit
+            .map(|h| h.node)
+            .filter(|&n| n != node::SCRIM && n != node::SHEET);
+        self.hover = hit
+            .filter(|h| (node::ROW_BASE..row_end).contains(&h.node))
+            .map(|h| SettingId::ALL[(h.node - node::ROW_BASE) as usize])
             .and_then(|id| self.rows().as_slice().iter().position(|&r| r == id));
     }
 
     pub fn hovered(&self) -> Option<SettingId> {
         self.hover.and_then(|i| self.rows().as_slice().get(i).copied())
+    }
+
+    pub fn hovered_node(&self) -> Option<u32> {
+        self.hover_node
     }
 
     pub fn focus_ring_visible(&self) -> bool {
@@ -1944,10 +2031,12 @@ impl OverlayShell {
             mode_pos: self.mode.value(t),
             rows: self.rows(),
             hover: self.hover,
+            hover_node: self.hover_node,
             focus_visible: self.focus_visible,
             fps_delta: self.fps_delta(),
             focus: self.focus,
             focus_y: self.focus_y.value(t),
+            row_scroll: self.row_scroll.value(t),
             flash: SettingId::ALL.map(|id| self.flash_level(id)),
             truth: self.truth(),
             saved_presets: self.saved_presets,
@@ -1992,6 +2081,9 @@ impl OverlayShell {
         if self.last_spec != Some(spec) {
             self.last_spec = Some(spec);
             self.relayout();
+            if self.sheet_open && self.focus_visible && self.focus < self.rows().len() {
+                self.ensure_row_visible(self.focus, self.now, true);
+            }
         }
         packet.reset(spec, revision);
         let mut error = None;
@@ -3689,18 +3781,144 @@ mod tests {
     }
 
     #[test]
-    fn the_wheel_moves_focus_through_the_rows_and_stops_at_either_end() {
-        let mut r = Rig::quiet();
+    fn the_wheel_scrolls_the_rows_without_showing_focus_and_stops_at_either_end() {
+        let mut r = Rig::new(Rig::quiet_boot().with(SettingId::Hdr, value::ON));
         r.open_settled();
+        r.shell.set_tab(Tab::DisplayHdr, r.t);
+        r.build();
         let rows = r.shell.rows().as_slice().to_vec();
+        let max_scroll = r.shell.rows_max_scroll(&rows);
+        assert!(max_scroll > ROW_H * 2.0, "DisplayHdr should overflow at 1080p");
+
         r.send(InputKind::Wheel { notches: -3 });
-        assert_eq!(r.shell.focused(), Some(rows[3]));
-        r.send(InputKind::Wheel { notches: -100 });
-        assert_eq!(r.shell.focused(), rows.last().copied());
-        r.send(InputKind::Wheel { notches: 2 });
-        assert_eq!(r.shell.focused(), Some(rows[rows.len() - 3]));
-        r.send(InputKind::Wheel { notches: 100 });
+        r.advance(1.0);
+        assert!(!r.shell.focus_ring_visible());
         assert_eq!(r.shell.focused(), Some(rows[0]));
+        assert!((r.shell.view().row_scroll - 3.0 * ROW_H).abs() < 0.5);
+
+        r.send(InputKind::Wheel { notches: -100 });
+        r.advance(1.0);
+        assert!((r.shell.view().row_scroll - max_scroll).abs() < 0.5);
+
+        r.send(InputKind::Wheel { notches: 2 });
+        r.advance(1.0);
+        assert!((r.shell.view().row_scroll - (max_scroll - 2.0 * ROW_H).max(0.0)).abs() < 0.5);
+
+        r.send(InputKind::Wheel { notches: 100 });
+        r.advance(1.0);
+        assert!(r.shell.view().row_scroll.abs() < 0.5);
+    }
+
+    #[test]
+    fn mouse_wheel_scroll_keeps_pointer_mode_and_refreshes_hover_under_cursor() {
+        let mut r = Rig::new(Rig::quiet_boot().with(SettingId::Hdr, value::ON));
+        r.open_settled();
+        r.shell.set_tab(Tab::DisplayHdr, r.t);
+        r.build();
+
+        let rows = r.shell.rows().as_slice().to_vec();
+        let start_id = rows[1];
+        let (px, py) = r.hit_center(node::ROW_BASE + start_id.index() as u32, Some(Part::Label));
+        r.send(InputKind::PointerMove { x: px, y: py });
+        assert_eq!(r.shell.hovered(), Some(start_id));
+        assert!(!r.shell.focus_ring_visible());
+
+        r.send(InputKind::Wheel { notches: -2 });
+        assert!(!r.shell.focus_ring_visible());
+        r.advance(1.0);
+        assert!(!r.shell.focus_ring_visible());
+        r.build();
+        assert!(!r.shell.focus_ring_visible());
+        let after = r.shell.hovered().expect("hover refreshes under stationary pointer");
+        assert_ne!(after, start_id);
+        let after_idx = rows.iter().position(|&id| id == after).unwrap();
+        let start_idx = rows.iter().position(|&id| id == start_id).unwrap();
+        assert!(after_idx > start_idx, "scrolling down moves hovered row further down");
+
+        let scroll_before_click = r.shell.view().row_scroll;
+        assert!(scroll_before_click > 0.0);
+        r.click((px, py), r.packet.stamp());
+        r.advance(1.0);
+        assert!(
+            (r.shell.view().row_scroll - scroll_before_click).abs() < 0.5,
+            "clicking a visible row must not yank row_scroll"
+        );
+    }
+
+    #[test]
+    fn footer_buttons_highlight_on_mouse_hover_and_keyboard_focus() {
+        use larp_ui::theme::vd;
+
+        let rect_matches = |quad: [f32; 4], r: Rect| {
+            (quad[0] - r.x).abs() < 1.5
+                && (quad[1] - r.y).abs() < 1.5
+                && (quad[2] - r.right()).abs() < 1.5
+                && (quad[3] - r.bottom()).abs() < 1.5
+        };
+
+        let mut r = Rig::new(Rig::quiet_boot().with(SettingId::Hdr, value::ON));
+        r.open_settled();
+        r.shell.set_tab(Tab::DisplayHdr, r.t);
+        r.build();
+
+        let buttons = [
+            (node::RESET_HDR, r.shell.reset_hdr_slot()),
+            (node::EXPORT, r.shell.export_slot()),
+            (node::BUG_BUNDLE, r.shell.bundle_slot()),
+            (node::EXIT_GAME, r.shell.exit_game_slot()),
+        ];
+
+        let button_rect = |r: &Rig, btn_node: u32| {
+            r.shell
+                .hit_map()
+                .iter()
+                .find(|h| h.node == btn_node && h.part == Part::Button)
+                .unwrap_or_else(|| panic!("no Button hit for node {btn_node}"))
+                .rect
+        };
+
+        for &(btn_node, _) in &buttons {
+            let rect = button_rect(&r, btn_node);
+            let (cx, cy) = (rect.x + rect.w * 0.5, rect.y + rect.h * 0.5);
+            r.send(InputKind::PointerMove { x: cx, y: cy });
+            assert_eq!(r.shell.hovered_node(), Some(btn_node));
+            assert_eq!(r.shell.hovered(), None);
+            assert!(!r.shell.focus_ring_visible());
+            r.build();
+            let has_hover = r.packet.quads().iter().any(|q| {
+                q.kind == Kind::Solid as u8
+                    && q.color[0] == vd::SURFACE_HOVER.pack()
+                    && rect_matches(q.rect, rect)
+            });
+            assert!(has_hover, "expected hover fill on footer node {btn_node}");
+        }
+
+        // Keyboard focus moves onto each footer button, clears hover_node, and draws FOCUS_RING.
+        let last_row_slot = r.shell.rows().len() - 1;
+        r.shell.set_focus(last_row_slot, r.t, true);
+        r.key(Key::Down); // RESET_HDR
+        assert_eq!(r.shell.hovered_node(), None);
+        assert!(r.shell.focus_ring_visible());
+        assert_eq!(r.shell.focus, buttons[0].1);
+
+        for (idx, &(btn_node, slot)) in buttons.iter().enumerate() {
+            if idx == 1 {
+                r.key(Key::Down); // EXPORT
+            } else if idx > 1 {
+                r.key(Key::Right); // BUG_BUNDLE, EXIT_GAME
+            }
+            assert_eq!(r.shell.focus, slot);
+            assert_eq!(r.shell.hovered_node(), None);
+            assert!(r.shell.focus_ring_visible());
+            r.build();
+            let rect = button_rect(&r, btn_node);
+            let has_ring = r.packet.quads().iter().any(|q| {
+                q.kind == Kind::Border as u8
+                    && q.color[0] == vd::FOCUS_RING.pack()
+                    && rect_matches(q.rect, rect)
+            });
+            assert!(has_ring, "expected focus ring on footer node {btn_node}");
+        }
     }
 
     #[test]
@@ -4186,6 +4404,7 @@ mod tests {
         r.shell.set_tab(Tab::DisplayHdr, r.t);
         r.focus(SettingId::HdrSaturation);
         let before_y = r.shell.view().focus_y;
+        let before_scroll = r.shell.view().row_scroll;
         assert!(before_y > 0.0);
 
         let reset_slot = r.shell.rows().len();
@@ -4195,6 +4414,11 @@ mod tests {
             assert_eq!(
                 r.shell.view().focus_y,
                 before_y,
+                "footer slot {slot} must not shift settings list focus_y"
+            );
+            assert_eq!(
+                r.shell.view().row_scroll,
+                before_scroll,
                 "footer slot {slot} must not shift settings list scroll"
             );
         }

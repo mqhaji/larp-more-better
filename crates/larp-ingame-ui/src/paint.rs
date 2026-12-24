@@ -154,10 +154,12 @@ pub struct View {
     pub mode_pos: f32,
     pub rows: Rows,
     pub hover: Option<usize>,
+    pub hover_node: Option<u32>,
     pub focus_visible: bool,
     pub fps_delta: Option<f32>,
     pub focus: usize,
     pub focus_y: f32,
+    pub row_scroll: f32,
     pub flash: [f32; SETTING_COUNT],
     pub truth: Truth,
     pub saved_presets: [Option<Line<32>>; crate::host::SAVED_PRESET_SLOTS],
@@ -280,6 +282,66 @@ fn sheen_line(p: &mut Painter, r: Rect, strength: f32) {
     p.gradient(Rect::new(r.x, r.y, r.w, 1.0), [edge, mid, edge], 90.0, 0.0);
 }
 
+struct SheetStack {
+    footer_top: f32,
+    export_y: f32,
+    reset_hdr_y: f32,
+    banner_y: f32,
+    card_y: f32,
+    blurb_y: f32,
+    blurb_h: f32,
+    explained: Option<SettingId>,
+    gamut_note: Option<Line<64>>,
+    stack_top: f32,
+}
+
+fn sheet_stack(fh: f32, v: &View) -> SheetStack {
+    let sheet_bottom = BOX_MARGIN + (fh - 2.0 * BOX_MARGIN).max(0.0);
+    let footer_top = sheet_bottom - FOOTER_H;
+    let export_y = footer_top - GAP - EXPORT_H;
+    let reset_hdr_y = export_y - GAP - EXPORT_H;
+    let mut stack_top = export_y;
+    if v.tab == Tab::DisplayHdr {
+        stack_top = reset_hdr_y;
+    }
+    let banner_y = stack_top - GAP - BANNER_H;
+    if v.banner {
+        stack_top = banner_y;
+    }
+    let card_y = stack_top - GAP - CARD_H;
+    if !v.truth.is_empty() {
+        stack_top = card_y;
+    }
+    let explained = v.explained();
+    let gamut_note = explained
+        .filter(|&id| id == SettingId::HdrGamutTarget)
+        .and(v.hdr_gamut_note);
+    let blurb_h = explained.map_or(BLURB_H, |id| {
+        let extra = v.settings.blurb(id).len().saturating_sub(2) + usize::from(gamut_note.is_some());
+        BLURB_H + 22.0 * extra as f32
+    });
+    let blurb_y = stack_top - GAP - blurb_h;
+    if explained.is_some() || !v.rows.is_empty() {
+        stack_top = blurb_y;
+    }
+    SheetStack {
+        footer_top,
+        export_y,
+        reset_hdr_y,
+        banner_y,
+        card_y,
+        blurb_y,
+        blurb_h,
+        explained,
+        gamut_note,
+        stack_top,
+    }
+}
+
+pub fn rows_view_height(fh: f32, v: &View) -> f32 {
+    (sheet_stack(fh, v).stack_top - 8.0 - ROWS_TOP).max(0.0)
+}
+
 fn sheet(p: &mut Painter, v: &View, achievements: Option<&AchievementsSnapshot>) {
     let (fw, fh) = (p.full_w(), p.full_h());
     let sw = box_width(fw);
@@ -316,73 +378,58 @@ fn sheet(p: &mut Painter, v: &View, achievements: Option<&AchievementsSnapshot>)
     header(p, v, x, right);
     tabs(p, v, x, right);
 
-    let footer_top = sheet.bottom() - FOOTER_H;
-    let export_y = footer_top - GAP - EXPORT_H;
+    let st = sheet_stack(fh, v);
+    let footer_top = st.footer_top;
+    let export_y = st.export_y;
     if v.tab == Tab::Achievements {
         achievements_tab(p, v, achievements, sheet, x, right, export_y);
     } else {
-        let reset_hdr_y = export_y - GAP - EXPORT_H;
-        let mut stack_top = export_y;
-        if v.tab == Tab::DisplayHdr {
-            stack_top = reset_hdr_y;
-        }
-        let banner_y = stack_top - GAP - BANNER_H;
-        if v.banner {
-            stack_top = banner_y;
-        }
-        let card_y = stack_top - GAP - CARD_H;
-        if !v.truth.is_empty() {
-            stack_top = card_y;
-        }
-        let explained = v.explained();
-        let gamut_note = explained
-            .filter(|&id| id == SettingId::HdrGamutTarget)
-            .and(v.hdr_gamut_note);
-        let blurb_h = explained.map_or(BLURB_H, |id| {
-            let extra = v.settings.blurb(id).len().saturating_sub(2) + usize::from(gamut_note.is_some());
-            BLURB_H + 22.0 * extra as f32
-        });
-        let blurb_y = stack_top - GAP - blurb_h;
-        if explained.is_some() || !v.rows.is_empty() {
-            stack_top = blurb_y;
-        }
-
         let searching = !v.query.as_str().is_empty();
         let content_h = rows_content_height(v.tab, searching, v.rows.as_slice());
+        let view_h = (st.stack_top - 8.0 - ROWS_TOP).max(0.0);
+        let max_scroll = (content_h - view_h).max(0.0);
+        let scroll = v.row_scroll.clamp(0.0, max_scroll);
         p.push_clip(Rect::new(
             sheet.x,
             ROWS_TOP - 4.0,
             sw,
-            stack_top - ROWS_TOP - 4.0,
+            st.stack_top - ROWS_TOP - 4.0,
         ));
-        let scroll = row_scroll_content(v.focus_y, content_h, stack_top - 8.0 - ROWS_TOP);
         rows(p, v, x, right, scroll);
         p.pop_clip();
 
-        if let Some(id) = explained {
+        if max_scroll > 1.0 && view_h > 8.0 {
+            let track = Rect::new(sheet.right() - 12.0, ROWS_TOP, 3.0, view_h);
+            p.rect(track, faded(vd::BORDER_HAIRLINE, 0.5), 1.5);
+            let thumb_h = (track.h * (view_h / content_h)).clamp(24.0, track.h);
+            let thumb_y = track.y + (track.h - thumb_h) * (scroll / max_scroll);
+            p.rect(Rect::new(track.x, thumb_y, track.w, thumb_h), vd::BORDER_CONTROL, 1.5);
+        }
+
+        if let Some(id) = st.explained {
             blurb_card(
                 p,
                 &v.settings,
                 id,
-                gamut_note,
-                Rect::new(x - 12.0, blurb_y, right - x + 24.0, blurb_h),
+                st.gamut_note,
+                Rect::new(x - 12.0, st.blurb_y, right - x + 24.0, st.blurb_h),
             );
         }
         if !v.truth.is_empty() {
-            conflict_card(p, v, Rect::new(x - 12.0, card_y, right - x + 24.0, CARD_H));
+            conflict_card(p, v, Rect::new(x - 12.0, st.card_y, right - x + 24.0, CARD_H));
         }
         if v.banner {
             restart_banner(
                 p,
                 v,
-                Rect::new(x - 12.0, banner_y, right - x + 24.0, BANNER_H),
+                Rect::new(x - 12.0, st.banner_y, right - x + 24.0, BANNER_H),
             );
         }
         if v.tab == Tab::DisplayHdr {
             footer_button(
                 p,
                 v,
-                Rect::new(x - 12.0, reset_hdr_y, right - x + 24.0, EXPORT_H),
+                Rect::new(x - 12.0, st.reset_hdr_y, right - x + 24.0, EXPORT_H),
                 v.footer_slot_base - 1,
                 RESET_HDR_LABEL,
                 node::RESET_HDR,
@@ -429,8 +476,20 @@ fn exit_game_button(p: &mut Painter, v: &View, r: Rect) {
 }
 
 fn footer_button(p: &mut Painter, v: &View, r: Rect, slot: usize, label: &str, node: u32) {
-    if v.sheet_open && v.focus_visible && v.focus == slot {
-        focus_frame(p, r);
+    let focused = v.sheet_open && v.focus_visible && v.focus == slot;
+    let hovered = v.sheet_open && v.hover_node == Some(node);
+    if focused {
+        p.rect(r, vd::FOCUS_FILL, vd::RADIUS_PILL);
+        p.border(
+            r,
+            vd::FOCUS_RING,
+            2.0,
+            vd::RADIUS_PILL,
+            Some((vd::FOCUS_GLOW, 12.0)),
+        );
+    } else if hovered {
+        p.rect(r, vd::SURFACE_HOVER, vd::RADIUS_PILL);
+        p.border(r, vd::BORDER_CONTROL_GLASS, 1.0, vd::RADIUS_PILL, None);
     } else {
         p.rect(r, faded(vd::SURFACE_BASE, 0.85), vd::RADIUS_PILL);
         p.border(r, vd::BORDER_STRONG, 1.0, vd::RADIUS_PILL, None);
@@ -543,23 +602,28 @@ fn header(p: &mut Painter, v: &View, x: f32, right: f32) {
     p.border(knob, vd::BORDER_STRONG, 1.0, vd::RADIUS_PILL, None);
     for (i, label) in labels.iter().enumerate() {
         let active = (i == 1) == (v.mode == ViewMode::Advanced);
-        let color = if active {
+        let id = if i == 0 {
+            node::MODE_SIMPLE
+        } else {
+            node::MODE_ADVANCED
+        };
+        let hovered = !active && v.sheet_open && v.hover_node == Some(id);
+        let hit_r = Rect::new(seg.x + seg_w * i as f32, seg.y, seg_w, seg.h);
+        if hovered {
+            p.rect(
+                Rect::new(hit_r.x + 3.0, hit_r.y + 3.0, hit_r.w - 6.0, hit_r.h - 6.0),
+                faded(vd::SURFACE_HOVER, 0.5),
+                vd::RADIUS_PILL,
+            );
+        }
+        let color = if active || hovered {
             vd::TEXT_PRIMARY
         } else {
             vd::TEXT_SECONDARY
         };
         let cx = seg.x + seg_w * (i as f32 + 0.5);
         p.text_center(label, cx, seg.y + 25.0, ty::CAPTION, color);
-        let id = if i == 0 {
-            node::MODE_SIMPLE
-        } else {
-            node::MODE_ADVANCED
-        };
-        p.hit(
-            id,
-            Part::Button,
-            Rect::new(seg.x + seg_w * i as f32, seg.y, seg_w, seg.h),
-        );
+        p.hit(id, Part::Button, hit_r);
     }
 }
 
@@ -676,12 +740,22 @@ fn tabs(p: &mut Painter, v: &View, x: f32, right: f32) {
         1.5,
     );
     for (i, tab) in tabs.iter().enumerate() {
-        let color = if *tab == v.tab {
+        let tab_node = node::TAB_BASE + tab.index() as u32;
+        let active = *tab == v.tab;
+        let hovered = !active && v.sheet_open && v.hover_node == Some(tab_node);
+        let slot = Rect::new(xs[i], y, widths[i], h);
+        if hovered {
+            p.rect(
+                Rect::new(slot.x + 3.0, y + 3.0, slot.w - 6.0, h - 6.0),
+                faded(vd::SURFACE_HOVER, 0.55),
+                vd::RADIUS_PILL,
+            );
+        }
+        let color = if active || hovered {
             vd::TEXT_PRIMARY
         } else {
             vd::TEXT_SECONDARY
         };
-        let slot = Rect::new(xs[i], y, widths[i], h);
         p.push_clip(slot);
         p.text_center(
             tab.short_label(),
@@ -691,7 +765,7 @@ fn tabs(p: &mut Painter, v: &View, x: f32, right: f32) {
             color,
         );
         p.pop_clip();
-        p.hit(node::TAB_BASE + tab.index() as u32, Part::Tab, slot);
+        p.hit(tab_node, Part::Tab, slot);
     }
 }
 
@@ -1066,6 +1140,9 @@ fn conflict_card(p: &mut Painter, v: &View, r: Rect) {
         Some((faded(vd::ACCENT_CYAN, 0.45), 10.0)),
     );
     p.rect(pill, vd::ACCENT_CYAN, vd::RADIUS_PILL);
+    if v.sheet_open && v.hover_node == Some(node::FIX) {
+        p.rect(pill, faded(WHITE, 0.14), vd::RADIUS_PILL);
+    }
     p.text(
         label,
         pill.x + 16.0,
@@ -1110,8 +1187,10 @@ fn restart_banner(p: &mut Painter, v: &View, r: Rect) {
     let kw = p.text(link, lx, r.y + 58.0, ty::CAPTION, vd::ACCENT_CYAN, false);
     p.rect(Rect::new(lx, r.y + 62.0, kw, 1.5), vd::ACCENT_CYAN, 0.0);
     let link_r = Rect::new(lx - 8.0, r.y + 40.0, kw + 16.0, 30.0);
-    if v.sheet_open && v.focus == v.rows.len() {
+    if v.sheet_open && v.focus_visible && v.focus == v.rows.len() {
         focus_frame(p, link_r);
+    } else if v.sheet_open && v.hover_node == Some(node::LATER) {
+        p.rect(link_r, vd::SURFACE_HOVER, vd::RADIUS_M);
     }
     p.hit(node::LATER, Part::Button, link_r);
 }
@@ -2480,13 +2559,16 @@ fn achievements_tab(
     for (i, (filt, cnt, hit_node)) in filter_specs.iter().enumerate() {
         let cr = Rect::new(card_x + (chip_w + chip_gap) * i as f32, filter_y, chip_w, filter_h);
         let active = v.ach_filter == *filt;
-        let bg = if active {
+        let hovered = v.sheet_open && v.hover_node == Some(*hit_node);
+        let bg = if active || hovered {
             vd::SURFACE_HOVER
         } else {
             faded(vd::SURFACE_BASE, 0.85)
         };
         let border = if active {
             vd::ACCENT_CYAN
+        } else if hovered {
+            vd::BORDER_CONTROL
         } else {
             vd::BORDER_HAIRLINE
         };
@@ -2498,7 +2580,7 @@ fn achievements_tab(
             cr.x + cr.w * 0.5,
             cr.y + 22.0,
             ty::CAPTION,
-            if active { vd::TEXT_PRIMARY } else { vd::TEXT_SECONDARY },
+            if active || hovered { vd::TEXT_PRIMARY } else { vd::TEXT_SECONDARY },
         );
         p.hit(*hit_node, Part::Button, cr);
     }
@@ -2574,8 +2656,12 @@ fn achievements_tab(
             cell_h,
         );
         let focused = v.sheet_open && v.focus_visible && v.focus == ctrl_base + i;
+        let hovered = v.sheet_open && v.hover_node == Some(*hit_node);
         if focused {
             focus_frame(p, cr);
+        } else if hovered {
+            p.rect(cr, vd::SURFACE_HOVER, vd::RADIUS_M);
+            p.border(cr, vd::BORDER_CONTROL, 1.0, vd::RADIUS_M, None);
         } else if *is_action {
             p.rect(cr, faded(ACH_GOLD, 0.16), vd::RADIUS_M);
             p.border(cr, faded(ACH_GOLD, 0.55), 1.0, vd::RADIUS_M, None);
@@ -2679,8 +2765,12 @@ fn paint_achievement_row(
     hide_secrets: bool,
 ) {
     let focused = v.sheet_open && v.focus_visible && v.focus == 1 + row_idx;
+    let hovered = v.sheet_open && v.hover_node == Some(node::ACH_ROW_BASE + row_idx as u32);
     if focused {
         focus_frame(p, r);
+    } else if hovered {
+        p.rect(r, vd::SURFACE_HOVER, vd::RADIUS_M);
+        p.border(r, vd::BORDER_CONTROL, 1.0, vd::RADIUS_M, None);
     } else {
         p.rect(
             r,
