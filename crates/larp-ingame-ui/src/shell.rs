@@ -15,7 +15,7 @@ use crate::bundle;
 use crate::host::{DisplayInfo, GamePauseState, HostError, OverlayHost, SAVED_PRESET_SLOTS, ToastKind};
 use crate::line::Line;
 use crate::input::{Action, BACKSPACE, Device, Dir, InputController, InputEvent, InputKind, Replays, RouteCtx, Routed};
-use crate::paint::{self, ROW_H, View};
+use crate::paint::{self, View};
 use crate::prewarm::{Prewarm, PrewarmReport};
 use crate::restart::{PendingSet, RestartTracker};
 use crate::settings::{
@@ -873,12 +873,12 @@ impl OverlayShell {
         self.focus = i;
         let instant = instant || self.reduce_motion();
         let rows = self.rows();
-        let fy = if i < rows.len() {
-            paint::row_top_offset(self.tab, self.found.is_some(), rows.as_slice(), i)
-        } else {
-            i as f32 * ROW_H
-        };
-        self.focus_y.set(fy, t, instant);
+        if i < rows.len() {
+            let fy = paint::row_top_offset(self.tab, self.found.is_some(), rows.as_slice(), i);
+            self.focus_y.set(fy, t, instant);
+        } else if rows.is_empty() {
+            self.focus_y.set(0.0, t, instant);
+        }
         if self.tab == Tab::Achievements && i >= 1 && i <= self.ach_filtered_count() {
             self.ach_scroll_manual = false;
             let row_idx = i - 1;
@@ -2042,6 +2042,7 @@ impl OverlayShell {
 mod tests {
     use super::*;
     use crate::bundle::BundleNotice;
+    use crate::paint::ROW_H;
     use crate::input::{InputKind, Key, PadButton, PadFamily, Verdict};
     use crate::showcase::{RecordingHost, display_4k};
     use crate::truth::Status;
@@ -4172,5 +4173,30 @@ mod tests {
         let final_val = r.shell.settings().get(SettingId::HdrSaturation);
         r.advance(SLIDER_PERSIST_DEBOUNCE_S + 0.05);
         assert_eq!(r.host.persisted, vec![(SettingId::HdrSaturation, final_val)]);
+    }
+
+    #[test]
+    fn focusing_fixed_footer_buttons_does_not_scroll_settings_list() {
+        let mut r = Rig::new(
+            Rig::quiet_boot()
+                .with(SettingId::Hdr, value::ON)
+                .with(SettingId::HdrTonemap, 2),
+        );
+        r.open_settled();
+        r.shell.set_tab(Tab::DisplayHdr, r.t);
+        r.focus(SettingId::HdrSaturation);
+        let before_y = r.shell.view().focus_y;
+        assert!(before_y > 0.0);
+
+        let reset_slot = r.shell.rows().len();
+        let footer_base = r.shell.footer_slot_base();
+        for slot in [reset_slot, footer_base, footer_base + 1, footer_base + 2] {
+            r.shell.set_focus(slot, r.t, true);
+            assert_eq!(
+                r.shell.view().focus_y,
+                before_y,
+                "footer slot {slot} must not shift settings list scroll"
+            );
+        }
     }
 }

@@ -721,13 +721,7 @@ pub fn peak_nits_to_index(nits: f32) -> u16 {
     } else {
         1000.0
     };
-    if n <= 1000.0 {
-        (n.round() as u16).saturating_sub(48)
-    } else if n <= 2000.0 {
-        952 + ((n - 1000.0) / 5.0).round() as u16
-    } else {
-        1152 + ((n - 2000.0) / 50.0).round() as u16
-    }
+    (n.round() as u16).saturating_sub(48)
 }
 
 macro_rules! hdr_row {
@@ -3735,7 +3729,11 @@ mod tests {
         }
         assert_eq!(peak_nits_to_index(48.0), 0);
         assert_eq!(peak_nits_to_index(1000.0), 952);
-        assert_eq!(peak_nits_to_index(2000.0), 1152);
-        assert_eq!(peak_nits_to_index(10_000.0), 1312);
+        assert_eq!(peak_nits_to_index(1234.0), 1186);
+        assert_eq!(peak_nits_to_index(2000.0), 1952);
+        assert_eq!(peak_nits_to_index(10_000.0), 9952);
+        let peak_opts = SettingId::HdrPeak.spec().options;
+        assert_eq!(peak_opts.len(), 9953);
+        assert_eq!(peak_opts[1186], "1234");
     }
 }

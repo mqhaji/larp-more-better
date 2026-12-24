@@ -3243,7 +3243,7 @@ mod tests {
         assert_eq!(opts[0].wanted, parse(game_nits, "200").unwrap());
         assert_eq!(opts[0].running, parse(game_nits, "200").unwrap());
         assert_eq!(opts[1].wanted, parse(tonemap, "photopic_drt").unwrap(), "saved F10 tonemap wins over launcher env");
-        assert_eq!(opts[2].wanted, None, "off-grid peak nits passes exact startup float without snapping");
+        assert_eq!(opts[2].wanted, parse(peak_nits, "1037").unwrap(), "1-nit peak slider represents 1037 exactly");
         assert_eq!(opts[3].wanted, parse(gamut, "dci_p3").unwrap(), "gamut dci_p3 maps to choice 1.0");
     }
 }

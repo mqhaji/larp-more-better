@@ -343,7 +343,7 @@ fn sheet(p: &mut Painter, v: &View, achievements: Option<&AchievementsSnapshot>)
             BLURB_H + 22.0 * extra as f32
         });
         let blurb_y = stack_top - GAP - blurb_h;
-        if explained.is_some() {
+        if explained.is_some() || !v.rows.is_empty() {
             stack_top = blurb_y;
         }
 

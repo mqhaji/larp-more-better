@@ -566,11 +566,7 @@ fn motion_blur_preserves_strength_when_off_and_replaces_a_seeded_scale() {
 #[test]
 fn hdr_peak_offers_log_steps_and_keeps_a_custom_peak_until_the_row_is_moved() {
     let Link::Opt { key, picks } = link(SettingId::HdrPeak) else { panic!("the HDR peak row is a settings option") };
-    let stops: Vec<String> = (48..=1000)
-        .chain((1005..=2000).step_by(5))
-        .chain((2050..=10_000).step_by(50))
-        .map(|n| n.to_string())
-        .collect();
+    let stops: Vec<String> = (48..=10_000).map(|n| n.to_string()).collect();
     assert_eq!(picks.to_vec(), stops);
     let def = SETTINGS.iter().find(|d| d.key == key).expect("hdr_peak_nits");
     let labels = SettingId::HdrPeak.spec().options;
@@ -583,13 +579,12 @@ fn hdr_peak_offers_log_steps_and_keeps_a_custom_peak_until_the_row_is_moved() {
 
     let path = scratch("hdr-peak-1300").join("settings.ini");
     std::fs::write(&path, "hdr_peak_nits = 1300\n").expect("settings.ini");
-    assert_eq!(boot_from(&fresh(path)).known(SettingId::HdrPeak), Some(1012));
+    assert_eq!(boot_from(&fresh(path)).known(SettingId::HdrPeak), Some(1252));
 
-    let path = scratch("hdr-peak-custom").join("settings.ini");
+    let path = scratch("hdr-peak-exact").join("settings.ini");
     std::fs::write(&path, "hdr_peak_nits = 1352\n").expect("settings.ini");
     let mut s = fresh(path.clone());
-    assert_eq!(boot_from(&s).known(SettingId::HdrPeak), None, "1352 stays custom instead of snapping");
-    assert_eq!(super::custom_label(&s, SettingId::HdrPeak).map(|l| l.as_str().to_owned()).as_deref(), Some("1352 nits"));
+    assert_eq!(boot_from(&s).known(SettingId::HdrPeak), Some(1304), "1352 is exact at 1-nit precision");
     assert_eq!(change(&mut s, SettingId::Refresh, value::FPS_60), Ok(Takes::Now));
     assert!(kept(&path, "settings.ini").lines().any(|l| l.trim() == "hdr_peak_nits = 1352"));
     assert_eq!(change(&mut s, SettingId::HdrPeak, 952), Ok(Takes::Now));
@@ -608,11 +603,11 @@ fn launcher_values_outside_the_old_lists_still_seed_their_rows() {
     set_game_setting(&mut doc, "hdr_peak_nits", "1500");
     let path = scratch("launcher-only-values").join("settings.ini");
     let state = reloaded(&path, &doc.serialize());
-    for (id, expected) in [(SettingId::ControlPreset, 2), (SettingId::DlssPreset, 1), (SettingId::HdrPeak, 1052)] {
+    for (id, expected) in [(SettingId::ControlPreset, 2), (SettingId::DlssPreset, 1), (SettingId::HdrPeak, 1452)] {
         assert_eq!(shown(&state, id), Some(expected), "{id:?}");
     }
-    assert_eq!(boot_from(&state).known(SettingId::HdrPeak), Some(1052));
-    for (peak, stop) in [("1527", None), ("4100", Some(1194)), ("10000", Some(1312)), ("150", Some(102))] {
+    assert_eq!(boot_from(&state).known(SettingId::HdrPeak), Some(1452));
+    for (peak, stop) in [("1527", Some(1479)), ("4100", Some(4052)), ("10000", Some(9952)), ("150", Some(102))] {
         let path = scratch("hdr-peak-off-grid").join("settings.ini");
         std::fs::write(&path, format!("hdr_peak_nits = {peak}\n")).expect("settings.ini");
         let s = fresh(path);
