@@ -1,7 +1,7 @@
 //! HDR screenshots and HUD-less captures (F11 / F12 in play):
 //!
 //! When a calibration shot is requested, the native HDR output join pass (`shaders/hdr/join.hlsl`,
-//! linked via `crates/larp-shader/src/emit/hdr_join.rs`) can draw the pre-tonemap scene instead of
+//! linked via `crates/larp-shader/src/emit/hdr_join/`) can draw the pre-tonemap scene instead of
 //! its display output: tone mapper `10` writes the ungraded scene and `11` writes the graded scene,
 //! each scaled by [`SCALE`] nits with a corner marker so the captured frame is identified. The
 //! HUD-less render target is read back at present, decoded (PQ, BT.2020) into AP1 linear units

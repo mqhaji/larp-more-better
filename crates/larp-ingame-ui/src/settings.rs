@@ -544,41 +544,13 @@ impl SettingId {
     /// True for RenoDX HDR tone mapping, grading, and effects controls
     /// (distinct from the built-in `Hdr` output toggle).
     pub fn is_renodx(self) -> bool {
-        matches!(
-            self,
-            Self::HdrTonemap
-                | Self::HdrPeakAuto
-                | Self::HdrPeak
-                | Self::HdrPaperWhite
-                | Self::HdrUiNits
-                | Self::HdrGamutTarget
-                | Self::HdrExposure
-                | Self::HdrHighlights
-                | Self::HdrShadows
-                | Self::HdrContrast
-                | Self::HdrSaturation
-                | Self::HdrBlowout
-                | Self::HdrBlackFloor
-                | Self::HdrGradeStrength
-                | Self::HdrScotopicShift
-                | Self::HdrLocalExposureShadow
-                | Self::HdrLocalExposureHighlight
-                | Self::HdrLocalExposureDetail
-                | Self::HdrBloom
-                | Self::HdrLensFlares
-                | Self::HdrDynamicGradient
-                | Self::HdrVignette
-        )
+        crate::renodx::is_renodx(self)
     }
 
     /// Neutral default option index for this control, using live display EDID
     /// peak luminance for `HdrPeak`.
     pub fn default_index(self, display_peak_nits: u16) -> u16 {
-        if self == Self::HdrPeak {
-            peak_nits_to_index(f32::from(display_peak_nits))
-        } else {
-            self.spec().default
-        }
+        crate::renodx::default_index(self, display_peak_nits)
     }
 }
 
@@ -3027,15 +2999,11 @@ pub fn rr_controls(settings: &Settings, id: SettingId) -> bool {
 }
 
 pub fn row_disabled_reason(settings: &Settings, id: SettingId) -> Option<&'static str> {
-    if id.is_renodx() && settings.known(SettingId::Hdr) == Some(value::OFF) {
-        return Some("Requires HDR Output");
+    if let Some(reason) = crate::renodx::row_disabled_reason(settings, id) {
+        return Some(reason);
     }
     let upscaler = settings.known(SettingId::Upscaler);
-    let hdr_tm = settings.known(SettingId::HdrTonemap);
     match id {
-        SettingId::HdrOverlayNits if settings.known(SettingId::Hdr) == Some(value::OFF) => {
-            Some("Requires HDR Output")
-        }
         SettingId::RrMode if !rr_active(settings) => Some("Needs DLSS RR"),
         SettingId::DlssPreset if rr_controls(settings, id)
             || upscaler.is_some_and(|u| u != value::UPSCALER_DLSS) => Some("DLSS only"),
@@ -3045,32 +3013,6 @@ pub fn row_disabled_reason(settings: &Settings, id: SettingId) -> Option<&'stati
                 && settings.known(SettingId::FrameGen).is_none_or(|fg| fg == value::FG_OFF) =>
         {
             Some("Needs upscaler")
-        }
-        // Per-tone-mapper RenoDX slider dimming (options: 0 Vanilla, 1 Vanilla+,
-        // 2 PhotopicDRT, 3 PsychoV-37, 4 SDR).
-        SettingId::HdrPeakAuto if matches!(hdr_tm, Some(0 | 4)) => Some("HDR mapper only"),
-        SettingId::HdrPeak if matches!(hdr_tm, Some(0 | 4)) => Some("HDR mapper only"),
-        SettingId::HdrPeak if settings.known(SettingId::HdrPeakAuto) == Some(value::ON) => {
-            Some("Auto peak active")
-        }
-        SettingId::HdrPaperWhite | SettingId::HdrUiNits if hdr_tm == Some(0) => {
-            Some("Custom mapper only")
-        }
-        SettingId::HdrHighlights
-        | SettingId::HdrShadows
-        | SettingId::HdrContrast
-        | SettingId::HdrSaturation
-            if hdr_tm.is_some_and(|tm| !matches!(tm, 2 | 3)) =>
-        {
-            Some("Photopic / PsychoV")
-        }
-        SettingId::HdrBlowout | SettingId::HdrBlackFloor | SettingId::HdrGamutTarget
-            if hdr_tm.is_some_and(|tm| tm != 2) =>
-        {
-            Some("PhotopicDRT only")
-        }
-        SettingId::HdrVignette if settings.known(SettingId::Vignette) == Some(value::OFF) => {
-            Some("Vignette off in Graphics")
         }
         _ => None,
     }
@@ -3251,48 +3193,7 @@ pub struct Rows {
     len: usize,
 }
 
-/// Explicit presentation order for `Tab::DisplayHdr`: built-in display output
-/// controls first, followed by the RenoDX tone mapping, grading, local
-/// exposure, and effects sections.
-pub const DISPLAY_HDR_ORDER: &[SettingId] = &[
-    // Display
-    SettingId::Resolution,
-    SettingId::WindowMode,
-    SettingId::Refresh,
-    SettingId::Vsync,
-    SettingId::NoTearing,
-    SettingId::FramePacing,
-    SettingId::SyncInterval,
-    SettingId::BackgroundFps,
-    SettingId::Hdr,
-    SettingId::HdrOverlayNits,
-    // RenoDX — Tone Mapping & Output
-    SettingId::HdrTonemap,
-    SettingId::HdrPeakAuto,
-    SettingId::HdrPeak,
-    SettingId::HdrPaperWhite,
-    SettingId::HdrUiNits,
-    SettingId::HdrGamutTarget,
-    // RenoDX — Color Grading
-    SettingId::HdrExposure,
-    SettingId::HdrHighlights,
-    SettingId::HdrShadows,
-    SettingId::HdrContrast,
-    SettingId::HdrSaturation,
-    SettingId::HdrBlowout,
-    SettingId::HdrBlackFloor,
-    SettingId::HdrGradeStrength,
-    SettingId::HdrScotopicShift,
-    // RenoDX — Local Exposure
-    SettingId::HdrLocalExposureShadow,
-    SettingId::HdrLocalExposureHighlight,
-    SettingId::HdrLocalExposureDetail,
-    // RenoDX — Effects
-    SettingId::HdrBloom,
-    SettingId::HdrLensFlares,
-    SettingId::HdrDynamicGradient,
-    SettingId::HdrVignette,
-];
+pub use crate::renodx::DISPLAY_HDR_ORDER;
 
 impl Rows {
     pub fn for_tab(tab: Tab, advanced: bool) -> Self {

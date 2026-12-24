@@ -775,13 +775,7 @@ pub(super) fn apply(s: &mut State, id: SettingId, v: u16) -> Result<Takes, HostE
                 SettingId::RainFix => super::set_rain_fix_enabled(v == value::ON),
                 SettingId::TouchpadMap => crate::modules::gameinput::set_touchpad_map(v == value::ON),
                 SettingId::PadFirstPerson => crate::modules::gameinput::set_pad_first_person(v as u8),
-                SettingId::Vignette if vignette_live() => {
-                    let saved = saved_hdr_vignette_strength(s);
-                    larp_gpu::tonemap::set_vignette_enabled(v == value::ON, saved);
-                }
-                SettingId::HdrPeakAuto => {
-                    larp_gpu::tonemap::set_peak_auto(v == value::ON);
-                }
+                id if super::renodx::apply_live_kept(s, id, v) => {}
                 SettingId::SharpenMode => {
                     larp_gpu::sharpen::set_mode(sharpen_mode(v).ok_or(HostError::Rejected)?)
                 }
@@ -1159,13 +1153,6 @@ pub(super) fn vignette_live() -> bool {
     larp_gpu::tonemap::vignette_switchable_at_runtime()
 }
 
-pub(super) fn saved_hdr_vignette_strength(s: &State) -> f32 {
-    opt(s, "hdr_vignette")
-        .ok()
-        .and_then(|o| s.opts[o].written().or_else(|| s.opts[o].running.map(|i| s.opts[o].def.choices[i].value)))
-        .map_or(1.0, |v| (v as f32).clamp(0.0, 1.0))
-}
-
 fn kept_timing(id: SettingId, takes: Takes) -> Takes {
     if id == SettingId::Vignette && vignette_live() {
         Takes::Now
@@ -1473,66 +1460,16 @@ impl OverlayHost for OverlaySettings {
     }
 
     fn hdr_gamut_note(&self) -> Option<larp_ingame_ui::line::Line<64>> {
-        use larp_ingame_ui::line::Line;
-        if !larp_gpu::hdr::hdr_active() {
-            return None;
-        }
-        Some(match larp_gpu::hdr::edid_primaries() {
-            Some([r, g, b]) => Line::format(format_args!(
-                "EDID: R({:.3}, {:.3}) G({:.3}, {:.3}) B({:.3}, {:.3})",
-                r[0], r[1], g[0], g[1], b[0], b[1]
-            )),
-            None => Line::format(format_args!("EDID: none (using BT.2020 fallback)")),
-        })
+        super::renodx::hdr_gamut_note()
     }
 
     fn renodx_status(&self) -> Option<larp_ingame_ui::line::Line<64>> {
-        use larp_ingame_ui::line::Line;
-        if !larp_gpu::hdr::hdr_enabled() {
-            return Some(Line::format(format_args!("Off · Enable HDR Output")));
-        }
-        if !larp_gpu::hdr::hdr_active() {
-            return Some(Line::format(format_args!("Inactive · Windows HDR off")));
-        }
-        if larp_gpu::tonemap::draws() == 0 {
-            return Some(Line::format(format_args!("Waiting for HDR frame")));
-        }
-        let mapper = larp_gpu::tonemap::active_mapper_name();
-        let peak = larp_gpu::tonemap::peak_in_use().round() as u32;
-        let auto = if larp_gpu::tonemap::peak_auto() { " EDID" } else { "" };
-        Some(Line::format(format_args!("Active · {mapper} · {peak} nits{auto}")))
+        super::renodx::status_line()
     }
 
     fn reset_hdr(&mut self) -> Result<(), HostError> {
-        let edid_peak = larp_ingame_ui::settings::peak_nits_to_index(
-            larp_gpu::hdr::edid_peak_nits().unwrap_or(1000.0),
-        );
-        let pairs: &[(SettingId, u16)] = &[
-            (SettingId::HdrTonemap, SettingId::HdrTonemap.spec().default),
-            (SettingId::HdrPeakAuto, value::ON),
-            (SettingId::HdrPeak, edid_peak),
-            (SettingId::HdrPaperWhite, SettingId::HdrPaperWhite.spec().default),
-            (SettingId::HdrUiNits, SettingId::HdrUiNits.spec().default),
-            (SettingId::HdrExposure, SettingId::HdrExposure.spec().default),
-            (SettingId::HdrHighlights, SettingId::HdrHighlights.spec().default),
-            (SettingId::HdrShadows, SettingId::HdrShadows.spec().default),
-            (SettingId::HdrContrast, SettingId::HdrContrast.spec().default),
-            (SettingId::HdrSaturation, SettingId::HdrSaturation.spec().default),
-            (SettingId::HdrBlowout, SettingId::HdrBlowout.spec().default),
-            (SettingId::HdrBlackFloor, SettingId::HdrBlackFloor.spec().default),
-            (SettingId::HdrVignette, SettingId::HdrVignette.spec().default),
-            (SettingId::HdrGradeStrength, SettingId::HdrGradeStrength.spec().default),
-            (SettingId::HdrGamutTarget, SettingId::HdrGamutTarget.spec().default),
-            (SettingId::HdrScotopicShift, SettingId::HdrScotopicShift.spec().default),
-            (SettingId::HdrBloom, SettingId::HdrBloom.spec().default),
-            (SettingId::HdrLensFlares, SettingId::HdrLensFlares.spec().default),
-            (SettingId::HdrDynamicGradient, SettingId::HdrDynamicGradient.spec().default),
-            (SettingId::HdrLocalExposureShadow, SettingId::HdrLocalExposureShadow.spec().default),
-            (SettingId::HdrLocalExposureHighlight, SettingId::HdrLocalExposureHighlight.spec().default),
-            (SettingId::HdrLocalExposureDetail, SettingId::HdrLocalExposureDetail.spec().default),
-        ];
         let mut any_ok = false;
-        for &(id, val) in pairs {
+        for (id, val) in super::renodx::reset_pairs() {
             if self.lock_reason(id).is_some() {
                 continue;
             }

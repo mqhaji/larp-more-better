@@ -117,7 +117,7 @@ jobs:
           Copy-Item -Force 'target/release/larp.exe' (Join-Path $stageBin 'larp.exe')
           Copy-Item -Force 'target-znver5/release/larp.exe' (Join-Path $stageBin 'larp-znver5.exe')
 
-          $hashFiles = @((Get-Item 'crates/larp-shader/src/emit/hdr_join.rs')) + (Get-ChildItem 'crates/larp-shader/src/emit/join/*.ll' | Sort-Object Name)
+          $hashFiles = @(Get-ChildItem 'crates/larp-shader/src/emit/hdr_join/*.rs' | Sort-Object Name) + @(Get-Item 'crates/larp-shader/src/emit/lower/hdr.rs') + @(Get-ChildItem 'crates/larp-shader/src/emit/join/*.ll' | Sort-Object Name)
           $sha = [System.Security.Cryptography.SHA256]::Create()
           try {
             $ms = New-Object System.IO.MemoryStream

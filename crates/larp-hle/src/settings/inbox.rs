@@ -1871,7 +1871,7 @@ fn apply_live_or_reset_setting(
                 Err(res) => return res,
             };
             let kept = if on { "1" } else { "0" };
-            let saved = overlay::saved_hdr_vignette_strength(s);
+            let saved = super::renodx::saved_vignette_strength(s);
             larp_gpu::tonemap::set_vignette_enabled(on, saved);
             if let Err(err) = apply_kept_cache_and_persist(s, "vignette", kept, persist) {
                 return SettingResult::bad(key, raw, err);

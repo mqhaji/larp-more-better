@@ -41,6 +41,7 @@ mod launching;
 mod legacy_cache;
 mod mods_view;
 mod paint;
+mod renodx;
 mod rows;
 pub mod smoke;
 #[cfg(test)]
@@ -1305,7 +1306,7 @@ impl AppState {
     fn enabled(&self, i: usize) -> bool {
         self.writable()
             && !self.overridden(i)
-            && !(ROWS[i].key == "hdr_vignette" && !self.cfg.graphics.vignette)
+            && !renodx::disabled_by_dependency(&self.cfg, ROWS[i].key)
     }
     fn row_badge(&self, i: usize) -> Option<&'static str> {
         if self.overridden(i) {
@@ -1313,39 +1314,7 @@ impl AppState {
         } else if ROWS[i].key == "rr_raw" && self.beer_rr_inactive() {
             Some(beer_rr::INACTIVE)
         } else {
-            self.renodx_badge(ROWS[i].key)
-        }
-    }
-    fn renodx_badge(&self, key: &str) -> Option<&'static str> {
-        if key == "hdr_overlay_nits" {
-            return (!self.cfg.display.hdr).then_some("Requires HDR output");
-        }
-        let is_renodx = key.starts_with("hdr_") && key != "hdr";
-        if !is_renodx {
-            return None;
-        }
-        if !self.cfg.display.hdr {
-            return Some("Requires HDR output");
-        }
-        if key == "hdr_vignette" && !self.cfg.graphics.vignette {
-            return Some("Vignette off in Graphics");
-        }
-        let tm = self.cfg.display.hdr_tonemap.as_str();
-        match key {
-            "hdr_peak_auto" | "hdr_peak_nits" if matches!(tm, "vanilla" | "sdr") => {
-                Some("HDR mapper only")
-            }
-            "hdr_peak_nits" if self.cfg.display.hdr_peak_auto => Some("Auto peak active"),
-            "hdr_paper_white" | "hdr_ui_nits" if tm == "vanilla" => Some("Custom mapper only"),
-            "hdr_highlights" | "hdr_shadows" | "hdr_contrast" | "hdr_saturation"
-                if !matches!(tm, "photopic_drt" | "psychov") =>
-            {
-                Some("Photopic / PsychoV")
-            }
-            "hdr_blowout" | "hdr_black_floor" | "hdr_gamut_target" if tm != "photopic_drt" => {
-                Some("PhotopicDRT only")
-            }
-            _ => None,
+            renodx::badge(&self.cfg, ROWS[i].key)
         }
     }
     fn pagefile_done(&mut self, outcome: Result<pagefile::FixOutcome, String>) -> Result<()> {
@@ -1467,17 +1436,11 @@ impl AppState {
                 out.push(Item::Head(section));
             }
             for i in matched {
-                if query.is_empty() && section == Section::Display {
-                    let subhead = match ROWS[i].key {
-                        "hdr_tonemap" => Some("RENODX · TONE MAPPING & OUTPUT"),
-                        "hdr_exposure" => Some("RENODX · COLOR GRADING"),
-                        "hdr_local_exposure_shadow" => Some("RENODX · LOCAL EXPOSURE"),
-                        "hdr_bloom" => Some("RENODX · EFFECTS"),
-                        _ => None,
-                    };
-                    if let Some(title) = subhead {
-                        out.push(Item::Subhead(title));
-                    }
+                if query.is_empty()
+                    && section == Section::Display
+                    && let Some(title) = renodx::section_header(ROWS[i].key)
+                {
+                    out.push(Item::Subhead(title));
                 }
                 if self.page == Page::Graphics
                     && ROWS[i].key == "fg_backend"
@@ -3157,29 +3120,7 @@ impl AppState {
             RESET_RENODX => {
                 ensure!(self.writable(), "Read only");
                 self.save_now("RenoDX settings reset to defaults", |c| {
-                    let def = larp_settings::lmb_config::DisplayConfig::default();
-                    c.display.hdr_tonemap = def.hdr_tonemap;
-                    c.display.hdr_peak_auto = def.hdr_peak_auto;
-                    c.display.hdr_peak_nits = def.hdr_peak_nits;
-                    c.display.hdr_paper_white = def.hdr_paper_white;
-                    c.display.hdr_ui_nits = def.hdr_ui_nits;
-                    c.display.hdr_gamut_target = def.hdr_gamut_target;
-                    c.display.hdr_exposure = def.hdr_exposure;
-                    c.display.hdr_highlights = def.hdr_highlights;
-                    c.display.hdr_shadows = def.hdr_shadows;
-                    c.display.hdr_contrast = def.hdr_contrast;
-                    c.display.hdr_saturation = def.hdr_saturation;
-                    c.display.hdr_blowout = def.hdr_blowout;
-                    c.display.hdr_black_floor = def.hdr_black_floor;
-                    c.display.hdr_grade_strength = def.hdr_grade_strength;
-                    c.display.hdr_scotopic_shift = def.hdr_scotopic_shift;
-                    c.display.hdr_local_exposure_shadow = def.hdr_local_exposure_shadow;
-                    c.display.hdr_local_exposure_highlight = def.hdr_local_exposure_highlight;
-                    c.display.hdr_local_exposure_detail = def.hdr_local_exposure_detail;
-                    c.display.hdr_bloom = def.hdr_bloom;
-                    c.display.hdr_lens_flares = def.hdr_lens_flares;
-                    c.display.hdr_dynamic_gradient = def.hdr_dynamic_gradient;
-                    c.display.hdr_vignette = def.hdr_vignette;
+                    renodx::reset_display_defaults(&mut c.display);
                     Ok(())
                 })?;
                 self.focus = RESET_RENODX;

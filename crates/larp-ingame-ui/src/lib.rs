@@ -9,6 +9,7 @@ pub mod input;
 pub mod line;
 pub mod paint;
 pub mod prewarm;
+pub mod renodx;
 pub mod restart;
 pub mod settings;
 pub mod shell;

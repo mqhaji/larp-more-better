@@ -1066,9 +1066,11 @@ fn scoped_gates(
     features: crate::gfx10::Features,
     h: u64,
     sited: bool,
-) -> [(&'static str, bool); 16] {
+) -> [(&'static str, bool); 22] {
     let raw = raw_sites::scoped_rr_raw(h).is_some();
     let all = program.is_none() || sited;
+    let hdr_any = all || super::hdr_join::needs_layer_constants(h) || super::hdr_join::finite_composite(h);
+    let hdr_footage = all || super::hdr_join::footage_entry(h).is_some();
     let sun = all || super::sites::sun_shadows::rules(h).is_some();
     let ms = program.is_none_or(|p| p.stage == crate::HwStage::Ms || matches!(p.io, crate::native::StageIo::Ms(_)));
     let cs64 = program.is_none_or(|p| matches!(p.io, crate::native::StageIo::Cs(_)) && p.wave64);
@@ -1076,7 +1078,13 @@ fn scoped_gates(
     [
         ("emit/by_hash/rr_raw.rs", raw),
         ("emit/lower/rr_raw.rs", raw),
-        ("emit/hdr_join.rs", all || super::hdr_join::needs_layer_constants(h) || super::hdr_join::finite_composite(h)),
+        ("emit/lower/hdr.rs", hdr_any),
+        ("emit/hdr_join/mod.rs", hdr_any),
+        ("emit/hdr_join/code.rs", hdr_any),
+        ("emit/hdr_join/composite.rs", hdr_any),
+        ("emit/hdr_join/passes.rs", hdr_any),
+        ("emit/hdr_join/sdr_effects.rs", hdr_any),
+        ("emit/hdr_join/footage.rs", hdr_footage),
         ("emit/join.rs", all || super::hdr_join::cache_tag(h).is_some_and(super::hdr_join::uses_join_ir)),
         ("emit/alike.rs", all || lowering_of(h).alike),
         ("emit/bitcode/mesh_fold.rs", all || ms),

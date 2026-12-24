@@ -29,6 +29,7 @@ pub mod inbox;
 pub mod lmb_config;
 mod layout;
 mod overlay;
+mod renodx;
 mod store;
 
 use std::path::{Path, PathBuf};

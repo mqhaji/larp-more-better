@@ -2010,7 +2010,7 @@ fn hdr_defaults_photopic_auto_peak_and_203_nits() -> Result<()> {
     assert_eq!(a.value_label(key("hdr_overlay_nits")), "203 nits");
     assert_eq!(a.value_label(key("hdr_paper_white")), "203 nits");
     assert_eq!(a.value_label(key("hdr_ui_nits")), "203 nits");
-    assert_eq!(a.renodx_badge("hdr_overlay_nits"), Some("Requires HDR output"));
+    assert_eq!(renodx::badge(&a.cfg, "hdr_overlay_nits"), Some("Requires HDR output"));
 
     // Legacy "game" value also renders cleanly as Vanilla (Game).
     a.cfg.display.hdr_tonemap = "game".into();
@@ -2020,9 +2020,9 @@ fn hdr_defaults_photopic_auto_peak_and_203_nits() -> Result<()> {
     a.cfg.display.hdr = true;
     a.cfg.display.hdr_tonemap = "vanilla".into();
     a.recheck();
-    assert_eq!(a.renodx_badge("hdr_overlay_nits"), None);
-    assert_eq!(a.renodx_badge("hdr_paper_white"), Some("Custom mapper only"));
-    assert_eq!(a.renodx_badge("hdr_ui_nits"), Some("Custom mapper only"));
+    assert_eq!(renodx::badge(&a.cfg, "hdr_overlay_nits"), None);
+    assert_eq!(renodx::badge(&a.cfg, "hdr_paper_white"), Some("Custom mapper only"));
+    assert_eq!(renodx::badge(&a.cfg, "hdr_ui_nits"), Some("Custom mapper only"));
     a.cfg.display.hdr = false;
 
     // Enable HDR, disable auto peak, step peak up to 1001 and back down to 1000, re-enable auto peak, save, and verify round-trip.

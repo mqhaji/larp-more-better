@@ -2,6 +2,8 @@
 
 This directory holds the HLSL sources for the native HDR tone-mapping, SDR-effects bridge, and post-processing hooks integrated into `larp-shader` and `larp-gpu`.
 
+For the full module layout and rebase/port playbook across upstream builds, see [docs/RENODX_PORTING.md](../../docs/RENODX_PORTING.md).
+
 ## 1. Architecture Overview
 
 Rather than applying an inverse-tonemap pass at the final swapchain blit, tone mapping is baked directly into the engine's 64³ QuasiLog 3D LUT compute shaders and paired with a reversible SDR-effects bridge for post-LUT passes:
@@ -44,13 +46,13 @@ powershell -ExecutionPolicy Bypass -File tools/build-hdr-join.ps1
 
 ## 4. Handling Emulator or Title Updates
 
-Shader hooks are centralized in `crates/larp-shader/src/emit/hdr_join.rs`:
+Shader hooks are centralized in `crates/larp-shader/src/emit/hdr_join/`:
 
 - `PROGRAMS` (12 composite variants), `BLITS` (2 output blits), `LUT_BAKERS` (2 compute LUT bakers), `UI_BLITS`, `CALIBRATION`, `SCREENSHOTS`, `UI_BLURS` (2), `LATE_COMPOSITES`, `BILATERAL_GRIDS`, and `footage::FOOTAGE` (137 variants in `crates/larp-shader/src/emit/hdr_join/footage.rs`).
 - If a title update changes guest shader hashes, the F10 Display header reports a hook-health warning after 300 active HDR frames with zero LUT-baker hits (`tonemap::hook_health_warning`), making missing hooks immediately visible.
 - To update hooks:
   1. Identify the new guest shader hashes for any affected pass family.
-  2. Update the matching slice in `crates/larp-shader/src/emit/hdr_join.rs` (or `hdr_join/footage.rs`) and verify `lower.rs` pattern expectations still match.
+  2. Update the matching slice in `crates/larp-shader/src/emit/hdr_join/` (e.g. `mod.rs` or `footage.rs`) and verify `crates/larp-shader/src/emit/lower/hdr.rs` pattern expectations still match.
   3. Run `cargo test -p larp-shader` to verify IR linking, cache-tag digest coverage, and source staleness checks.
 
 ## 5. Verification Commands

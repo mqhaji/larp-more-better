@@ -300,16 +300,18 @@ impl Row {
 
     pub(crate) fn label(self, raw: &str) -> String {
         if let Kind::Slider { unit, .. } = self.kind {
+            if let Some(label) = super::renodx::format_slider_label(self.key, raw) {
+                return label;
+            }
             return match (self.key, raw, unit) {
                 ("first_person_fov", "0", _) => "Default".into(),
                 ("frame_rate", "0", _) => "Uncapped".into(),
-                ("hdr_exposure", raw, _) => {
-                    let v = raw.parse::<f64>().unwrap_or(100.0) / 100.0;
-                    format!("{v:.2}")
-                }
                 (_, _, "") => raw.into(),
                 _ => format!("{raw} {unit}"),
             };
+        }
+        if let Some(label) = super::renodx::format_choice_label(self.key, raw) {
+            return label.into();
         }
         if self.key == "fg_backend"
             && let Some(backend) = FgBackend::from_token(raw)
@@ -317,14 +319,6 @@ impl Row {
             return backend.label().into();
         }
         match raw {
-            "vanilla" | "game" if self.key == "hdr_tonemap" => "Vanilla (Game)".into(),
-            "vanilla_plus" if self.key == "hdr_tonemap" => "Vanilla+".into(),
-            "photopic_drt" if self.key == "hdr_tonemap" => "PhotopicDRT".into(),
-            "psychov" if self.key == "hdr_tonemap" => "PsychoV-37".into(),
-            "sdr" if self.key == "hdr_tonemap" => "SDR".into(),
-            "auto" if self.key == "hdr_gamut_target" => "Auto (EDID)".into(),
-            "dci_p3" if self.key == "hdr_gamut_target" => "DCI-P3".into(),
-            "bt2020" if self.key == "hdr_gamut_target" => "BT.2020".into(),
             "projection" if self.key == "fg_camera" => "Projection (Default)".into(),
             "synced" if self.key == "fg_camera" => "Synced (GPU)".into(),
             "real" if self.key == "fg_camera" => "Real (CPU)".into(),

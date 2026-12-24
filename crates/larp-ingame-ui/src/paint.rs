@@ -507,13 +507,7 @@ pub fn row_section_header(
     if tab != Tab::DisplayHdr || searching {
         return None;
     }
-    match id {
-        SettingId::HdrTonemap => Some(("RENODX", "Tone Mapping & Output")),
-        SettingId::HdrExposure => Some(("RENODX · COLOR GRADING", "")),
-        SettingId::HdrLocalExposureShadow => Some(("RENODX · LOCAL EXPOSURE", "")),
-        SettingId::HdrBloom => Some(("RENODX · EFFECTS", "")),
-        _ => None,
-    }
+    crate::renodx::section_header(id)
 }
 
 /// Vertical offset from `ROWS_TOP` to the top of row `index`, accounting for any
