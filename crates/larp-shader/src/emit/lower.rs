@@ -7120,6 +7120,7 @@ impl<'a> Lower<'a> {
                 self.hdr_blit(b, i);
                 self.hdr_ui_blit(b, i);
                 self.hdr_vignette(b, i);
+                self.hdr_composite_effects_after(b, i);
                 self.hdr_sdr_effects_after(b, i)
                     .map_err(|w| unsupported(p.blocks[b].insts[i].machine.offset, w))?;
                 self.hdr_calibration_at(b, i).map_err(|w| unsupported(p.blocks[b].insts[i].machine.offset, w))?;
@@ -20102,10 +20103,56 @@ impl<'a> Lower<'a> {
         }
     }
 
+    fn hdr_cbv_float(&mut self, row: u32, col: u32) -> V {
+        let c = self.cur;
+        let h = self.s.layer_constants_handle();
+        let ret = self.s.t.cbuf_ret;
+        let r = self.s.m.i32(row);
+        let vec = self.s.op(c, "cbufferLoadLegacy.i32", Attr::ReadOnly, ret, 59, &[h, r]);
+        let bits = self.s.m.extract(c, vec, col);
+        self.as_float(bits)
+    }
+
+    fn hdr_effects_active(&mut self) -> V {
+        let flags = self.hdr_cbv_float(3, 3);
+        let c = self.cur;
+        let half = self.s.m.f32(0.5f32.to_bits());
+        let on = self.s.m.cmp(c, pred::OGT, flags, half);
+        if let Some(flag) = self.hdr_sites.hdr_flag
+            && let Ok(guest_hdr) = self.hdr_flag(flag)
+        {
+            let zero = self.s.m.i32(0);
+            let hdr = self.s.m.cmp(self.cur, pred::NE, guest_hdr, zero);
+            self.s.m.bin(self.cur, Bin::And, on, hdr)
+        } else {
+            on
+        }
+    }
+
+    fn hdr_lerp_from_one(&mut self, target: V, strength: V, on: V) -> V {
+        let c = self.cur;
+        let one = self.s.m.f32(1.0f32.to_bits());
+        let delta = self.s.m.bin(c, Bin::Sub, target, one);
+        let scaled = self.s.m.bin(c, Bin::Mul, delta, strength);
+        let lerped = self.s.m.bin(c, Bin::Add, one, scaled);
+        self.s.m.select(c, on, lerped, target)
+    }
+
     fn hdr_vignette(&mut self, b: usize, i: usize) {
-        let Some(reg) = self.hdr_sites.masks.iter().flatten()
+        let reg = self
+            .hdr_sites
+            .masks
+            .iter()
+            .flatten()
             .find_map(|&(sb, si, reg)| ((sb, si) == (b, i)).then_some(reg))
-        else { return };
+            .or_else(|| {
+                self.hdr_sites
+                    .composite_effects
+                    .and_then(|e| e.bloom_vignette)
+                    .filter(|&(p, _)| p == (b, i))
+                    .map(|(_, reg)| reg)
+            });
+        let Some(reg) = reg else { return };
         let Some(new) = self.x.p.blocks[b].insts[i].write(Reg::V(reg)) else { return };
         let Ok(strength) = self.float_of(new) else { return };
         let guest_hdr = self.hdr_sites.hdr_flag.and_then(|flag| self.hdr_flag(flag).ok());
@@ -20126,7 +20173,7 @@ impl<'a> Lower<'a> {
         let on = if let Some(flag) = guest_hdr {
             let hdr = self.s.m.cmp(c, pred::NE, flag, zero);
             self.s.m.bin(c, Bin::And, on, hdr)
-        } else if self.hdr_sites.sdr_effects.is_some() {
+        } else if self.hdr_sites.sdr_effects.is_some() || self.hdr_sites.composite_effects.is_some() {
             on
         } else {
             self.s.m.bool(false)
@@ -20142,6 +20189,97 @@ impl<'a> Lower<'a> {
         let dword = self.as_int(passed);
         self.vals.insert(new, Val::I32(dword));
         self.floats.insert(new, passed);
+    }
+
+    fn hdr_composite_effects_after(&mut self, b: usize, i: usize) {
+        let Some(fx) = self.hdr_sites.composite_effects else {
+            return;
+        };
+        // Dynamic gradient: replace `scene * gv * gh` with `scene * lerp(1, gv * gh, strength)`.
+        if let Some((_, dst_reg, scene_v, gv_v, gh_v)) = fx
+            .dynamic_gradient
+            .muls
+            .into_iter()
+            .find(|&(p, _, _, _, _)| p == (b, i))
+            && let Some(new) = self.x.p.blocks[b].insts[i].write(Reg::V(dst_reg))
+            && let (Ok(vanilla), Ok(scene), Ok(gv), Ok(gh)) = (
+                self.float_of(new),
+                self.float_of(scene_v),
+                self.float_of(gv_v),
+                self.float_of(gh_v),
+            )
+        {
+            let on = self.hdr_effects_active();
+            let strength = self.hdr_cbv_float(7, 2);
+            let one = self.s.m.f32(1.0f32.to_bits());
+            let changed = self.s.m.cmp(self.cur, pred::ONE, strength, one);
+            let active = self.s.m.bin(self.cur, Bin::And, on, changed);
+            let combined = self.s.m.bin(self.cur, Bin::Mul, gv, gh);
+            let factor = self.hdr_lerp_from_one(combined, strength, active);
+            let mod_val = self.s.m.bin(self.cur, Bin::Mul, scene, factor);
+            let passed = self.s.m.select(self.cur, active, mod_val, vanilla);
+            let dword = self.as_int(passed);
+            self.vals.insert(new, Val::I32(dword));
+            self.floats.insert(new, passed);
+        }
+        // Bloom weight: scale clamped `bloom_weight` by `larp_bloom` (row 7 .x).
+        if fx.bloom_weight.0 == (b, i)
+            && let Some(new) = self.x.p.blocks[b].insts[i].write(Reg::V(fx.bloom_weight.1))
+            && let Ok(vanilla) = self.float_of(new)
+        {
+            let on = self.hdr_effects_active();
+            let strength = self.hdr_cbv_float(7, 0);
+            let scaled = self.s.m.bin(self.cur, Bin::Mul, vanilla, strength);
+            let passed = self.s.m.select(self.cur, on, scaled, vanilla);
+            let dword = self.as_int(passed);
+            self.vals.insert(new, Val::I32(dword));
+            self.floats.insert(new, passed);
+        }
+        // Scotopic weight: scale clamped `scotopic_weight` by `larp_scotopic_shift` (row 6 .w).
+        if let Some((place, dst_reg)) = fx.scotopic_weight
+            && place == (b, i)
+            && let Some(new) = self.x.p.blocks[b].insts[i].write(Reg::V(dst_reg))
+            && let Ok(vanilla) = self.float_of(new)
+        {
+            let on = self.hdr_effects_active();
+            let strength = self.hdr_cbv_float(6, 3);
+            let scaled = self.s.m.bin(self.cur, Bin::Mul, vanilla, strength);
+            let passed = self.s.m.select(self.cur, on, scaled, vanilla);
+            let dword = self.as_int(passed);
+            self.vals.insert(new, Val::I32(dword));
+            self.floats.insert(new, passed);
+        }
+        // Lens flare intensity: scale `lens_flare_params.x` by `larp_lens_flares` (row 7 .y).
+        if let Some((place, reg)) = fx.lens_flare
+            && place == (b, i)
+            && let Some(new) = self.x.p.blocks[b].insts[i].write(Reg::S(reg))
+            && let Ok(vanilla) = self.float_of(new)
+        {
+            let on = self.hdr_effects_active();
+            let strength = self.hdr_cbv_float(7, 1);
+            let scaled = self.s.m.bin(self.cur, Bin::Mul, vanilla, strength);
+            let passed = self.s.m.select(self.cur, on, scaled, vanilla);
+            let dword = self.as_int(passed);
+            self.vals.insert(new, Val::I32(dword));
+            self.floats.insert(new, passed);
+        }
+        // Local exposure contrast: `lerp(1, vanilla, strength)` for shadow (7.w), highlight (8.x), detail (8.y).
+        if let Some(le) = fx.local_exposure
+            && le.load == (b, i)
+        {
+            let on = self.hdr_effects_active();
+            for (reg, (row, col)) in le.regs.into_iter().zip([(7, 3), (8, 0), (8, 1)]) {
+                if let Some(new) = self.x.p.blocks[b].insts[i].write(Reg::S(reg))
+                    && let Ok(vanilla) = self.float_of(new)
+                {
+                    let strength = self.hdr_cbv_float(row, col);
+                    let passed = self.hdr_lerp_from_one(vanilla, strength, on);
+                    let dword = self.as_int(passed);
+                    self.vals.insert(new, Val::I32(dword));
+                    self.floats.insert(new, passed);
+                }
+            }
+        }
     }
 
     fn hdr_custom_active(&mut self, block: usize) -> V {

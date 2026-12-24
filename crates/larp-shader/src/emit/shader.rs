@@ -24,7 +24,7 @@ pub const ROOT_CBV_SPACE: u32 = 1;
 /// The layer's constants (larp-gpu `tonemap`): `b13 space50`, 32 dwords.
 pub const LAYER_CONSTANTS_REGISTER: u32 = 13;
 pub const LAYER_CONSTANTS_SPACE: u32 = 50;
-pub const LAYER_CONSTANTS_BYTES: u32 = 128;
+pub const LAYER_CONSTANTS_BYTES: u32 = 144;
 /// Draw arguments for pure-native `rect_list_ms` (`b0, space 51`):
 /// `[total_rects, start_vertex, start_instance]`.
 pub const RECT_DRAW_REGISTER: u32 = 0;

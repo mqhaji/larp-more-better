@@ -342,7 +342,14 @@ fn link(id: SettingId) -> Link {
         | SettingId::HdrVignette
         | SettingId::HdrDither
         | SettingId::HdrGradeStrength
-        | SettingId::HdrGamutTarget => Link::Opt {
+        | SettingId::HdrGamutTarget
+        | SettingId::HdrScotopicShift
+        | SettingId::HdrBloom
+        | SettingId::HdrLensFlares
+        | SettingId::HdrDynamicGradient
+        | SettingId::HdrLocalExposureShadow
+        | SettingId::HdrLocalExposureHighlight
+        | SettingId::HdrLocalExposureDetail => Link::Opt {
             key: id.game_key().expect("game setting key"),
             picks: id.spec().options,
         },
@@ -1483,6 +1490,13 @@ impl OverlayHost for OverlaySettings {
             (SettingId::HdrDither, "1.00"),
             (SettingId::HdrGradeStrength, "1.00"),
             (SettingId::HdrGamutTarget, "auto"),
+            (SettingId::HdrScotopicShift, "1.00"),
+            (SettingId::HdrBloom, "1.00"),
+            (SettingId::HdrLensFlares, "1.00"),
+            (SettingId::HdrDynamicGradient, "1.00"),
+            (SettingId::HdrLocalExposureShadow, "1.00"),
+            (SettingId::HdrLocalExposureHighlight, "1.00"),
+            (SettingId::HdrLocalExposureDetail, "1.00"),
         ] {
             if let Some(key) = id.game_key()
                 && let Some(def) = larp_game::settings::SETTINGS.iter().find(|s| s.key == key)

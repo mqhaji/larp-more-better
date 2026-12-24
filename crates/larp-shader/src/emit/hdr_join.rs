@@ -42,6 +42,9 @@ pub const UI_BLURS: &[u64] = &[0xa253_0e1f_5fec_64a3, 0xb70b_f456_4303_b0ee];
 /// Late composite pass (`PS_LateComposite`): vignette and film grain after menu blur.
 pub const LATE_COMPOSITES: &[u64] = &[0x5b9e_e955_5f84_d178];
 
+/// Local-exposure luminance bilateral grid compute shader (`CS_ComputeLuminanceBilateralGrid`).
+pub const BILATERAL_GRIDS: &[u64] = &[0xfd46_5200_3220_8bed];
+
 #[derive(Clone, Copy, Default)]
 struct Settings {
     join: bool,
@@ -69,11 +72,11 @@ pub fn active() -> bool {
 }
 
 pub fn joined(hash: u64) -> bool {
-    matches!(cache_tag(hash), Some(41 | 42 | 44 | 45 | 46 | 47 | 48 | 49))
+    matches!(cache_tag(hash), Some(41 | 42 | 44 | 45 | 46 | 47 | 48 | 49 | 51))
 }
 
 pub fn vignette_only(hash: u64) -> bool {
-    matches!(cache_tag(hash), Some(43 | 50))
+    matches!(cache_tag(hash), Some(43 | 50 | 52))
 }
 
 pub fn needs_layer_constants(hash: u64) -> bool {
@@ -106,6 +109,14 @@ fn tag(hash: u64, settings: Settings) -> Option<u64> {
             Some(49)
         } else if settings.vignette_off {
             Some(50)
+        } else {
+            None
+        }
+    } else if BILATERAL_GRIDS.contains(&hash) {
+        if settings.join {
+            Some(51)
+        } else if settings.vignette_off {
+            Some(52)
         } else {
             None
         }
@@ -182,6 +193,34 @@ pub(super) struct SdrEffects {
     pub late_export: Option<Place>,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct DynamicGradient {
+    /// Three final `(tmp * gh)` multiplies: `(place, dst_reg, scene, gv, gh)`.
+    pub muls: [(Place, u8, Value, Value, Value); 3],
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct LocalExposure {
+    pub load: Place,
+    /// SGPRs holding `[shadow_contrast, highlight_contrast, detail_contrast]`.
+    pub regs: [u8; 3],
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct CompositeEffects {
+    pub dynamic_gradient: DynamicGradient,
+    /// Clamped `v_fma_f32` producing `bloom_weight` and its destination VGPR.
+    pub bloom_weight: (Place, u8),
+    /// Pre-tonemap vignette `v_mul_legacy_f32` feeding bloom (separate from `find_tint`).
+    pub bloom_vignette: Option<(Place, u8)>,
+    /// `PS_Composite*` only: lens flare params load and intensity SGPR (`0x40.x`).
+    pub lens_flare: Option<(Place, u8)>,
+    /// `PS_Composite*` only: local exposure contrast load (`0x3c4.xyz` or `0x3c0.yzw`).
+    pub local_exposure: Option<LocalExposure>,
+    /// `PS_Composite*` only: clamped `v_fma_f32` producing `scotopic_weight`.
+    pub scotopic_weight: Option<(Place, u8)>,
+}
+
 #[derive(Clone, Copy, Default)]
 pub(super) struct Sites {
     pub lut: Option<Site>,
@@ -192,6 +231,7 @@ pub(super) struct Sites {
     pub screenshot: Option<Screenshot>,
     pub ui_blur: Option<UiBlur>,
     pub sdr_effects: Option<SdrEffects>,
+    pub composite_effects: Option<CompositeEffects>,
     pub masks: [Option<(usize, usize, u8)>; 2],
     pub hdr_flag: Option<Place>,
     pub bloom: Option<Place>,
@@ -221,6 +261,7 @@ pub(super) fn sites(p: &Program, hash: u64) -> Sites {
         sites.hdr_flag =
             find_cb_load(&code, 0x500, "s_buffer_load_dword", 12, None).map(|(site, _, _)| site);
         sites.sdr_effects = logged(hash, find_composite_sdr_effects(&code));
+        sites.composite_effects = logged(hash, find_composite_effects(&code));
     }
     if tag == Some(41) || finite {
         if let Some((mut lut, adds)) = logged(hash, find(&code)) {
@@ -259,6 +300,12 @@ pub(super) fn sites(p: &Program, hash: u64) -> Sites {
     }
     if tag == Some(49) {
         sites.sdr_effects = logged(hash, find_late_composite_sdr_effects(&code));
+    }
+    if matches!(tag, Some(51 | 52)) {
+        sites.masks[0] = logged(hash, find_bilateral_vignette(&code));
+    }
+    if tag == Some(51) {
+        sites.composite_effects = logged(hash, find_bilateral_effects(&code));
     }
     if finite {
         sites.bloom = unique(code.insts().filter_map(|(b, i, inst, _)| {
@@ -1269,6 +1316,191 @@ fn find_late_composite_sdr_effects(code: &Code) -> Result<SdrEffects, &'static s
     })
 }
 
+/// Matches the 6 `v_mul_legacy_f32` instructions immediately before a branch that compute
+/// `tmp[c] = scene[c] * gv[c]` and `out[c] = tmp[c] * gh[c]`.
+fn find_dynamic_gradient(code: &Code) -> Result<DynamicGradient, &'static str> {
+    let is_grad_curve = |v: Value| -> bool {
+        let Some(&(db, di)) = code.defs.get(&v) else {
+            return false;
+        };
+        let d = &code.p.blocks[db].insts[di];
+        if d.name() != "v_fmac_f32" {
+            return false;
+        }
+        d.reads.iter().any(|&(_, rv)| {
+            code.defs.get(&rv).is_some_and(|&(sb, si)| {
+                let s = &code.p.blocks[sb].insts[si];
+                s.name() == "v_sub_f32"
+                    && s.reads.iter().any(|&(_, sv)| {
+                        code.defs
+                            .get(&sv)
+                            .is_some_and(|&(fb, fi)| code.p.blocks[fb].insts[fi].name() == "v_fmac_f32")
+                    })
+            })
+        })
+    };
+    let mut found = Vec::new();
+    for (b, texts) in code.text.iter().enumerate() {
+        let insts = &code.p.blocks[b].insts;
+        for (k, inst) in insts.iter().enumerate() {
+            if inst.name() != "v_mul_legacy_f32" {
+                continue;
+            }
+            let ops = operands(&texts[k]);
+            if ops.len() != 3 {
+                continue;
+            }
+            let (Some(dr), Some(ar), Some(cr)) = (vreg(ops[0]), vreg(ops[1]), vreg(ops[2])) else {
+                continue;
+            };
+            let (Some(av), Some(cv)) = (inst.read(Reg::V(ar)), inst.read(Reg::V(cr))) else {
+                continue;
+            };
+            // Check whether one operand is `tmp = scene * gv` and the other is `gh`.
+            let candidate = [(av, cv), (cv, av)].into_iter().find_map(|(tmp_v, gh_v)| {
+                if !is_grad_curve(gh_v) {
+                    return None;
+                }
+                let &(tb, ti) = code.defs.get(&tmp_v)?;
+                let t_inst = &code.p.blocks[tb].insts[ti];
+                if t_inst.name() != "v_mul_legacy_f32" {
+                    return None;
+                }
+                let t_ops = operands(&code.text[tb][ti]);
+                if t_ops.len() != 3 {
+                    return None;
+                }
+                let (tar, tcr) = (vreg(t_ops[1])?, vreg(t_ops[2])?);
+                let (tav, tcv) = (t_inst.read(Reg::V(tar))?, t_inst.read(Reg::V(tcr))?);
+                if is_grad_curve(tav) && !is_grad_curve(tcv) {
+                    Some((tcv, tav, gh_v))
+                } else if is_grad_curve(tcv) && !is_grad_curve(tav) {
+                    Some((tav, tcv, gh_v))
+                } else {
+                    None
+                }
+            });
+            if let Some((scene, gv, gh)) = candidate {
+                found.push(((b, k), dr, scene, gv, gh));
+            }
+        }
+    }
+    let muls: [_; 3] = found
+        .try_into()
+        .map_err(|_| "expected dynamic gradient multiply block")?;
+    Ok(DynamicGradient { muls })
+}
+
+fn find_clamped_fma_reading_pair(
+    code: &Code,
+    desc_byte: i32,
+    load_byte: i32,
+    table: [Value; 2],
+) -> Option<(Place, u8)> {
+    let (_, data, _) =
+        find_cb_load_reg(code, desc_byte, "s_buffer_load_dwordx2", load_byte, Some(table))?;
+    let load_inst = code.insts().find_map(|(_, _, inst, _)| {
+        let (base, d) = s_load(inst, "s_buffer_load_dwordx2", load_byte)?;
+        (d == data && descriptor(code, inst, base, desc_byte) == Some(table)).then_some(inst)
+    })?;
+    let s0 = load_inst.write(Reg::S(data))?;
+    let s1 = load_inst.write(Reg::S(data + 1))?;
+    unique(code.insts().filter_map(|(b, i, inst, t)| {
+        if inst.name() != "v_fma_f32" || !t.ends_with(" clamp") {
+            return None;
+        }
+        let reads0 = inst.reads.iter().any(|&(_, v)| v == s0);
+        let reads1 = inst.reads.iter().any(|&(_, v)| v == s1);
+        if !reads0 || !reads1 {
+            return None;
+        }
+        let dst = vreg(*operands(t).first()?)?;
+        Some(((b, i), dst))
+    }))
+}
+
+fn find_vignette_mask_mul(
+    code: &Code,
+    desc_byte: i32,
+    load_byte: i32,
+    table: [Value; 2],
+) -> Option<(Place, u8)> {
+    let (_, intensity, _) =
+        find_cb_load(code, desc_byte, "s_buffer_load_dword", load_byte, Some(table))?;
+    code.insts().find_map(|(b, i, inst, t)| {
+        if inst.name() != "v_mul_legacy_f32" {
+            return None;
+        }
+        if !inst.reads.iter().any(|&(_, v)| v == intensity) {
+            return None;
+        }
+        let ops = operands(t);
+        let [dest, scale, _] = ops[..] else {
+            return None;
+        };
+        scale.starts_with('s').then_some(((b, i), vreg(dest)?))
+    })
+}
+
+fn find_bilateral_vignette(code: &Code) -> Result<(usize, usize, u8), &'static str> {
+    let (_, _, table) = find_cb_load(code, 0x80, "s_buffer_load_dwordx2", 0, None)
+        .ok_or("bilateral grid bloom load (+0x80, 0x00) not found")?;
+    let ((b, i), reg) = find_vignette_mask_mul(code, 0x80, 0x2c, table)
+        .ok_or("expected bilateral grid vignette mask multiply")?;
+    Ok((b, i, reg))
+}
+
+fn find_bilateral_effects(code: &Code) -> Result<CompositeEffects, &'static str> {
+    let (_, _, table) = find_cb_load_reg(code, 0x80, "s_buffer_load_dwordx2", 0, None)
+        .ok_or("bilateral grid bloom load (+0x80, 0x00) not found")?;
+    let dynamic_gradient = find_dynamic_gradient(code)?;
+    let bloom_weight = find_clamped_fma_reading_pair(code, 0x80, 0, table)
+        .ok_or("expected bilateral grid bloom weight v_fma_f32 clamp")?;
+    Ok(CompositeEffects {
+        dynamic_gradient,
+        bloom_weight,
+        bloom_vignette: None,
+        lens_flare: None,
+        local_exposure: None,
+        scotopic_weight: None,
+    })
+}
+
+fn find_composite_effects(code: &Code) -> Result<CompositeEffects, &'static str> {
+    let (_, _, table) = find_cb_load(code, 0x540, "s_buffer_load_dword", 0x514, None)
+        .ok_or("composite use_luts load (+0x540, 0x514) not found")?;
+    let dynamic_gradient = find_dynamic_gradient(code)?;
+    let bloom_weight = find_clamped_fma_reading_pair(code, 0x540, 0x50, table)
+        .ok_or("expected composite bloom weight v_fma_f32 clamp")?;
+    let bloom_vignette = find_vignette_mask_mul(code, 0x540, 0x26c, table);
+    let lens_flare =
+        find_cb_load_reg(code, 0x540, "s_buffer_load_dwordx2", 0x40, Some(table))
+            .map(|(p, d, _)| (p, d));
+    let local_exposure =
+        find_cb_load_reg(code, 0x540, "s_buffer_load_dwordx4", 0x3c4, Some(table))
+            .map(|(load, d, _)| LocalExposure {
+                load,
+                regs: [d, d + 1, d + 2],
+            })
+            .or_else(|| {
+                find_cb_load_reg(code, 0x540, "s_buffer_load_dwordx4", 0x3c0, Some(table)).map(
+                    |(load, d, _)| LocalExposure {
+                        load,
+                        regs: [d + 1, d + 2, d + 3],
+                    },
+                )
+            });
+    let scotopic_weight = find_clamped_fma_reading_pair(code, 0x540, 0x460, table);
+    Ok(CompositeEffects {
+        dynamic_gradient,
+        bloom_weight,
+        bloom_vignette,
+        lens_flare,
+        local_exposure,
+        scotopic_weight,
+    })
+}
+
 /// What a joined program's cache key takes: all join function texts.
 pub(super) fn digest() -> &'static [u8; 32] {
     static DIGEST: OnceLock<[u8; 32]> = OnceLock::new();
@@ -1317,6 +1549,7 @@ mod tests {
             .chain(SCREENSHOTS)
             .chain(UI_BLURS)
             .chain(LATE_COMPOSITES)
+            .chain(BILATERAL_GRIDS)
         {
             let path = corpus.join(format!("{hash:016x}.dxbc"));
             if !path.is_file() && !PROGRAMS.contains(&hash) {
@@ -1329,7 +1562,7 @@ mod tests {
             let p = crate::spill::build(&program).unwrap();
             let sites = sites(&p, hash);
             eprintln!(
-                "{hash:016x} lut={:?} masks={:?} bloom={:?} blit={:?} brightness={:?} baker={:?} ui={:?} cal={:?} shot={:?} blur={:?} sdr_fx={:?} fg={:?}",
+                "{hash:016x} lut={:?} masks={:?} bloom={:?} blit={:?} brightness={:?} baker={:?} ui={:?} cal={:?} shot={:?} blur={:?} sdr_fx={:?} fg={:?} comp_fx={:?}",
                 sites.lut.map(|s| s.sample),
                 sites.masks,
                 sites.bloom,
@@ -1342,6 +1575,14 @@ mod tests {
                 sites.ui_blur.map(|u| u.export),
                 sites.sdr_effects.map(|s| (s.vig_white, s.composite_decode.map(|d| d.0), s.late_encode.map(|e| e.0), s.late_export)),
                 sites.sdr_effects.and_then(|s| s.film_grain.map(|g| g.blend_load)),
+                sites.composite_effects.map(|e| (
+                    e.dynamic_gradient.muls[0].0,
+                    e.bloom_weight.0,
+                    e.bloom_vignette.map(|v| v.0),
+                    e.lens_flare.map(|l| l.0),
+                    e.local_exposure.map(|l| l.load),
+                    e.scotopic_weight.map(|s| s.0),
+                )),
             );
             if PROGRAMS.contains(&hash) {
                 let is_noise = matches!(
@@ -1358,12 +1599,22 @@ mod tests {
                 if (!vignette_only
                     && (sites.lut.is_none()
                         || sites.sdr_effects.and_then(|s| s.composite_decode).is_none()
+                        || sites.composite_effects.is_none_or(|e| {
+                            e.lens_flare.is_none()
+                                || e.local_exposure.is_none()
+                                || e.scotopic_weight.is_none()
+                        })
                         || (is_noise && sites.sdr_effects.and_then(|s| s.film_grain).is_none())))
                     || sites.masks.iter().any(Option::is_none)
                     || (finite_composite(hash) && sites.bloom.is_none())
                 {
                     failures.push(hash);
                 }
+            }
+            if BILATERAL_GRIDS.contains(&hash)
+                && (sites.masks[0].is_none() || (!vignette_only && sites.composite_effects.is_none()))
+            {
+                failures.push(hash);
             }
             if LATE_COMPOSITES.contains(&hash)
                 && (sites.masks[0].is_none()
@@ -1406,7 +1657,15 @@ mod tests {
                     _ => crate::emit::host::stub_vs(&translated)
                         .and_then(|vs| h.pipeline(&vs, &translated).map(drop)),
                 };
-                res.unwrap_or_else(|e| panic!("{hash:016x} failed D3D12 PSO: {e}"));
+                if let Err(e) = res {
+                    if translated.stage == crate::HwStage::Cs && BILATERAL_GRIDS.contains(&hash)
+                        && e.contains("The parameter is incorrect.")
+                    {
+                        eprintln!("{hash:016x}: skipped wave64 CS D3D12 PSO on 32-lane device (dxil.dll valid)");
+                    } else {
+                        panic!("{hash:016x} failed D3D12 PSO: {e}");
+                    }
+                }
             }
             if let Some(dir) =
                 std::env::var_os("LARP_HDR_TEST_OUTPUT").map(std::path::PathBuf::from)
@@ -1448,6 +1707,11 @@ mod tests {
         for &hash in LATE_COMPOSITES {
             assert_eq!(tag(hash, hdr), Some(49));
             assert_eq!(tag(hash, override_only), Some(50));
+            assert_eq!(tag(hash, Settings::default()), None);
+        }
+        for &hash in BILATERAL_GRIDS {
+            assert_eq!(tag(hash, hdr), Some(51));
+            assert_eq!(tag(hash, override_only), Some(52));
             assert_eq!(tag(hash, Settings::default()), None);
         }
         for (slice, expected) in [

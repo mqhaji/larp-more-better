@@ -1,5 +1,5 @@
 //! Native HDR tone mapping and grading before the interface (GPL-3.0-or-later).
-//! Runtime shader joins and custom overrides read 32 dwords at `b13 space50`
+//! Runtime shader joins and custom overrides read 36 dwords at `b13 space50`
 //! ([`LAYER_CONSTANTS_REGISTER`]) through a root CBV added by `crate::pipeline::host`
 //! and filled per draw by `crate::draw`.
 //!
@@ -22,7 +22,7 @@ use std::sync::atomic::{AtomicU32, Ordering::Relaxed};
 pub(crate) const LAYER_CONSTANTS_REGISTER: u32 = 13;
 pub(crate) const LAYER_CONSTANTS_SPACE: u32 = 50;
 /// Their size in dwords.
-pub(crate) const LAYER_CONSTANTS_DWORDS: u32 = 32;
+pub(crate) const LAYER_CONSTANTS_DWORDS: u32 = 36;
 
 /// The dwords, as the shaders' `LarpHdrConfig` lays them out.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -63,6 +63,20 @@ pub enum Field {
     Dither = 24,
     VignetteOverride = 25,
     GamutToXyz22 = 26,
+    /// Dark-area scotopic blue shift strength (`LARP_HDR_SCOTOPIC_SHIFT`, default 1.0).
+    ScotopicShift = 27,
+    /// PostFX bloom strength (`LARP_HDR_BLOOM`, default 1.0).
+    Bloom = 28,
+    /// PostFX lens flare strength (`LARP_HDR_LENS_FLARES`, default 1.0).
+    LensFlares = 29,
+    /// Dynamic screen gradient strength (`LARP_HDR_DYNAMIC_GRADIENT`, default 1.0).
+    DynamicGradient = 30,
+    /// Local exposure shadow contrast strength (`LARP_HDR_LOCAL_EXPOSURE_SHADOW`, default 1.0).
+    LocalExposureShadowContrast = 31,
+    /// Local exposure highlight contrast strength (`LARP_HDR_LOCAL_EXPOSURE_HIGHLIGHT`, default 1.0).
+    LocalExposureHighlightContrast = 32,
+    /// Local exposure detail contrast strength (`LARP_HDR_LOCAL_EXPOSURE_DETAIL`, default 1.0).
+    LocalExposureDetailContrast = 33,
 }
 
 /// The heap view's slot the translation names for a list word with bit 31
@@ -136,6 +150,13 @@ fn start() {
             (Field::Blowout, "LARP_HDR_BLOWOUT", 0.0, 0.0, 1.0),
             (Field::Flare, "LARP_HDR_FLARE", 0.0, 0.0, 1.0),
             (Field::GradeStrength, "LARP_HDR_GRADE_STRENGTH", 1.0, 0.0, 2.0),
+            (Field::ScotopicShift, "LARP_HDR_SCOTOPIC_SHIFT", 1.0, 0.0, 2.0),
+            (Field::Bloom, "LARP_HDR_BLOOM", 1.0, 0.0, 2.0),
+            (Field::LensFlares, "LARP_HDR_LENS_FLARES", 1.0, 0.0, 2.0),
+            (Field::DynamicGradient, "LARP_HDR_DYNAMIC_GRADIENT", 1.0, 0.0, 2.0),
+            (Field::LocalExposureShadowContrast, "LARP_HDR_LOCAL_EXPOSURE_SHADOW", 1.0, 0.0, 2.0),
+            (Field::LocalExposureHighlightContrast, "LARP_HDR_LOCAL_EXPOSURE_HIGHLIGHT", 1.0, 0.0, 2.0),
+            (Field::LocalExposureDetailContrast, "LARP_HDR_LOCAL_EXPOSURE_DETAIL", 1.0, 0.0, 2.0),
         ] {
             put(field, env_f32(name).unwrap_or(default).clamp(lo, hi));
         }
@@ -412,10 +433,12 @@ pub fn set(field: Field, value: f32) {
 pub fn ask(field: u8, value: Option<f64>) {
     start();
     let i = usize::from(field);
-    if i > Field::Dither as usize
+    if i > Field::LocalExposureDetailContrast as usize
         || i == Field::HeapViewSlot as usize
         || i == Field::UiNits as usize
+        || i == Field::VignetteOverride as usize
         || (Field::GamutToXyz00 as usize..=Field::GamutToXyz21 as usize).contains(&i)
+        || i == Field::GamutToXyz22 as usize
     {
         return;
     }
@@ -579,7 +602,14 @@ mod tests {
         assert_eq!(Field::Dither as usize, 24);
         assert_eq!(Field::VignetteOverride as usize, 25);
         assert_eq!(Field::GamutToXyz22 as usize, 26);
-        assert!(Field::GamutToXyz22 as usize + 1 <= LAYER_CONSTANTS_DWORDS as usize);
+        assert_eq!(Field::ScotopicShift as usize, 27);
+        assert_eq!(Field::Bloom as usize, 28);
+        assert_eq!(Field::LensFlares as usize, 29);
+        assert_eq!(Field::DynamicGradient as usize, 30);
+        assert_eq!(Field::LocalExposureShadowContrast as usize, 31);
+        assert_eq!(Field::LocalExposureHighlightContrast as usize, 32);
+        assert_eq!(Field::LocalExposureDetailContrast as usize, 33);
+        assert!(Field::LocalExposureDetailContrast as usize + 1 <= LAYER_CONSTANTS_DWORDS as usize);
 
         assert_eq!(tone_mapper_of("vanilla"), Some(0.0));
         assert_eq!(tone_mapper_of("game"), Some(0.0));

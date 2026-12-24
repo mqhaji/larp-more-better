@@ -233,6 +233,8 @@ const fn c(text: &'static str, value: f64) -> Choice {
 }
 
 const SWITCH: &[Choice] = &[c("off", 0.0), c("on", 1.0)];
+/// 0.00..=2.00 in 0.01 steps for HDR effect strength sliders (neutral 1.00).
+const SCALE_0_TO_2: &[Choice] = &[c("0.00", 0.0), c("0.01", 0.01), c("0.02", 0.02), c("0.03", 0.03), c("0.04", 0.04), c("0.05", 0.05), c("0.06", 0.06), c("0.07", 0.07), c("0.08", 0.08), c("0.09", 0.09), c("0.10", 0.1), c("0.11", 0.11), c("0.12", 0.12), c("0.13", 0.13), c("0.14", 0.14), c("0.15", 0.15), c("0.16", 0.16), c("0.17", 0.17), c("0.18", 0.18), c("0.19", 0.19), c("0.20", 0.2), c("0.21", 0.21), c("0.22", 0.22), c("0.23", 0.23), c("0.24", 0.24), c("0.25", 0.25), c("0.26", 0.26), c("0.27", 0.27), c("0.28", 0.28), c("0.29", 0.29), c("0.30", 0.3), c("0.31", 0.31), c("0.32", 0.32), c("0.33", 0.33), c("0.34", 0.34), c("0.35", 0.35), c("0.36", 0.36), c("0.37", 0.37), c("0.38", 0.38), c("0.39", 0.39), c("0.40", 0.4), c("0.41", 0.41), c("0.42", 0.42), c("0.43", 0.43), c("0.44", 0.44), c("0.45", 0.45), c("0.46", 0.46), c("0.47", 0.47), c("0.48", 0.48), c("0.49", 0.49), c("0.50", 0.5), c("0.51", 0.51), c("0.52", 0.52), c("0.53", 0.53), c("0.54", 0.54), c("0.55", 0.55), c("0.56", 0.56), c("0.57", 0.57), c("0.58", 0.58), c("0.59", 0.59), c("0.60", 0.6), c("0.61", 0.61), c("0.62", 0.62), c("0.63", 0.63), c("0.64", 0.64), c("0.65", 0.65), c("0.66", 0.66), c("0.67", 0.67), c("0.68", 0.68), c("0.69", 0.69), c("0.70", 0.7), c("0.71", 0.71), c("0.72", 0.72), c("0.73", 0.73), c("0.74", 0.74), c("0.75", 0.75), c("0.76", 0.76), c("0.77", 0.77), c("0.78", 0.78), c("0.79", 0.79), c("0.80", 0.8), c("0.81", 0.81), c("0.82", 0.82), c("0.83", 0.83), c("0.84", 0.84), c("0.85", 0.85), c("0.86", 0.86), c("0.87", 0.87), c("0.88", 0.88), c("0.89", 0.89), c("0.90", 0.9), c("0.91", 0.91), c("0.92", 0.92), c("0.93", 0.93), c("0.94", 0.94), c("0.95", 0.95), c("0.96", 0.96), c("0.97", 0.97), c("0.98", 0.98), c("0.99", 0.99), c("1.00", 1.0), c("1.01", 1.01), c("1.02", 1.02), c("1.03", 1.03), c("1.04", 1.04), c("1.05", 1.05), c("1.06", 1.06), c("1.07", 1.07), c("1.08", 1.08), c("1.09", 1.09), c("1.10", 1.1), c("1.11", 1.11), c("1.12", 1.12), c("1.13", 1.13), c("1.14", 1.14), c("1.15", 1.15), c("1.16", 1.16), c("1.17", 1.17), c("1.18", 1.18), c("1.19", 1.19), c("1.20", 1.2), c("1.21", 1.21), c("1.22", 1.22), c("1.23", 1.23), c("1.24", 1.24), c("1.25", 1.25), c("1.26", 1.26), c("1.27", 1.27), c("1.28", 1.28), c("1.29", 1.29), c("1.30", 1.3), c("1.31", 1.31), c("1.32", 1.32), c("1.33", 1.33), c("1.34", 1.34), c("1.35", 1.35), c("1.36", 1.36), c("1.37", 1.37), c("1.38", 1.38), c("1.39", 1.39), c("1.40", 1.4), c("1.41", 1.41), c("1.42", 1.42), c("1.43", 1.43), c("1.44", 1.44), c("1.45", 1.45), c("1.46", 1.46), c("1.47", 1.47), c("1.48", 1.48), c("1.49", 1.49), c("1.50", 1.5), c("1.51", 1.51), c("1.52", 1.52), c("1.53", 1.53), c("1.54", 1.54), c("1.55", 1.55), c("1.56", 1.56), c("1.57", 1.57), c("1.58", 1.58), c("1.59", 1.59), c("1.60", 1.6), c("1.61", 1.61), c("1.62", 1.62), c("1.63", 1.63), c("1.64", 1.64), c("1.65", 1.65), c("1.66", 1.66), c("1.67", 1.67), c("1.68", 1.68), c("1.69", 1.69), c("1.70", 1.7), c("1.71", 1.71), c("1.72", 1.72), c("1.73", 1.73), c("1.74", 1.74), c("1.75", 1.75), c("1.76", 1.76), c("1.77", 1.77), c("1.78", 1.78), c("1.79", 1.79), c("1.80", 1.8), c("1.81", 1.81), c("1.82", 1.82), c("1.83", 1.83), c("1.84", 1.84), c("1.85", 1.85), c("1.86", 1.86), c("1.87", 1.87), c("1.88", 1.88), c("1.89", 1.89), c("1.90", 1.9), c("1.91", 1.91), c("1.92", 1.92), c("1.93", 1.93), c("1.94", 1.94), c("1.95", 1.95), c("1.96", 1.96), c("1.97", 1.97), c("1.98", 1.98), c("1.99", 1.99), c("2.00", 2.0)];
 /// The title's quality levels (its enum table 0x146D70D18 also has
 /// Custom 4 and Special 5, which are not offered).
 const QUALITY: &[Choice] = &[c("low", 0.0), c("medium", 1.0), c("high", 2.0), c("ultra", 3.0)];
@@ -672,6 +674,76 @@ pub const SETTINGS: &[Setting] = &[
         choices: &[c("auto", 0.0), c("dci_p3", 1.0), c("bt2020", 2.0)],
         when: When::Now,
         env: Some("LARP_HDR_GAMUT_TARGET"),
+    },
+    Setting {
+        key: "hdr_scotopic_shift",
+        page: Page::Picture,
+        label: "HDR scotopic shift",
+        about: "Strength of the dark-area blue shift toward rod tint (1 keeps the game's strength, 0 removes it).",
+        target: Target::HdrTonemap { field: 27 },
+        choices: SCALE_0_TO_2,
+        when: When::Now,
+        env: Some("LARP_HDR_SCOTOPIC_SHIFT"),
+    },
+    Setting {
+        key: "hdr_bloom",
+        page: Page::Picture,
+        label: "HDR bloom",
+        about: "Strength of the game's bloom blend (1 keeps the game's strength, 0 removes it).",
+        target: Target::HdrTonemap { field: 28 },
+        choices: SCALE_0_TO_2,
+        when: When::Now,
+        env: Some("LARP_HDR_BLOOM"),
+    },
+    Setting {
+        key: "hdr_lens_flares",
+        page: Page::Picture,
+        label: "HDR lens flares",
+        about: "Strength of lens flares and star glare (1 keeps the game's strength, 0 removes it).",
+        target: Target::HdrTonemap { field: 29 },
+        choices: SCALE_0_TO_2,
+        when: When::Now,
+        env: Some("LARP_HDR_LENS_FLARES"),
+    },
+    Setting {
+        key: "hdr_dynamic_gradient",
+        page: Page::Picture,
+        label: "HDR dynamic gradient",
+        about: "Strength of directional screen tint and graduated darkening (1 keeps the game's strength, 0 removes it).",
+        target: Target::HdrTonemap { field: 30 },
+        choices: SCALE_0_TO_2,
+        when: When::Now,
+        env: Some("LARP_HDR_DYNAMIC_GRADIENT"),
+    },
+    Setting {
+        key: "hdr_local_exposure_shadow",
+        page: Page::Picture,
+        label: "HDR shadow contrast",
+        about: "Modulates local exposure shadow contrast toward neutral 1.0 (1 keeps the game's value, 0 disables it).",
+        target: Target::HdrTonemap { field: 31 },
+        choices: SCALE_0_TO_2,
+        when: When::Now,
+        env: Some("LARP_HDR_LOCAL_EXPOSURE_SHADOW"),
+    },
+    Setting {
+        key: "hdr_local_exposure_highlight",
+        page: Page::Picture,
+        label: "HDR highlight contrast",
+        about: "Modulates local exposure highlight contrast toward neutral 1.0 (1 keeps the game's value, 0 disables it).",
+        target: Target::HdrTonemap { field: 32 },
+        choices: SCALE_0_TO_2,
+        when: When::Now,
+        env: Some("LARP_HDR_LOCAL_EXPOSURE_HIGHLIGHT"),
+    },
+    Setting {
+        key: "hdr_local_exposure_detail",
+        page: Page::Picture,
+        label: "HDR detail contrast",
+        about: "Modulates local exposure detail contrast toward neutral 1.0 (1 keeps the game's value, 0 disables it).",
+        target: Target::HdrTonemap { field: 33 },
+        choices: SCALE_0_TO_2,
+        when: When::Now,
+        env: Some("LARP_HDR_LOCAL_EXPOSURE_DETAIL"),
     },
     Setting {
         key: "hdr_dither",

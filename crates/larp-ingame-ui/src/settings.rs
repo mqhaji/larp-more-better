@@ -271,10 +271,17 @@ pub enum SettingId {
     HdrDither,
     HdrGradeStrength,
     HdrGamutTarget,
+    HdrScotopicShift,
+    HdrBloom,
+    HdrLensFlares,
+    HdrDynamicGradient,
+    HdrLocalExposureShadow,
+    HdrLocalExposureHighlight,
+    HdrLocalExposureDetail,
     MotionBlurScale,
 }
 
-pub const SETTING_COUNT: usize = 194;
+pub const SETTING_COUNT: usize = 201;
 
 impl SettingId {
     pub const ALL: [SettingId; SETTING_COUNT] = [
@@ -471,6 +478,13 @@ impl SettingId {
         SettingId::HdrDither,
         SettingId::HdrGradeStrength,
         SettingId::HdrGamutTarget,
+        SettingId::HdrScotopicShift,
+        SettingId::HdrBloom,
+        SettingId::HdrLensFlares,
+        SettingId::HdrDynamicGradient,
+        SettingId::HdrLocalExposureShadow,
+        SettingId::HdrLocalExposureHighlight,
+        SettingId::HdrLocalExposureDetail,
         SettingId::MotionBlurScale,
     ];
 
@@ -507,6 +521,13 @@ impl SettingId {
             Self::HdrDither => Some("hdr_dither"),
             Self::HdrGradeStrength => Some("hdr_grade_strength"),
             Self::HdrGamutTarget => Some("hdr_gamut_target"),
+            Self::HdrScotopicShift => Some("hdr_scotopic_shift"),
+            Self::HdrBloom => Some("hdr_bloom"),
+            Self::HdrLensFlares => Some("hdr_lens_flares"),
+            Self::HdrDynamicGradient => Some("hdr_dynamic_gradient"),
+            Self::HdrLocalExposureShadow => Some("hdr_local_exposure_shadow"),
+            Self::HdrLocalExposureHighlight => Some("hdr_local_exposure_highlight"),
+            Self::HdrLocalExposureDetail => Some("hdr_local_exposure_detail"),
             _ => None,
         }
     }
@@ -2880,6 +2901,62 @@ pub const CATALOG: [SettingSpec; SETTING_COUNT] = [
         "Target display color gamut (Auto uses EDID clamped to BT.2020).",
         "Applies live while HDR tone mapping is active."
     ),
+    game_row!(
+        HdrScotopicShift,
+        DisplayHdr,
+        Slider,
+        "HDR Scotopic Shift",
+        "Scales the dark-area blue shift toward rod tint.",
+        "Applies live while HDR grading is active."
+    ),
+    game_row!(
+        HdrBloom,
+        DisplayHdr,
+        Slider,
+        "HDR Bloom",
+        "Scales the game's bloom blend strength.",
+        "Applies live while HDR grading is active."
+    ),
+    game_row!(
+        HdrLensFlares,
+        DisplayHdr,
+        Slider,
+        "HDR Lens Flares",
+        "Scales lens flare and star glare intensity.",
+        "Applies live while HDR grading is active."
+    ),
+    game_row!(
+        HdrDynamicGradient,
+        DisplayHdr,
+        Slider,
+        "HDR Dynamic Gradient",
+        "Scales directional screen tint and graduated darkening.",
+        "Applies live while HDR grading is active."
+    ),
+    game_row!(
+        HdrLocalExposureShadow,
+        DisplayHdr,
+        Slider,
+        "HDR Shadow Contrast",
+        "Modulates local exposure shadow contrast toward neutral.",
+        "Applies live while HDR grading is active."
+    ),
+    game_row!(
+        HdrLocalExposureHighlight,
+        DisplayHdr,
+        Slider,
+        "HDR Highlight Contrast",
+        "Modulates local exposure highlight contrast toward neutral.",
+        "Applies live while HDR grading is active."
+    ),
+    game_row!(
+        HdrLocalExposureDetail,
+        DisplayHdr,
+        Slider,
+        "HDR Detail Contrast",
+        "Modulates local exposure detail contrast toward neutral.",
+        "Applies live while HDR grading is active."
+    ),
     SettingSpec {
         id: SettingId::MotionBlurScale,
         label: "Motion Blur Strength",
@@ -2931,7 +3008,16 @@ pub fn row_disabled_reason(settings: &Settings, id: SettingId) -> Option<&'stati
         // 3 PhotopicDRT, 4 PsychoV-37, 5 SDR).
         SettingId::HdrPeak if matches!(hdr_tm, Some(0 | 1 | 5)) => Some("HDR mapper only"),
         SettingId::HdrPaperWhite if matches!(hdr_tm, Some(0 | 1)) => Some("Custom mapper only"),
-        SettingId::HdrBrightness | SettingId::HdrExposure | SettingId::HdrGradeStrength
+        SettingId::HdrBrightness
+        | SettingId::HdrExposure
+        | SettingId::HdrGradeStrength
+        | SettingId::HdrScotopicShift
+        | SettingId::HdrBloom
+        | SettingId::HdrLensFlares
+        | SettingId::HdrDynamicGradient
+        | SettingId::HdrLocalExposureShadow
+        | SettingId::HdrLocalExposureHighlight
+        | SettingId::HdrLocalExposureDetail
             if hdr_tm == Some(1) =>
         {
             Some("Tone mapping off")

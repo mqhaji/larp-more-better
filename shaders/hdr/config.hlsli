@@ -2,7 +2,7 @@
 #define LARP_HDR_CONFIG_HLSLI_
 
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Shared 32-dword root CBV layout filled per draw/dispatch by larp-gpu
+// Shared 36-dword root CBV layout filled per draw/dispatch by larp-gpu
 // (`crates/larp-gpu/src/tonemap.rs`) at b13, space50.
 
 cbuffer LarpHdrConfig : register(b13, space50) {
@@ -40,9 +40,17 @@ cbuffer LarpHdrConfig : register(b13, space50) {
   float larp_dither;                // 24: Output PQ dither (read by lower.rs row 6 .x)
   float larp_vignette_override;     // 25: Vignette override flag (read by lower.rs row 6 .y)
   float larp_gamut_to_xyz_22;       // 26
-  float larp_reserved_27;           // 27
+  float larp_scotopic_shift;        // 27: Dark-area scotopic shift strength (neutral 1)
   // Row 7
-  float4 larp_reserved_row7;        // 28..31
+  float larp_bloom;                 // 28: PostFX bloom strength (neutral 1)
+  float larp_lens_flares;           // 29: PostFX lens flare strength (neutral 1)
+  float larp_dynamic_gradient;      // 30: Dynamic screen gradient strength (neutral 1)
+  float larp_le_shadow_contrast;    // 31: Local exposure shadow contrast strength (neutral 1)
+  // Row 8
+  float larp_le_highlight_contrast; // 32: Local exposure highlight contrast strength (neutral 1)
+  float larp_le_detail_contrast;    // 33: Local exposure detail contrast strength (neutral 1)
+  float larp_reserved_34;           // 34
+  float larp_reserved_35;           // 35
 };
 
 #endif  // LARP_HDR_CONFIG_HLSLI_
