@@ -69,7 +69,11 @@ jobs:
         run: |
           cargo test -p larp-shader --lib emit::join::tests::join_ir_files_are_up_to_date_with_hlsl_sources
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo test -p larp-shader --lib scoped_gates
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cargo test -p larp-gpu --lib tonemap::
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo test -p larp-gpu --lib hdr::
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cargo test -p larp-settings-core
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -154,8 +158,9 @@ jobs:
           Quick Start (RenoDX HDR)
           ------------------------
           - Open larp-launcher.exe -> Display & HDR, or press F10 in-game -> Display & HDR.
-          - Enable HDR output, then adjust Tone mapper (PhotopicDRT default, PsychoV-37, Vanilla+, Vanilla, SDR),
-            Auto peak brightness / Peak brightness, Diffuse white, UI brightness, Gamut target, grading,
+          - Enable HDR Output (and tune Overlay Brightness right underneath, separate from RenoDX UI Brightness),
+            then adjust Tone Mapper (PhotopicDRT default, PsychoV-37, Vanilla+, Vanilla, SDR),
+            Auto Peak Brightness / Peak Brightness, Diffuse White, UI Brightness, Gamut Target, grading,
             local exposure, and effects.
           - Right-click any slider (or press Backspace/Delete / controller X) to reset it to default.
           "@
@@ -198,6 +203,7 @@ jobs:
 
           - **Native RenoDX HDR pipeline:** Tone mapping baked into the 64³ QuasiLog LUT compute shaders (``PhotopicDRT`` default, ``PsychoV-37``, ``Vanilla+``, ``Vanilla``, ``SDR``) with reversible SDR-effects bridging for post-LUT effects and 137 footage/overlay blend variants.
           - **Live multi-monitor EDID & gamut targets:** Automatic peak brightness via EDID by default (manual 1-nit slider fallback defaults to 1000 nits) and ``Auto (EDID)`` / ``DCI-P3`` / ``BT.2020`` gamut targets.
+          - **Separate Overlay & Game UI Brightness:** **Overlay Brightness** sits right under **HDR Output** for LARP's own overlay/HUD, independent of RenoDX's **UI Brightness** for the game UI.
           - **F10 & Launcher UX parity:** Organized RenoDX section under **Display & HDR** with clean sentence-case labels, click-and-drag sliders, neutral tick marks, cyan modified readouts, per-slider reset (Right-click / Backspace / Delete / controller X), **Reset RenoDX Settings**, and ``Vignette`` gated on **Graphics → Vignette**.
 
           ## Downloads & Checksums
