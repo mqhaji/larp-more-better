@@ -1370,14 +1370,6 @@ pub fn load(path: PathBuf) {
                 );
             }
         }
-        // Unified vignette restore: if [graphics] vignette = true, never lose to a stale 0.00 hdr_vignette.
-        if doc.get_bool("graphics", "vignette") == Some(true) {
-            if let Some(v) = opts.iter_mut().find(|o| o.def.key == "hdr_vignette") {
-                if v.wanted.is_some_and(|i| v.def.choices[i].value == 0.0) {
-                    v.wanted = None;
-                }
-            }
-        }
         (file::File::parse(""), lmb_path)
     } else {
         let text = match std::fs::read_to_string(&path) {
@@ -1467,12 +1459,6 @@ pub fn load(path: PathBuf) {
     if let Some(note) = opts.iter().find_map(|o| flicker_note(o.def, o.wanted, tree_tessellation_allowed())) {
         tracing::warn!("settings: {} {note}", display_path.display());
         larp_gpu::bug_bundle::note_setting(note.to_owned());
-    }
-    if larp_gpu::tonemap::vignette_off()
-        && let Some(vignette) = opts.iter_mut().find(|o| o.def.key == "hdr_vignette")
-    {
-        vignette.wanted = None;
-        vignette.env = None;
     }
     let dof_initial = std::env::var("LARP_DOF")
         .ok()

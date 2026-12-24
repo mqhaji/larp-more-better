@@ -2440,9 +2440,6 @@ pub fn build_startup_plan(doc: &LmbDocument, bench: bool) -> LmbStartupPlan {
     }
     if let Some(vig) = doc.get_bool("graphics", "vignette") {
         push("LARP_VIGNETTE", if vig { "1" } else { "0" }.to_owned());
-        if !vig {
-            push("LARP_HDR_VIGNETTE", "0".to_owned());
-        }
     }
     if let Some(avig) = doc.get_bool("graphics", "aim_vignette") {
         push("LARP_AIM_VIGNETTE", if avig { "1" } else { "0" }.to_owned());

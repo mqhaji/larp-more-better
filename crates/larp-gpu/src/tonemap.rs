@@ -90,6 +90,9 @@ static DEFAULTS: [AtomicU32; LAYER_CONSTANTS_DWORDS as usize] = [const { AtomicU
 static PEAK_GIVEN_AT_START: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 /// The peak was given manually (auto peak brightness is off).
 static PEAK_GIVEN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+/// Master screen vignette toggle (`Graphics -> Screen vignette` / `LARP_VIGNETTE=0`).
+/// Kept separate from `Field::Vignette` so the RenoDX Vignette slider value survives Off/On flips.
+static VIGNETTE_MASTER_OFF: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 static STARTED: std::sync::Once = std::sync::Once::new();
 
 fn env_f32(name: &str) -> Option<f32> {
@@ -167,9 +170,11 @@ fn start() {
         let gamut_val = gamut_target_of(&gamut).unwrap_or(0.0);
         put(Field::GamutTarget, gamut_val);
         crate::hdr::set_gamut_target(gamut_val.round() as u32);
-        let vignette_off = vignette_off();
-        put(Field::VignetteOverride, f32::from(vignette_off));
-        put(Field::Vignette, initial_vignette(vignette_off, env_f32("LARP_HDR_VIGNETTE")));
+        let vig_off = vignette_off();
+        VIGNETTE_MASTER_OFF.store(vig_off, Relaxed);
+        let raw_vig = initial_vignette(false, env_f32("LARP_HDR_VIGNETTE")).clamp(0.0, 1.0);
+        put(Field::Vignette, raw_vig);
+        put(Field::VignetteOverride, f32::from(vig_off || (raw_vig - 1.0).abs() > 0.001));
         put(Field::Reserved24, 0.0);
         put(Field::Flags, if wanted() { 1.0 } else { 0.0 });
         if manual_peak {
@@ -211,7 +216,7 @@ pub fn vignette_switchable_at_runtime() -> bool {
 /// Current runtime screen vignette strength (0.0 = removed, 1.0 = vanilla).
 pub fn vignette_strength() -> f32 {
     start();
-    get(Field::Vignette)
+    if VIGNETTE_MASTER_OFF.load(Relaxed) { 0.0 } else { get(Field::Vignette) }
 }
 
 /// Enables or disables the screen vignette at runtime (SDR and HDR, even with tone mapping off).
@@ -223,14 +228,50 @@ pub fn set_vignette_off(off: bool) {
 /// when re-enabled so RenoDX's Vignette slider is preserved across Graphics toggles.
 pub fn set_vignette_enabled(on: bool, strength: f32) {
     start();
+    VIGNETTE_MASTER_OFF.store(!on, Relaxed);
     if on {
         let clamped = strength.clamp(0.0, 1.0);
         put(Field::Vignette, clamped);
         put(Field::VignetteOverride, f32::from((clamped - 1.0).abs() > 0.001));
     } else {
-        put(Field::Vignette, 0.0);
         put(Field::VignetteOverride, 1.0);
     }
+}
+
+/// Range of the 212-byte PostFX vignette/gradient constant-buffer block to neutralize.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum VignetteCbPatch {
+    None,
+    /// Zero only the 64-byte radial vignette falloff (`_1336`), leaving vertical &
+    /// horizontal dynamic screen gradients intact.
+    RadialOnly,
+    /// Zero the full 212-byte radial falloff + vertical/horizontal screen-edge gradient block.
+    RadialAndGradient,
+}
+
+fn vignette_cb_patch_for(hdr: bool, vig_strength: f32, dyn_grad: f32) -> VignetteCbPatch {
+    let vig_off = vig_strength <= 0.001;
+    if !hdr {
+        return if vig_off { VignetteCbPatch::RadialAndGradient } else { VignetteCbPatch::None };
+    }
+    if !vig_off {
+        return VignetteCbPatch::None;
+    }
+    if dyn_grad <= 0.001 {
+        VignetteCbPatch::RadialAndGradient
+    } else {
+        VignetteCbPatch::RadialOnly
+    }
+}
+
+/// Determines how much of the PostFX vignette/gradient CB block should be neutralized right now.
+pub(crate) fn vignette_cb_patch_mode() -> VignetteCbPatch {
+    start();
+    vignette_cb_patch_for(
+        crate::hdr::hdr_presenting_or_pending(),
+        vignette_strength(),
+        get(Field::DynamicGradient),
+    )
 }
 
 /// Constant-buffer slot and byte offset of the 212-byte radial-falloff + screen-edge
@@ -360,10 +401,12 @@ pub(crate) fn constants() -> [u32; LAYER_CONSTANTS_DWORDS as usize] {
         values[Field::ToneMapper as usize] = t.to_bits();
         values[Field::Flags as usize] = 1.0f32.to_bits();
     }
-    // Ensure non-vanilla vignette strengths (including 0.0) apply even when HDR tone mapping
-    // is toggled off (Flags == 0.0) or in vignette-only SDR mode.
-    let vig = f32::from_bits(values[Field::Vignette as usize]);
-    if (vig - 1.0).abs() > 0.001 {
+    // Ensure master-off or non-vanilla vignette strengths (including 0.0) apply even when HDR
+    // tone mapping is toggled off (Flags == 0.0) or in vignette-only SDR mode.
+    if VIGNETTE_MASTER_OFF.load(Relaxed) {
+        values[Field::Vignette as usize] = 0.0f32.to_bits();
+        values[Field::VignetteOverride as usize] = 1.0f32.to_bits();
+    } else if (f32::from_bits(values[Field::Vignette as usize]) - 1.0).abs() > 0.001 {
         values[Field::VignetteOverride as usize] = 1.0f32.to_bits();
     }
     if !crate::hdr::hdr_presenting_or_pending() {
@@ -425,7 +468,7 @@ pub fn set(field: Field, value: f32) {
         Field::Vignette => {
             let clamped = value.clamp(0.0, 1.0);
             put(Field::Vignette, clamped);
-            put(Field::VignetteOverride, f32::from((clamped - 1.0).abs() > 0.001 || vignette_off()));
+            put(Field::VignetteOverride, f32::from((clamped - 1.0).abs() > 0.001 || VIGNETTE_MASTER_OFF.load(Relaxed)));
         }
         _ => put(field, value),
     }
@@ -461,8 +504,8 @@ pub fn ask(field: u8, value: Option<f64>) {
             crate::hdr::set_peak_nits(default_peak);
         }
         if i == Field::Vignette as usize {
-            VALUES[Field::VignetteOverride as usize]
-                .store(DEFAULTS[Field::VignetteOverride as usize].load(Relaxed), Relaxed);
+            let def_vig = f32::from_bits(DEFAULTS[Field::Vignette as usize].load(Relaxed));
+            put(Field::VignetteOverride, f32::from((def_vig - 1.0).abs() > 0.001 || VIGNETTE_MASTER_OFF.load(Relaxed)));
         }
         return;
     };
@@ -492,7 +535,7 @@ pub fn ask(field: u8, value: Option<f64>) {
     if i == Field::Vignette as usize {
         let clamped = v.clamp(0.0, 1.0);
         put(Field::Vignette, clamped);
-        put(Field::VignetteOverride, f32::from((clamped - 1.0).abs() > 0.001 || vignette_off()));
+        put(Field::VignetteOverride, f32::from((clamped - 1.0).abs() > 0.001 || VIGNETTE_MASTER_OFF.load(Relaxed)));
         return;
     }
     VALUES[i].store(v.to_bits(), Relaxed);
@@ -817,5 +860,46 @@ mod vignette_tests {
         }
         assert_eq!(vignette_cb_target("0000000000000000"), None);
         assert_eq!(vignette_cb_target("088013d3dd53cab2"), None);
+    }
+
+    #[test]
+    fn vignette_cb_patch_mode_preserves_dynamic_gradient_in_hdr() {
+        use super::{VignetteCbPatch, vignette_cb_patch_for};
+
+        assert_eq!(vignette_cb_patch_for(true, 1.0, 1.0), VignetteCbPatch::None);
+        assert_eq!(vignette_cb_patch_for(true, 0.5, 0.0), VignetteCbPatch::None);
+        assert_eq!(vignette_cb_patch_for(true, 0.0, 1.0), VignetteCbPatch::RadialOnly);
+        assert_eq!(vignette_cb_patch_for(true, 0.0, 0.25), VignetteCbPatch::RadialOnly);
+        assert_eq!(vignette_cb_patch_for(true, 0.0, 0.0), VignetteCbPatch::RadialAndGradient);
+        assert_eq!(vignette_cb_patch_for(false, 1.0, 1.0), VignetteCbPatch::None);
+        assert_eq!(vignette_cb_patch_for(false, 0.0, 1.0), VignetteCbPatch::RadialAndGradient);
+    }
+
+    #[test]
+    fn master_vignette_toggle_preserves_slider_strength() {
+        use super::{get, set_vignette_enabled};
+
+        let _serial = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
+        let prev_tm = super::value(Field::ToneMapper);
+        ask(Field::ToneMapper as u8, Some(2.0));
+        set_vignette_enabled(true, 0.42);
+        assert!((vignette_strength() - 0.42).abs() < 1e-5);
+        assert!((get(Field::Vignette) - 0.42).abs() < 1e-5);
+
+        set_vignette_enabled(false, 0.42);
+        assert_eq!(vignette_strength(), 0.0);
+        assert!((get(Field::Vignette) - 0.42).abs() < 1e-5);
+        let c_off = constants();
+        assert_eq!(f32::from_bits(c_off[Field::Vignette as usize]), 0.0);
+        assert_eq!(f32::from_bits(c_off[Field::VignetteOverride as usize]), 1.0);
+
+        set_vignette_enabled(true, get(Field::Vignette));
+        assert!((vignette_strength() - 0.42).abs() < 1e-5);
+        let c_on = constants();
+        assert!((f32::from_bits(c_on[Field::Vignette as usize]) - 0.42).abs() < 1e-5);
+        assert_eq!(f32::from_bits(c_on[Field::VignetteOverride as usize]), 1.0);
+
+        ask(Field::Vignette as u8, None);
+        ask(Field::ToneMapper as u8, Some(f64::from(prev_tm)));
     }
 }

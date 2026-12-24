@@ -10945,9 +10945,11 @@ impl State {
     ) {
         use crate::pipeline::host::UserDataStep;
 
-        if !crate::tonemap::vignette_off_now() {
-            return;
-        }
+        let patch_len = match crate::tonemap::vignette_cb_patch_mode() {
+            crate::tonemap::VignetteCbPatch::None => return,
+            crate::tonemap::VignetteCbPatch::RadialOnly => COMPOSITE_CB4_RADIAL_LEN,
+            crate::tonemap::VignetteCbPatch::RadialAndGradient => COMPOSITE_CB4_PATCH_LEN,
+        };
         let Some(stage) = p.stages.last() else {
             return;
         };
@@ -11005,7 +11007,7 @@ impl State {
             _ => None,
         };
         let patch_start = target.patch_start;
-        let patch_end = patch_start + COMPOSITE_CB4_PATCH_LEN;
+        let patch_end = patch_start + patch_len;
         let Some((patched_word, patched_gpu)) = self.patched_vignette_cb_slot(
             list,
             host,
@@ -11200,12 +11202,14 @@ impl State {
             // Disjoint prefix `[0..patch_start)` filled at submission (never overlaps `[patch_start..patch_end)`).
             list.defer_fill(to, address as *const u8, patch_start, crate::host::StepFrom::FillRoot);
         }
+        let patch_len = patch_end - patch_start;
+        debug_assert!(patch_len <= COMPOSITE_CB4_PATCH_LEN);
         // SAFETY: `alloc >= len >= patch_end`; neither `defer_fill` writes `[patch_start..patch_end)`.
         unsafe {
             std::ptr::copy_nonoverlapping(
                 COMPOSITE_CB4_PATCH_BYTES.as_ptr(),
                 to.add(patch_start),
-                COMPOSITE_CB4_PATCH_LEN,
+                patch_len,
             );
         }
         if len > patch_end {
@@ -14923,6 +14927,7 @@ const COMPOSITE_CB4_PATCH_START: usize = 592;
 /// Exclusive byte end in PostFX CB4 (through `CB1(800)` gradient min floor at `0x320..0x324`).
 #[cfg(test)]
 const COMPOSITE_CB4_PATCH_END: usize = 804;
+const COMPOSITE_CB4_RADIAL_LEN: usize = 64;
 const COMPOSITE_CB4_PATCH_LEN: usize = 212;
 
 /// Mathematically proven identity constants for `CB4(592..804)` in all 12 `PS_Composite*_97148495`
@@ -18371,5 +18376,25 @@ mod nvapi_views_tests {
         assert_eq!(own[s1 + 4], patched_slot);
         table1[4] = patched_slot;
         assert_eq!(&own[s1..s1 + l1], &table1[..]);
+    }
+
+    #[test]
+    fn composite_cb4_radial_only_patch_leaves_dynamic_screen_gradients_untouched() {
+        let mut cb = [0u8; 1024];
+        for (i, chunk) in cb.chunks_exact_mut(4).enumerate() {
+            chunk.copy_from_slice(&(0.1234f32 + i as f32).to_le_bytes());
+        }
+        let radial_end = COMPOSITE_CB4_PATCH_START + COMPOSITE_CB4_RADIAL_LEN;
+        cb[COMPOSITE_CB4_PATCH_START..radial_end]
+            .copy_from_slice(&COMPOSITE_CB4_PATCH_BYTES[..COMPOSITE_CB4_RADIAL_LEN]);
+
+        let cb1 = |off: usize| f32::from_le_bytes(cb[off..off + 4].try_into().unwrap());
+        assert_eq!(cb1(588), 0.1234f32 + (588 / 4) as f32);
+        // Radial falloff strength at CB4(608).w (620) is zeroed.
+        assert_eq!(cb1(620).to_bits(), 0u32);
+        // Vertical & horizontal dynamic screen gradients [656..804) remain untouched.
+        for off in (radial_end..COMPOSITE_CB4_PATCH_END).step_by(4) {
+            assert_eq!(cb1(off), 0.1234f32 + (off / 4) as f32, "offset {off} must not be overwritten");
+        }
     }
 }

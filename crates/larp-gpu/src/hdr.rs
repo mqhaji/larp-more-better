@@ -69,7 +69,7 @@ fn settings_from(
     join: Option<&str>,
     vignette: Option<&str>,
     no_vignette: Option<&str>,
-    hdr_vignette: Option<&str>,
+    _hdr_vignette: Option<&str>,
 ) -> Settings {
     let output = hdr.is_some_and(asked_on);
     let tonemap = output;
@@ -77,8 +77,7 @@ fn settings_from(
     let vignette_off = match vignette.and_then(parse_bool_flag) {
         Some(false) => true,
         Some(true) => false,
-        None => no_vignette.and_then(parse_bool_flag) == Some(true)
-            || hdr_vignette.and_then(|v| v.trim().parse::<f32>().ok()) == Some(0.0),
+        None => no_vignette.and_then(parse_bool_flag) == Some(true),
     };
     Settings { output, tonemap, join, vignette_off, vignette_hook: vignette_off }
 }
@@ -778,7 +777,7 @@ mod tests {
         let hdr = settings_from(Some(" 1 "), None, None, None, None, None);
         assert!(hdr.output && hdr.tonemap && hdr.join && !hdr.vignette_off);
         let legacy = settings_from(Some("1"), Some("photopic_drt"), Some("0"), None, None, Some("0.0"));
-        assert!(legacy.output && legacy.tonemap && !legacy.join && legacy.vignette_off);
+        assert!(legacy.output && legacy.tonemap && !legacy.join && !legacy.vignette_off);
         let native = settings_from(Some("1"), Some(" OFF "), Some("1"), None, Some("1"), None);
         assert!(native.output && native.tonemap && native.join && native.vignette_off);
         let explicit = settings_from(None, None, None, Some("1"), Some("1"), Some("0"));
