@@ -36,6 +36,9 @@ pub(super) const HDR_BLUR: &str = include_str!("join/hdr_blur_join.ll");
 /// SDR-effects encode/decode (`shaders/hdr/sdr_effects.hlsli`).
 pub(super) const HDR_SDR_ENCODE: &str = include_str!("join/hdr_sdr_encode.ll");
 pub(super) const HDR_SDR_DECODE: &str = include_str!("join/hdr_sdr_decode.ll");
+/// HDR-safe footage blend and planar ICtCp encode (`shaders/hdr/footage_join.hlsl`).
+pub(super) const HDR_FOOTAGE: &str = include_str!("join/hdr_footage_join.ll");
+pub(super) const HDR_FOOTAGE_ICTCP: &str = include_str!("join/hdr_footage_ictcp.ll");
 
 /// What the function is called with: the program's values.
 pub(super) struct Args {
@@ -763,6 +766,8 @@ mod tests {
             ("HDR_BLUR", HDR_BLUR, 1),
             ("HDR_SDR_ENCODE", HDR_SDR_ENCODE, 1),
             ("HDR_SDR_DECODE", HDR_SDR_DECODE, 1),
+            ("HDR_FOOTAGE", HDR_FOOTAGE, 1),
+            ("HDR_FOOTAGE_ICTCP", HDR_FOOTAGE_ICTCP, 1),
         ] {
             let blocks = parse(text).unwrap_or_else(|e| panic!("{name}: {e}"));
             assert!(blocks.len() >= min_blocks, "{name}: {} blocks", blocks.len());
@@ -883,5 +888,69 @@ mod tests {
         assert_eq!(out.len(), 4);
         assert!(s.m.term(block).is_some());
         assert!(s.m.term(exit).is_none());
+    }
+
+    #[test]
+    fn the_hdr_footage_functions_are_emitted() {
+        let mut s = Shader::new(true);
+        let block = s.m.new_block();
+        let f = |s: &mut Shader, x: f32| s.m.f32(x.to_bits());
+        let handle = s.t.handle;
+        let constants = s.m.undef(handle);
+        let inputs = vec![
+            vec![f(&mut s, 0.2), f(&mut s, 0.5), f(&mut s, 0.8)],
+            vec![f(&mut s, 100.0), f(&mut s, 120.0), f(&mut s, 140.0)],
+            vec![f(&mut s, 0.5)],
+            vec![s.m.i32(13)],
+        ];
+        let (exit, out) = emit(
+            &mut s,
+            block,
+            HDR_FOOTAGE,
+            &Args {
+                inputs,
+                texture: None,
+                sampler: None,
+                params_buf: None,
+                lut_buf: None,
+                params_base: None,
+                lut_base: None,
+                constants,
+            },
+        )
+        .unwrap();
+        assert_ne!(exit, block);
+        assert_eq!(out.len(), 4);
+        assert!(s.m.term(block).is_some());
+        assert!(s.m.term(exit).is_none());
+
+        let mut s2 = Shader::new(true);
+        let b2 = s2.m.new_block();
+        let c2 = s2.m.undef(s2.t.handle);
+        let inputs2 = vec![vec![
+            s2.m.f32(0.2f32.to_bits()),
+            s2.m.f32(0.5f32.to_bits()),
+            s2.m.f32(0.8f32.to_bits()),
+        ]];
+        let (exit2, out2) = emit(
+            &mut s2,
+            b2,
+            HDR_FOOTAGE_ICTCP,
+            &Args {
+                inputs: inputs2,
+                texture: None,
+                sampler: None,
+                params_buf: None,
+                lut_buf: None,
+                params_base: None,
+                lut_base: None,
+                constants: c2,
+            },
+        )
+        .unwrap();
+        assert_ne!(exit2, b2);
+        assert_eq!(out2.len(), 4);
+        assert!(s2.m.term(b2).is_some());
+        assert!(s2.m.term(exit2).is_none());
     }
 }

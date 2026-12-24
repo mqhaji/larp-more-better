@@ -57,3 +57,5 @@ Build-JoinIr 'screenshot_join_probe.hlsl' 'crates/larp-shader/src/emit/join/hdr_
 Build-JoinIr 'blur_join_probe.hlsl' 'crates/larp-shader/src/emit/join/hdr_blur_join.ll'
 Build-JoinIr 'sdr_encode_probe.hlsl' 'crates/larp-shader/src/emit/join/hdr_sdr_encode.ll'
 Build-JoinIr 'sdr_decode_probe.hlsl' 'crates/larp-shader/src/emit/join/hdr_sdr_decode.ll'
+Build-JoinIr 'footage_join_probe.hlsl' 'crates/larp-shader/src/emit/join/hdr_footage_join.ll'
+Build-JoinIr 'footage_ictcp_probe.hlsl' 'crates/larp-shader/src/emit/join/hdr_footage_ictcp.ll'

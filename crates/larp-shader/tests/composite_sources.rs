@@ -75,6 +75,8 @@ fn runtime_hdr_covers_the_composites_and_output_blits() {
         "blur_join_probe.hlsl",
         "sdr_encode_probe.hlsl",
         "sdr_decode_probe.hlsl",
+        "footage_join_probe.hlsl",
+        "footage_ictcp_probe.hlsl",
     ] {
         check_includes(&dir.join(probe), &mut Default::default());
     }
@@ -97,6 +99,14 @@ fn runtime_hdr_covers_the_composites_and_output_blits() {
         (
             "hdr_sdr_decode.ll",
             include_str!("../src/emit/join/hdr_sdr_decode.ll"),
+        ),
+        (
+            "hdr_footage_join.ll",
+            include_str!("../src/emit/join/hdr_footage_join.ll"),
+        ),
+        (
+            "hdr_footage_ictcp.ll",
+            include_str!("../src/emit/join/hdr_footage_ictcp.ll"),
         ),
     ] {
         assert!(body.lines().next().unwrap().contains("-HV 2021 -O3 -Gis"), "{name}");

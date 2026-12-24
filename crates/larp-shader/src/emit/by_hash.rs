@@ -1343,7 +1343,7 @@ fn rules_for_in(container: &[u8], sound_legacy_muls: &[u64]) -> [u8; 32] {
     any |= feed_override(tune_table::override_for(h), &mut f);
     if let Some(tag) = super::hdr_join::cache_tag(h) {
         f.u64(tag);
-        if matches!(tag, 41 | 44 | 46 | 47 | 48 | 49) {
+        if matches!(tag, 41 | 44 | 46 | 47 | 48 | 49 | 53) {
             f.list(super::hdr_join::digest(), |f, &b| f.u64(u64::from(b)));
         }
         any = true;
