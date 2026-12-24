@@ -31,6 +31,7 @@ pub const FLASH_DECAY_S: f64 = 0.35;
 pub const FLASH_CUTOFF_S: f64 = 1.2;
 pub const FAILED_SECONDS: f64 = 4.0;
 pub const DELTA_SETTLE_S: f64 = 1.0;
+pub const SLIDER_PERSIST_DEBOUNCE_S: f64 = 0.30;
 const HIT_HISTORY: usize = 3;
 const UNDO_MAX: usize = Feature::ALL.len();
 
@@ -349,6 +350,8 @@ pub struct OverlayShell {
     last_spec: Option<OutputSpec>,
     presented: Option<Presented>,
     hover: Option<usize>,
+    slider_drag: Option<SliderDrag>,
+    pending_persist: Option<(SettingId, u16, f64)>,
     focus_visible: bool,
     fps_base: Option<(f32, f64)>,
     locked: IdSet,
@@ -371,6 +374,13 @@ pub struct OverlayShell {
 struct Presented {
     stamp: Stamp,
     drawn_mask: u32,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct SliderDrag {
+    id: SettingId,
+    track_x: f32,
+    track_w: f32,
 }
 
 impl OverlayShell {
@@ -418,6 +428,8 @@ impl OverlayShell {
             last_spec: None,
             presented: None,
             hover: None,
+            slider_drag: None,
+            pending_persist: None,
             focus_visible: true,
             fps_base: None,
             locked: IdSet::default(),
@@ -643,6 +655,7 @@ impl OverlayShell {
 
     pub fn resized(&mut self) {
         self.input.reset_held();
+        self.slider_drag = None;
         self.relayout();
     }
 
@@ -664,7 +677,12 @@ impl OverlayShell {
     }
 
     pub fn accepts_pointer(&self, kind: InputKind) -> bool {
-        self.sheet_open || matches!(kind, InputKind::PointerButton { down: false, .. })
+        self.sheet_open
+            || matches!(
+                kind,
+                InputKind::PointerButton { down: false, .. }
+                    | InputKind::PointerSecondary { down: false, .. }
+            )
     }
 
     pub fn handle(&mut self, ev: InputEvent, host: &mut dyn OverlayHost) -> Routed {
@@ -672,6 +690,8 @@ impl OverlayShell {
         let ctx = self.ctx();
         let (routed, actions) = self.input.route(ev, ctx);
         if ev.kind == InputKind::FocusLost {
+            self.slider_drag = None;
+            self.flush_pending_persist(t, host);
             self.close_sheet(t);
         }
         for a in actions.as_slice() {
@@ -686,6 +706,9 @@ impl OverlayShell {
         let (actions, replays) = self.input.tick(t, self.ctx());
         for a in actions.as_slice() {
             self.apply(*a, t, host);
+        }
+        if self.pending_persist.is_some_and(|(_, _, due)| t >= due) {
+            self.flush_pending_persist(t, host);
         }
         if self.boot_hint_pending() {
             self.hint_shown = true;
@@ -805,6 +828,7 @@ impl OverlayShell {
         self.end_search(t);
         self.sheet_open = false;
         self.exit_confirm = false;
+        self.slider_drag = None;
         self.fps_base = None;
         self.input.reset_held();
         self.relayout();
@@ -841,7 +865,13 @@ impl OverlayShell {
         self.exit_confirm &= i == self.exit_game_slot();
         self.focus = i;
         let instant = instant || self.reduce_motion();
-        self.focus_y.set(i as f32 * ROW_H, t, instant);
+        let rows = self.rows();
+        let fy = if i < rows.len() {
+            paint::row_top_offset(self.tab, self.found.is_some(), rows.as_slice(), i)
+        } else {
+            i as f32 * ROW_H
+        };
+        self.focus_y.set(fy, t, instant);
         if self.tab == Tab::Achievements && i >= 1 && i <= self.ach_filtered_count() {
             self.ach_scroll_manual = false;
             let row_idx = i - 1;
@@ -910,6 +940,7 @@ impl OverlayShell {
         }
         self.end_search(t);
         self.tab = tab;
+        self.slider_drag = None;
         self.input.reset_held();
         self.relayout();
         self.tab_pos
@@ -925,6 +956,7 @@ impl OverlayShell {
         }
         let keep = self.focused();
         self.view_mode = mode;
+        self.slider_drag = None;
         self.input.reset_held();
         self.relayout();
         let target = if mode == ViewMode::Advanced { 1.0 } else { 0.0 };
@@ -964,6 +996,23 @@ impl OverlayShell {
         host.trigger_toast(kind);
     }
 
+    fn flush_pending_persist(&mut self, t: f64, host: &mut dyn OverlayHost) {
+        let Some((id, v, _)) = self.pending_persist.take() else {
+            return;
+        };
+        if host.persist_setting(id, v).is_err() {
+            self.undo = None;
+            self.notify(ToastKind::SaveFailed(id), FAILED_SECONDS, t, host);
+        } else if self.sheet_open {
+            self.notify(
+                ToastKind::SettingSaved(id, self.effective[id.index()]),
+                2.5,
+                t,
+                host,
+            );
+        }
+    }
+
     fn write(
         &mut self,
         id: SettingId,
@@ -972,6 +1021,21 @@ impl OverlayShell {
         t: f64,
         host: &mut dyn OverlayHost,
     ) -> Result<bool, HostError> {
+        self.write_inner(id, v, show_feedback, false, t, host)
+    }
+
+    fn write_inner(
+        &mut self,
+        id: SettingId,
+        v: u16,
+        show_feedback: bool,
+        defer_persist: bool,
+        t: f64,
+        host: &mut dyn OverlayHost,
+    ) -> Result<bool, HostError> {
+        if self.pending_persist.is_some_and(|(prev, _, _)| prev != id) {
+            self.flush_pending_persist(t, host);
+        }
         let mut next = self.settings;
         if !next.set(id, v) {
             return Ok(false);
@@ -996,16 +1060,23 @@ impl OverlayShell {
                 self.fps_base = Some((stats.fps, t));
             }
         }
-        if host.persist_setting(id, v).is_err() {
-            self.undo = None;
-            self.notify(ToastKind::SaveFailed(id), FAILED_SECONDS, t, host);
-        } else if show_feedback && self.sheet_open {
-            let notice = if beer_rr_enabled {
-                ToastKind::BeerRrEnabled
-            } else {
-                ToastKind::SettingSaved(id, when)
-            };
-            self.notify(notice, if beer_rr_enabled { 4.0 } else { 2.5 }, t, host);
+        if defer_persist && live {
+            self.pending_persist = Some((id, v, t + SLIDER_PERSIST_DEBOUNCE_S));
+        } else {
+            if self.pending_persist.is_some_and(|(prev, _, _)| prev == id) {
+                self.pending_persist = None;
+            }
+            if host.persist_setting(id, v).is_err() {
+                self.undo = None;
+                self.notify(ToastKind::SaveFailed(id), FAILED_SECONDS, t, host);
+            } else if show_feedback && self.sheet_open {
+                let notice = if beer_rr_enabled {
+                    ToastKind::BeerRrEnabled
+                } else {
+                    ToastKind::SettingSaved(id, when)
+                };
+                self.notify(notice, if beer_rr_enabled { 4.0 } else { 2.5 }, t, host);
+            }
         }
         if beer_rr_enabled {
             for prerequisite in [
@@ -1101,6 +1172,38 @@ impl OverlayShell {
         }
     }
 
+    fn scrub_slider(&mut self, id: SettingId, v: u16, t: f64, host: &mut dyn OverlayHost) {
+        if self.is_locked(id) || row_disabled_reason(&self.settings, id).is_some() {
+            return;
+        }
+        if let Ok(true) = self.write_inner(id, v, true, true, t, host) {
+            self.undo = None;
+        }
+    }
+
+    fn reset_slider(&mut self, id: SettingId, t: f64, host: &mut dyn OverlayHost) {
+        if id.spec().control != Control::Slider
+            || self.is_locked(id)
+            || row_disabled_reason(&self.settings, id).is_some()
+        {
+            return;
+        }
+        let def = id.default_index(self.display.peak_nits);
+        if self.settings.get(id) == def {
+            return;
+        }
+        if let Ok(true) = self.write(id, def, true, t, host) {
+            self.undo = None;
+            self.flash[id.index()] = t;
+        }
+    }
+
+    fn slider_value_at(&self, drag: SliderDrag, x: f32) -> u16 {
+        let max = drag.id.spec().options.len().saturating_sub(1);
+        let frac = ((x - drag.track_x) / drag.track_w.max(1.0)).clamp(0.0, 1.0);
+        (frac * max as f32).round() as u16
+    }
+
     fn reset_hdr_slot(&self) -> usize {
         self.footer_slot_base() - 1
     }
@@ -1110,6 +1213,12 @@ impl OverlayShell {
     }
 
     fn reset_hdr(&mut self, t: f64, host: &mut dyn OverlayHost) {
+        if self.pending_persist.is_some_and(|(id, _, _)| id.is_renodx()) {
+            self.pending_persist = None;
+        } else {
+            self.flush_pending_persist(t, host);
+        }
+        self.slider_drag = None;
         let kind = match host.reset_hdr() {
             Ok(()) => {
                 if let Some(snap) = host.snapshot() {
@@ -1349,6 +1458,7 @@ impl OverlayShell {
         match action {
             Action::ToggleSheet => {
                 if self.sheet_open {
+                    self.flush_pending_persist(t, host);
                     self.close_sheet(t);
                 } else {
                     self.open_from_menu(t, host);
@@ -1362,9 +1472,16 @@ impl OverlayShell {
             _ if !self.sheet_open => {}
             Action::Hover { x, y } => {
                 self.focus_visible = false;
-                self.hover_at(x, y);
+                if let Some(drag) = self.slider_drag {
+                    let v = self.slider_value_at(drag, x);
+                    self.scrub_slider(drag.id, v, t, host);
+                } else {
+                    self.hover_at(x, y);
+                }
             }
-            Action::Click { .. } => self.focus_visible = false,
+            Action::Click { .. } | Action::SecondaryClick { .. } | Action::PointerUp => {
+                self.focus_visible = false;
+            }
             _ => {
                 self.hover = None;
                 self.focus_visible = true;
@@ -1376,8 +1493,21 @@ impl OverlayShell {
             | Action::Device(_)
             | Action::Hover { .. } => {}
             _ if !self.sheet_open => {}
-            Action::Nav(dir) => self.nav(dir, t, host),
-            Action::Scroll(notches) => self.scroll(notches, t),
+            Action::PointerUp => {
+                if self.slider_drag.take().is_some() {
+                    self.flush_pending_persist(t, host);
+                }
+            }
+            Action::Nav(dir) => {
+                if matches!(dir, Dir::Up | Dir::Down) {
+                    self.flush_pending_persist(t, host);
+                }
+                self.nav(dir, t, host);
+            }
+            Action::Scroll(notches) => {
+                self.flush_pending_persist(t, host);
+                self.scroll(notches, t);
+            }
             Action::Activate if self.typing => self.typing = false,
             Action::Activate => {
                 if self.tab == Tab::Achievements {
@@ -1409,25 +1539,46 @@ impl OverlayShell {
                     }
                 }
             }
-            Action::Back if self.typing || self.found.is_some() => self.end_search(t),
-            Action::Back => self.close_sheet(t),
+            Action::Back if self.typing || self.found.is_some() => {
+                self.flush_pending_persist(t, host);
+                self.end_search(t);
+            }
+            Action::Back => {
+                self.flush_pending_persist(t, host);
+                self.close_sheet(t);
+            }
             Action::Search => {
+                self.flush_pending_persist(t, host);
                 if self.tab == Tab::Achievements {
                     self.set_tab(Tab::Graphics, t);
                 }
                 self.typing = true;
             }
             Action::Type(c) => self.type_query(c, t),
-            Action::PrevTab => self.step_tab(-1, t),
-            Action::NextTab => self.step_tab(1, t),
+            Action::PrevTab => {
+                self.flush_pending_persist(t, host);
+                self.step_tab(-1, t);
+            }
+            Action::NextTab => {
+                self.flush_pending_persist(t, host);
+                self.step_tab(1, t);
+            }
             Action::FixOrUndo => {
                 if self.truth().first_fix().is_some() {
                     self.auto_fix(t, host);
                 } else if self.undo_available() {
                     self.undo_fix(t, host);
+                } else if let Some(id) = self.focused() {
+                    self.reset_slider(id, t, host);
+                }
+            }
+            Action::ResetFocused => {
+                if let Some(id) = self.focused() {
+                    self.reset_slider(id, t, host);
                 }
             }
             Action::ToggleMode => {
+                self.flush_pending_persist(t, host);
                 let next = match self.view_mode {
                     ViewMode::Simple => ViewMode::Advanced,
                     ViewMode::Advanced => ViewMode::Simple,
@@ -1435,6 +1586,9 @@ impl OverlayShell {
                 self.set_view_mode(next, t);
             }
             Action::Click { x, y, displayed } => self.click(x, y, displayed, t, host),
+            Action::SecondaryClick { x, y, displayed } => {
+                self.secondary_click(x, y, displayed, t, host)
+            }
         }
     }
 
@@ -1461,10 +1615,12 @@ impl OverlayShell {
                         }
                     }
                 } else if let Some(id) = self.focused() {
-                    let is_slider = id.spec().control == Control::Slider;
-                    let step = if is_slider {
+                    if id.spec().control == Control::Slider {
+                        if self.is_locked(id) || row_disabled_reason(&self.settings, id).is_some() {
+                            return;
+                        }
                         let held = self.input.repeat_held_s(t).unwrap_or(0.0);
-                        if held >= crate::input::REPEAT_DELAY_S {
+                        let step = if held >= crate::input::REPEAT_DELAY_S {
                             let ramp = ((held - crate::input::REPEAT_DELAY_S) / 0.8).clamp(0.0, 1.0);
                             let n = id.spec().options.len();
                             let max_stride = if n >= 1000 {
@@ -1479,11 +1635,22 @@ impl OverlayShell {
                             (1.0 + (max_stride - 1) as f64 * ramp).round() as i32
                         } else {
                             1
-                        }
+                        };
+                        let cur = self.settings.get(id);
+                        let target = self.settings.stepped(id, delta * step, false);
+                        let def = id.default_index(self.display.peak_nits);
+                        // Neutral detent: prevent accelerated repeat strides from overshooting default.
+                        let next = if step > 1
+                            && ((cur < def && target > def) || (cur > def && target < def))
+                        {
+                            def
+                        } else {
+                            target
+                        };
+                        self.scrub_slider(id, next, t, host);
                     } else {
-                        1
-                    };
-                    self.step(id, delta * step, !is_slider, t, host);
+                        self.step(id, delta, true, t, host);
+                    }
                 }
             }
             _ => {}
@@ -1534,17 +1701,33 @@ impl OverlayShell {
         let row_end = node::ROW_BASE + SETTING_COUNT as u32;
         let tab_end = node::TAB_BASE + Tab::ALL.len() as u32;
         match hit.node {
-            node::SCRIM => self.close_sheet(t),
-            node::MODE_SIMPLE => self.set_view_mode(ViewMode::Simple, t),
-            node::MODE_ADVANCED => self.set_view_mode(ViewMode::Advanced, t),
+            node::SCRIM => {
+                self.flush_pending_persist(t, host);
+                self.close_sheet(t);
+            }
+            node::MODE_SIMPLE => {
+                self.flush_pending_persist(t, host);
+                self.set_view_mode(ViewMode::Simple, t);
+            }
+            node::MODE_ADVANCED => {
+                self.flush_pending_persist(t, host);
+                self.set_view_mode(ViewMode::Advanced, t);
+            }
             node::FIX if self.truth().first_fix().is_some() => self.auto_fix(t, host),
             node::LATER if self.restart_banner_visible() => self.later(t),
             node::UNDO if self.undo_available() => self.undo_fix(t, host),
-            node::EXPORT => self.export_preset(t, host),
+            node::EXPORT => {
+                self.flush_pending_persist(t, host);
+                self.export_preset(t, host);
+            }
             node::BUG_BUNDLE => {
+                self.flush_pending_persist(t, host);
                 self.request_bug_bundle(t, host);
             }
-            node::EXIT_GAME => self.exit_game(t, host),
+            node::EXIT_GAME => {
+                self.flush_pending_persist(t, host);
+                self.exit_game(t, host);
+            }
             node::RESET_HDR if self.reset_hdr_visible() => self.reset_hdr(t, host),
             node::ACH_FILTER_ALL => {
                 self.set_focus(0, t, false);
@@ -1595,6 +1778,7 @@ impl OverlayShell {
                 }
             }
             n if (node::TAB_BASE..tab_end).contains(&n) => {
+                self.flush_pending_persist(t, host);
                 let tab = Tab::ALL[(n - node::TAB_BASE) as usize];
                 self.set_tab(tab, t);
             }
@@ -1605,6 +1789,20 @@ impl OverlayShell {
                 };
                 self.set_focus(i, t, false);
                 match hit.part {
+                    Part::SliderTrack => {
+                        if !self.is_locked(id) && row_disabled_reason(&self.settings, id).is_none() {
+                            let scale = self.last_spec.map_or(1.0, |s| ui_scale(s.width, s.height));
+                            let pad = paint::SLIDER_HIT_PAD * scale;
+                            let drag = SliderDrag {
+                                id,
+                                track_x: hit.rect.x + pad,
+                                track_w: (hit.rect.w - 2.0 * pad).max(1.0),
+                            };
+                            self.slider_drag = Some(drag);
+                            let v = self.slider_value_at(drag, x);
+                            self.scrub_slider(id, v, t, host);
+                        }
+                    }
                     Part::StepLeft => self.step(id, -1, false, t, host),
                     Part::StepRight => self.step(id, 1, false, t, host),
                     Part::Toggle => self.step(id, 1, true, t, host),
@@ -1612,6 +1810,30 @@ impl OverlayShell {
                 }
             }
             _ => {}
+        }
+    }
+
+    fn secondary_click(
+        &mut self,
+        x: f32,
+        y: f32,
+        displayed: Stamp,
+        t: f64,
+        host: &mut dyn OverlayHost,
+    ) {
+        if !self.sheet_open {
+            return;
+        }
+        let Some(hit) = self.hit(x, y, displayed) else {
+            return;
+        };
+        let row_end = node::ROW_BASE + SETTING_COUNT as u32;
+        if (node::ROW_BASE..row_end).contains(&hit.node) {
+            let id = SettingId::ALL[(hit.node - node::ROW_BASE) as usize];
+            if let Some(i) = self.rows().as_slice().iter().position(|&r| r == id) {
+                self.set_focus(i, t, false);
+                self.reset_slider(id, t, host);
+            }
         }
     }
 
@@ -1641,6 +1863,8 @@ impl OverlayShell {
             && !self.notice.active(t)
             && !self.ach_toast.active(t)
             && self.bundle_since.is_none()
+            && self.pending_persist.is_none()
+            && self.slider_drag.is_none()
     }
 
     fn flash_level(&self, id: SettingId) -> f32 {
@@ -2559,6 +2783,9 @@ mod tests {
         assert_eq!(r.shell.settings().get(SettingId::Sharpening), 1);
         assert_eq!(r.host.applied.len(), 1);
         assert!(r.host.persisted.is_empty());
+        // Flush the debounced slider write and verify the failure toast.
+        r.advance(SLIDER_PERSIST_DEBOUNCE_S + 0.05);
+        assert!(r.host.persisted.is_empty());
         assert_eq!(
             r.host.toasts,
             vec![ToastKind::SaveFailed(SettingId::Sharpening)]
@@ -2647,7 +2874,7 @@ mod tests {
         );
         let shown = r.packet.stamp();
         let id = SettingId::Sharpening;
-        let at = r.hit_center(node::ROW_BASE + id.index() as u32, Some(Part::StepRight));
+        let at = r.hit_center(node::ROW_BASE + id.index() as u32, Some(Part::SliderTrack));
         let before = *r.shell.settings();
         let focus = r.shell.focused();
         let calls = r.host.calls();
@@ -2659,7 +2886,7 @@ mod tests {
         assert!(r.shell.view().sheet_open);
         r.shell.presented(shown, SLOT_MIDDLE | SLOT_CORNER);
         r.click(at, shown);
-        assert_eq!(r.shell.settings().get(id), before.get(id) + 1);
+        assert_ne!(r.shell.settings().get(id), before.get(id));
     }
 
     #[test]
@@ -2748,27 +2975,29 @@ mod tests {
         let mut r = Rig::quiet();
         let shown = r.open_settled();
         let id = SettingId::Sharpening;
-        let at = r.hit_center(node::ROW_BASE + id.index() as u32, Some(Part::StepRight));
+        let track = r.row_hit(id, Part::SliderTrack);
+        let at_mid = (track.x + track.w * 0.5, track.y + track.h * 0.5);
+        let at_end = (track.right() - paint::SLIDER_HIT_PAD, track.y + track.h * 0.5);
         let start = r.shell.settings().get(id);
         r.advance(0.016);
         r.build_unpresented();
         let queued = r.packet.stamp();
-        r.click(at, queued);
+        r.click(at_mid, queued);
         assert_eq!(r.shell.settings().get(id), start);
-        r.click(at, shown);
-        assert_eq!(r.shell.settings().get(id), start + 1);
+        r.click(at_mid, shown);
+        assert_eq!(r.shell.settings().get(id), 5);
         for _ in 0..HIT_HISTORY + 2 {
             r.advance(0.016);
             r.build_unpresented();
         }
-        r.click(at, shown);
-        assert_eq!(r.shell.settings().get(id), start + 2);
+        r.click(at_end, shown);
+        assert_eq!(r.shell.settings().get(id), 10);
         let stale = Stamp {
             epoch: shown.epoch,
             revision: shown.revision.wrapping_sub(5),
         };
-        r.click(at, stale);
-        assert_eq!(r.shell.settings().get(id), start + 2);
+        r.click(at_mid, stale);
+        assert_eq!(r.shell.settings().get(id), 10);
     }
 
     #[test]
@@ -2776,7 +3005,7 @@ mod tests {
         let mut r = Rig::quiet();
         let quick = r.open_settled();
         let id = SettingId::Sharpening;
-        let at = r.hit_center(node::ROW_BASE + id.index() as u32, Some(Part::StepRight));
+        let at = r.hit_center(node::ROW_BASE + id.index() as u32, Some(Part::SliderTrack));
         let before = *r.shell.settings();
         r.shell.set_tab(Tab::Controls, r.t);
         let focus = r.shell.focused();
@@ -2795,7 +3024,7 @@ mod tests {
         let mut r = Rig::quiet();
         let quick = r.open_settled();
         let id = SettingId::Sharpening;
-        let at = r.hit_center(node::ROW_BASE + id.index() as u32, Some(Part::StepRight));
+        let at = r.hit_center(node::ROW_BASE + id.index() as u32, Some(Part::SliderTrack));
         let before = *r.shell.settings();
         r.shell.tab = Tab::Controls;
         let calls = r.host.calls();
@@ -2825,7 +3054,7 @@ mod tests {
         let mut r = Rig::quiet();
         let small = r.open_settled();
         let id = SettingId::Sharpening;
-        let at = r.hit_center(node::ROW_BASE + id.index() as u32, Some(Part::StepRight));
+        let at = r.hit_center(node::ROW_BASE + id.index() as u32, Some(Part::SliderTrack));
         let before = *r.shell.settings();
         r.spec = OutputSpec::new(2560, 1440, 2);
         r.build_unpresented();
@@ -2839,7 +3068,7 @@ mod tests {
         let mut r = Rig::quiet();
         let open = r.open_settled();
         let id = SettingId::Sharpening;
-        let at = r.hit_center(node::ROW_BASE + id.index() as u32, Some(Part::StepRight));
+        let at = r.hit_center(node::ROW_BASE + id.index() as u32, Some(Part::SliderTrack));
         let before = *r.shell.settings();
         r.key(Key::Escape);
         assert_eq!(r.click(at, open), Verdict::Pass);
@@ -3105,7 +3334,7 @@ mod tests {
             r.shell
                 .hit_map()
                 .iter()
-                .any(|h| h.node == row && matches!(h.part, Part::Toggle | Part::StepLeft | Part::StepRight))
+                .any(|h| h.node == row && matches!(h.part, Part::Toggle | Part::StepLeft | Part::StepRight | Part::SliderTrack))
         };
         let mut free = Rig::quiet();
         free.open_settled();
@@ -3153,7 +3382,7 @@ mod tests {
         let mut r = Rig::quiet();
         let stamp = r.open_settled();
         assert!(r.shell.focus_ring_visible(), "opened from the keyboard");
-        let at = r.hit_center(node::ROW_BASE + SettingId::Sharpening.index() as u32, Some(Part::StepRight));
+        let at = r.hit_center(node::ROW_BASE + SettingId::Sharpening.index() as u32, Some(Part::SliderTrack));
         r.click(at, stamp);
         assert!(!r.shell.focus_ring_visible(), "a mouse click hides the ring");
         r.key(Key::Down);
@@ -3736,5 +3965,199 @@ mod tests {
         r.key(Key::Enter); // OFF -> ON
         assert_eq!(r.host.persisted.last(), Some(&(SettingId::Achievements, value::ON)));
         assert!(r.shell.achievements_enabled());
+    }
+
+    #[test]
+    fn renodx_section_orders_rows_and_tracks_section_header_offsets() {
+        let mut r = Rig::new(Rig::quiet_boot().with(SettingId::Hdr, value::ON));
+        r.open_settled();
+        r.shell.set_tab(Tab::DisplayHdr, r.t);
+        let rows = r.shell.rows();
+        let slice = rows.as_slice();
+        let hdr_pos = slice.iter().position(|&id| id == SettingId::Hdr).unwrap();
+        let tm_pos = slice.iter().position(|&id| id == SettingId::HdrTonemap).unwrap();
+        let exp_pos = slice.iter().position(|&id| id == SettingId::HdrExposure).unwrap();
+        let bloom_pos = slice.iter().position(|&id| id == SettingId::HdrBloom).unwrap();
+        assert_eq!(tm_pos, hdr_pos + 1);
+        assert!(exp_pos > tm_pos && bloom_pos > exp_pos);
+
+        // Moving focus across the RENODX section header includes SECTION_H in focus_y.
+        r.shell.set_focus(hdr_pos, r.t, true);
+        let y_hdr = r.shell.view().focus_y;
+        r.shell.set_focus(tm_pos, r.t, true);
+        let y_tm = r.shell.view().focus_y;
+        assert_eq!(y_tm - y_hdr, ROW_H + paint::SECTION_H);
+        assert!(r.build() != 0);
+    }
+
+    #[test]
+    fn slider_click_and_drag_scrubs_live_and_flushes_disk_write_on_release() {
+        let mut r = Rig::new(
+            Rig::quiet_boot()
+                .with(SettingId::Hdr, value::ON)
+                .with(SettingId::HdrTonemap, 2),
+        );
+        r.open_settled();
+        r.shell.set_tab(Tab::DisplayHdr, r.t);
+        r.focus(SettingId::HdrSaturation);
+        r.advance(0.5);
+        r.build();
+        let stamp = r.packet.stamp();
+        let track = r.row_hit(SettingId::HdrSaturation, Part::SliderTrack);
+        let mid_y = track.y + track.h * 0.5;
+        let pad = paint::SLIDER_HIT_PAD;
+        let left_x = track.x + pad;
+        let right_x = track.right() - pad;
+
+        // Press near the right end (~100): updates live immediately, does not persist yet.
+        r.shell.handle(
+            InputEvent {
+                t: r.t,
+                kind: InputKind::PointerButton {
+                    x: right_x,
+                    y: mid_y,
+                    down: true,
+                    displayed: stamp,
+                },
+            },
+            &mut r.host,
+        );
+        assert_eq!(r.shell.settings().get(SettingId::HdrSaturation), 100);
+        assert!(r.host.applied.contains(&(SettingId::HdrSaturation, 100, When::Now)));
+        assert!(r.host.persisted.is_empty());
+
+        // Drag across the track to the left end (0) and halfway (50) -> live updates only.
+        for &(x, expected) in &[(left_x, 0u16), ((left_x + right_x) * 0.5, 50u16), (left_x + (right_x - left_x) * 0.75, 75u16)] {
+            r.t += 0.016;
+            r.shell.handle(
+                InputEvent {
+                    t: r.t,
+                    kind: InputKind::PointerMove { x, y: mid_y + 40.0 },
+                },
+                &mut r.host,
+            );
+            assert_eq!(r.shell.settings().get(SettingId::HdrSaturation), expected);
+            assert!(r.host.persisted.is_empty());
+        }
+
+        // Release mouse button -> flushes a single disk write with the final value (75).
+        r.t += 0.016;
+        r.shell.handle(
+            InputEvent {
+                t: r.t,
+                kind: InputKind::PointerButton {
+                    x: left_x + (right_x - left_x) * 0.75,
+                    y: mid_y,
+                    down: false,
+                    displayed: stamp,
+                },
+            },
+            &mut r.host,
+        );
+        assert_eq!(r.host.persisted, vec![(SettingId::HdrSaturation, 75)]);
+    }
+
+    #[test]
+    fn slider_per_row_reset_works_via_backspace_x_and_right_click_including_edid_peak() {
+        let mut r = Rig::new(
+            Rig::quiet_boot()
+                .with(SettingId::Hdr, value::ON)
+                .with(SettingId::HdrTonemap, 2)
+                .with(SettingId::HdrPeakAuto, value::OFF)
+                .with(SettingId::HdrPeak, 100)
+                .with(SettingId::HdrSaturation, 80)
+                .with(SettingId::HdrContrast, 20),
+        );
+        r.shell.set_display_info(DisplayInfo {
+            peak_nits: 1400,
+            hdr: true,
+            ..r.shell.display_info()
+        });
+        r.open_settled();
+        r.shell.set_tab(Tab::DisplayHdr, r.t);
+
+        // Backspace resets HdrPeak to live EDID peak index (1400 nits).
+        r.focus(SettingId::HdrPeak);
+        r.key(Key::Other(BACKSPACE));
+        assert_eq!(
+            r.shell.settings().get(SettingId::HdrPeak),
+            crate::settings::peak_nits_to_index(1400.0)
+        );
+        assert_eq!(
+            r.host.persisted.last(),
+            Some(&(SettingId::HdrPeak, crate::settings::peak_nits_to_index(1400.0)))
+        );
+
+        // X (and controller X) resets focused slider when no Auto-Fix/Undo is active.
+        r.focus(SettingId::HdrSaturation);
+        r.pad(PadButton::X);
+        assert_eq!(r.shell.settings().get(SettingId::HdrSaturation), 50);
+
+        // Right-click on a slider row resets it to neutral default.
+        r.focus(SettingId::HdrContrast);
+        r.advance(0.5);
+        r.build();
+        let stamp = r.packet.stamp();
+        let row = r.row_hit(SettingId::HdrContrast, Part::Label);
+        r.shell.handle(
+            InputEvent {
+                t: r.t,
+                kind: InputKind::PointerSecondary {
+                    x: row.x + 20.0,
+                    y: row.y + row.h * 0.5,
+                    down: true,
+                    displayed: stamp,
+                },
+            },
+            &mut r.host,
+        );
+        assert_eq!(r.shell.settings().get(SettingId::HdrContrast), 50);
+    }
+
+    #[test]
+    fn slider_arrow_hold_has_neutral_detent_and_debounces_disk_writes() {
+        let mut r = Rig::new(
+            Rig::quiet_boot()
+                .with(SettingId::Hdr, value::ON)
+                .with(SettingId::HdrTonemap, 2)
+                .with(SettingId::HdrSaturation, 40),
+        );
+        r.open_settled();
+        r.shell.set_tab(Tab::DisplayHdr, r.t);
+        r.focus(SettingId::HdrSaturation);
+
+        // Hold Right arrow long enough to ramp past stride > 1 and cross neutral 50.
+        r.shell.handle(
+            InputEvent { t: r.t, kind: InputKind::Key { key: Key::Right, down: true } },
+            &mut r.host,
+        );
+        let mut hit_50 = false;
+        let mut crossed_without_50 = false;
+        let mut prev = r.shell.settings().get(SettingId::HdrSaturation);
+        for _ in 0..40 {
+            r.advance(0.03);
+            let cur = r.shell.settings().get(SettingId::HdrSaturation);
+            if cur == 50 {
+                hit_50 = true;
+            }
+            if prev < 50 && cur > 50 {
+                crossed_without_50 = true;
+            }
+            prev = cur;
+            if cur >= 55 {
+                break;
+            }
+        }
+        assert!(hit_50 && !crossed_without_50, "accelerated arrow hold must stop on neutral 50");
+        assert!(r.host.persisted.is_empty(), "rapid scrubbing must not write disk on every repeat");
+
+        // Release key and wait past SLIDER_PERSIST_DEBOUNCE_S -> single disk persist.
+        r.shell.handle(
+            InputEvent { t: r.t, kind: InputKind::Key { key: Key::Right, down: false } },
+            &mut r.host,
+        );
+        let final_val = r.shell.settings().get(SettingId::HdrSaturation);
+        r.advance(SLIDER_PERSIST_DEBOUNCE_S + 0.05);
+        assert_eq!(r.host.persisted, vec![(SettingId::HdrSaturation, final_val)]);
     }
 }

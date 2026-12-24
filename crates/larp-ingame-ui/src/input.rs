@@ -146,6 +146,12 @@ pub enum InputKind {
         down: bool,
         displayed: Stamp,
     },
+    PointerSecondary {
+        x: f32,
+        y: f32,
+        down: bool,
+        displayed: Stamp,
+    },
     Wheel {
         notches: i8,
     },
@@ -203,6 +209,9 @@ pub enum Action {
     ToggleMode,
     Scroll(i8),
     Click { x: f32, y: f32, displayed: Stamp },
+    PointerUp,
+    SecondaryClick { x: f32, y: f32, displayed: Stamp },
+    ResetFocused,
     Hover { x: f32, y: f32 },
     Device(Device),
     Search,
@@ -211,6 +220,7 @@ pub enum Action {
 
 /// The backspace byte [`Action::Type`] carries to remove the query's last character.
 pub const BACKSPACE: u8 = 0x08;
+const DELETE: u8 = 0x2E;
 const SLASH: u8 = 0xBF;
 
 const ACTIONS: usize = 8;
@@ -382,6 +392,7 @@ pub struct InputController {
     keys: Owners,
     pads: Owners,
     pointer: Option<Owner>,
+    pointer_secondary: Option<Owner>,
     repeat: Option<Repeat>,
     stick: Option<Dir>,
 }
@@ -473,6 +484,7 @@ impl InputController {
             keys: Owners::default(),
             pads: Owners::default(),
             pointer: None,
+            pointer_secondary: None,
             repeat: None,
             stick: None,
         }
@@ -491,7 +503,10 @@ impl InputController {
     }
 
     pub fn game_holds_anything(&self) -> bool {
-        self.keys.game_held() || self.pads.game_held() || self.pointer == Some(Owner::Game)
+        self.keys.game_held()
+            || self.pads.game_held()
+            || self.pointer == Some(Owner::Game)
+            || self.pointer_secondary == Some(Owner::Game)
     }
 
     pub fn reset_held(&mut self) {
@@ -558,6 +573,7 @@ impl InputController {
         self.keys = Owners::default();
         self.pads = Owners::default();
         self.pointer = None;
+        self.pointer_secondary = None;
         self.stick = None;
         replays
     }
@@ -610,6 +626,15 @@ impl InputController {
                 self.note_device(Device::Keyboard, &mut out);
                 self.route_pointer(x, y, down, displayed, ctx, &mut out)
             }
+            InputKind::PointerSecondary {
+                x,
+                y,
+                down,
+                displayed,
+            } => {
+                self.note_device(Device::Keyboard, &mut out);
+                self.route_pointer_secondary(x, y, down, displayed, ctx, &mut out)
+            }
             InputKind::Wheel { notches } => {
                 self.note_device(Device::Keyboard, &mut out);
                 if ctx.sheet_open && notches != 0 {
@@ -640,7 +665,10 @@ impl InputController {
     ) -> Verdict {
         if !down {
             return match self.pointer.take() {
-                Some(Owner::Overlay) => Verdict::Consume,
+                Some(Owner::Overlay) => {
+                    out.push(Action::PointerUp);
+                    Verdict::Consume
+                }
                 _ => Verdict::Pass,
             };
         }
@@ -653,6 +681,33 @@ impl InputController {
         }
         self.pointer = Some(Owner::Overlay);
         out.push(Action::Click { x, y, displayed });
+        Verdict::Consume
+    }
+
+    fn route_pointer_secondary(
+        &mut self,
+        x: f32,
+        y: f32,
+        down: bool,
+        displayed: Stamp,
+        ctx: RouteCtx,
+        out: &mut Actions,
+    ) -> Verdict {
+        if !down {
+            return match self.pointer_secondary.take() {
+                Some(Owner::Overlay) => Verdict::Consume,
+                _ => Verdict::Pass,
+            };
+        }
+        if let Some(Owner::Game) = self.pointer_secondary {
+            return Verdict::Pass;
+        }
+        if !ctx.sheet_open {
+            self.pointer_secondary = Some(Owner::Game);
+            return Verdict::Pass;
+        }
+        self.pointer_secondary = Some(Owner::Overlay);
+        out.push(Action::SecondaryClick { x, y, displayed });
         Verdict::Consume
     }
 
@@ -716,6 +771,7 @@ impl InputController {
             Key::BackTab => Some(Action::PrevTab),
             Key::M => Some(Action::ToggleMode),
             Key::X => Some(Action::FixOrUndo),
+            Key::Other(BACKSPACE) | Key::Other(DELETE) => Some(Action::ResetFocused),
             _ => None,
         };
         if let Some(a) = action {

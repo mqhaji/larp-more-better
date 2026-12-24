@@ -361,6 +361,32 @@ pub fn route_pointer(x: f32, y: f32, client: (f32, f32), down: Option<bool>) -> 
     Some(routed)
 }
 
+/// Routes a secondary (right) mouse button edge to the open Quick Sheet.
+pub fn route_pointer_secondary(x: f32, y: f32, client: (f32, f32), down: bool) -> Option<Routed> {
+    if !usable() {
+        return None;
+    }
+    let mut state = lock();
+    let o = state.as_mut()?;
+    let (width, height) = o.draw.as_ref()?.size;
+    let x = x * width as f32 / client.0.max(1.0);
+    let y = y * height as f32 / client.1.max(1.0);
+    let kind = InputKind::PointerSecondary {
+        x,
+        y,
+        down,
+        displayed: o.displayed.unwrap_or(Stamp { epoch: 0, revision: 0 }),
+    };
+    if !o.shell.accepts_pointer(kind) {
+        return None;
+    }
+    let routed = o.shell.handle(InputEvent { t: now(), kind }, &mut *o.host);
+    drain_requested_hud_hidden(o);
+    drain_requested_hud_style(o);
+    publish(state.as_ref());
+    Some(routed)
+}
+
 /// Routes mouse wheel notches to the open Quick Sheet; `None` while it is closed.
 pub fn route_wheel(notches: i8) -> Option<Routed> {
     if !usable() || !is_open() {

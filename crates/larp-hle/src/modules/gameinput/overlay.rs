@@ -85,6 +85,7 @@ pub(super) struct Bridge {
     focused: bool,
     pointer_at: Option<(f32, f32)>,
     pointer_left: bool,
+    pointer_right: bool,
 }
 
 impl Default for Bridge {
@@ -105,6 +106,7 @@ impl Default for Bridge {
             focused: true,
             pointer_at: None,
             pointer_left: false,
+            pointer_right: false,
         }
     }
 }
@@ -351,11 +353,13 @@ fn pointer(bridge: &mut Bridge, focused: bool) {
     let Some(p) = sampled else {
         bridge.pointer_at = None;
         bridge.pointer_left = false;
+        bridge.pointer_right = false;
         return;
     };
     let at = (p.x, p.y);
     let Some(was) = bridge.pointer_at.replace(at) else {
         bridge.pointer_left = p.left;
+        bridge.pointer_right = p.right;
         return;
     };
     if was != at {
@@ -364,6 +368,10 @@ fn pointer(bridge: &mut Bridge, focused: bool) {
     if bridge.pointer_left != p.left {
         bridge.pointer_left = p.left;
         ingame::route_pointer(p.x, p.y, p.client, Some(p.left));
+    }
+    if bridge.pointer_right != p.right {
+        bridge.pointer_right = p.right;
+        ingame::route_pointer_secondary(p.x, p.y, p.client, p.right);
     }
 }
 

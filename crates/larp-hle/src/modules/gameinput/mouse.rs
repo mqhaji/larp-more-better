@@ -3467,6 +3467,7 @@ pub(super) struct Pointer {
     pub(super) y: f32,
     pub(super) client: (f32, f32),
     pub(super) left: bool,
+    pub(super) right: bool,
 }
 
 #[cfg(windows)]
@@ -3480,7 +3481,7 @@ pub(super) fn game_window_focused() -> bool {
 pub(super) fn overlay_pointer() -> Option<Pointer> {
     use windows_sys::Win32::Foundation::{POINT, RECT};
     use windows_sys::Win32::Graphics::Gdi::ScreenToClient;
-    use windows_sys::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON};
+    use windows_sys::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON, VK_RBUTTON};
     use windows_sys::Win32::UI::WindowsAndMessaging as wm;
     let hwnd = CURSOR_HWND.load(Ordering::Relaxed) as windows_sys::Win32::Foundation::HWND;
     let mut pos = POINT::default();
@@ -3491,7 +3492,8 @@ pub(super) fn overlay_pointer() -> Option<Pointer> {
         return None;
     }
     let left = unsafe { GetAsyncKeyState(i32::from(VK_LBUTTON)) } as u16 & 0x8000 != 0;
-    Some(Pointer { x: pos.x as f32, y: pos.y as f32, client: (width as f32, height as f32), left })
+    let right = unsafe { GetAsyncKeyState(i32::from(VK_RBUTTON)) } as u16 & 0x8000 != 0;
+    Some(Pointer { x: pos.x as f32, y: pos.y as f32, client: (width as f32, height as f32), left, right })
 }
 
 /// Takes a wheel turn for the Quick Sheet while it is open (`open`), whatever the mouse controls: never

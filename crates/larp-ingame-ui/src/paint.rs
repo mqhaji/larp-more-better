@@ -21,6 +21,8 @@ use crate::telemetry::{
 use crate::truth::{Status, Truth};
 
 pub const ROW_H: f32 = 64.0;
+pub const SECTION_H: f32 = 34.0;
+pub const SLIDER_HIT_PAD: f32 = 9.0;
 pub const ACH_ROW_H: f32 = 64.0;
 pub const ROWS_TOP: f32 = 192.0;
 pub const HUD_MARGIN: f32 = 4.0;
@@ -50,7 +52,7 @@ const BLURB_H: f32 = 92.0;
 const EXPORT_H: f32 = 34.0;
 pub const EXPORT_LABEL: &str = "Export Preset";
 pub const EXIT_GAME_LABEL: &str = "Exit Game";
-pub const RESET_HDR_LABEL: &str = "Reset HDR Settings";
+pub const RESET_HDR_LABEL: &str = "Reset RenoDX Settings";
 const FOOTER_TYPE: TypeToken = TypeToken {
     size: 15.0,
     line: 20.0,
@@ -344,13 +346,15 @@ fn sheet(p: &mut Painter, v: &View, achievements: Option<&AchievementsSnapshot>)
             stack_top = blurb_y;
         }
 
+        let searching = !v.query.as_str().is_empty();
+        let content_h = rows_content_height(v.tab, searching, v.rows.as_slice());
         p.push_clip(Rect::new(
             sheet.x,
             ROWS_TOP - 4.0,
             sw,
             stack_top - ROWS_TOP - 4.0,
         ));
-        let scroll = row_scroll(v.focus_y, v.rows.len(), stack_top - 8.0 - ROWS_TOP);
+        let scroll = row_scroll_content(v.focus_y, content_h, stack_top - 8.0 - ROWS_TOP);
         rows(p, v, x, right, scroll);
         p.pop_clip();
 
@@ -434,11 +438,59 @@ fn footer_button(p: &mut Painter, v: &View, r: Rect, slot: usize, label: &str, n
     p.hit(node, Part::Button, r);
 }
 
-/// How far the rows scroll up so the focused one shows whole in `view_h`; none while every row fits.
-pub fn row_scroll(focus_y: f32, rows: usize, view_h: f32) -> f32 {
-    let content = rows as f32 * ROW_H - 6.0;
+/// Section header displayed directly above `id` inside a tab (omitted while searching).
+pub fn row_section_header(
+    tab: Tab,
+    searching: bool,
+    id: SettingId,
+) -> Option<(&'static str, &'static str)> {
+    if tab != Tab::DisplayHdr || searching {
+        return None;
+    }
+    match id {
+        SettingId::HdrTonemap => Some(("RENODX", "Tone Mapping & Output")),
+        SettingId::HdrExposure => Some(("RENODX · COLOR GRADING", "")),
+        SettingId::HdrLocalExposureShadow => Some(("RENODX · LOCAL EXPOSURE", "")),
+        SettingId::HdrBloom => Some(("RENODX · EFFECTS", "")),
+        _ => None,
+    }
+}
+
+/// Vertical offset from `ROWS_TOP` to the top of row `index`, accounting for any
+/// preceding section headers.
+pub fn row_top_offset(tab: Tab, searching: bool, rows: &[SettingId], index: usize) -> f32 {
+    if rows.is_empty() {
+        return 0.0;
+    }
+    let mut y = 0.0;
+    for (i, &id) in rows.iter().enumerate() {
+        if row_section_header(tab, searching, id).is_some() {
+            y += SECTION_H;
+        }
+        if i == index {
+            return y;
+        }
+        y += ROW_H;
+    }
+    y
+}
+
+/// Total scrollable height of `rows` including any section headers.
+pub fn rows_content_height(tab: Tab, searching: bool, rows: &[SettingId]) -> f32 {
+    if rows.is_empty() {
+        return 0.0;
+    }
+    row_top_offset(tab, searching, rows, rows.len() - 1) + ROW_H - 6.0
+}
+
+fn row_scroll_content(focus_y: f32, content: f32, view_h: f32) -> f32 {
     let max = (content - view_h).max(0.0);
     (focus_y + ROW_H - 6.0 - view_h).clamp(0.0, max)
+}
+
+/// How far the rows scroll up so the focused one shows whole in `view_h`; none while every row fits.
+pub fn row_scroll(focus_y: f32, rows: usize, view_h: f32) -> f32 {
+    row_scroll_content(focus_y, rows as f32 * ROW_H - 6.0, view_h)
 }
 
 fn header(p: &mut Painter, v: &View, x: f32, right: f32) {
@@ -683,14 +735,41 @@ fn focus_frame(p: &mut Painter, r: Rect) {
 
 fn rows(p: &mut Painter, v: &View, x: f32, right: f32, scroll: f32) {
     let inner = right - x;
-    let n = v.rows.len();
+    let list = v.rows.as_slice();
+    let n = list.len();
+    let searching = !v.query.as_str().is_empty();
     let ring = v.sheet_open && v.focus_visible && v.focus < n;
     if ring {
-        let fy = ROWS_TOP + v.focus_y.clamp(0.0, (n - 1) as f32 * ROW_H) - scroll;
+        let max_y = row_top_offset(v.tab, searching, list, n - 1);
+        let fy = ROWS_TOP + v.focus_y.clamp(0.0, max_y) - scroll;
         focus_frame(p, Rect::new(x - 16.0, fy, inner + 32.0, ROW_H - 6.0));
     }
-    for (i, &id) in v.rows.as_slice().iter().enumerate() {
-        let y = ROWS_TOP + i as f32 * ROW_H - scroll;
+    let mut offset = 0.0;
+    for (i, &id) in list.iter().enumerate() {
+        if let Some((title, subtitle)) = row_section_header(v.tab, searching, id) {
+            let hy = ROWS_TOP + offset - scroll;
+            if hy + SECTION_H >= ROWS_TOP - 4.0 {
+                p.rect(
+                    Rect::new(x, hy + 5.0, inner, 1.0),
+                    faded(vd::ACCENT_CYAN, 0.35),
+                    0.0,
+                );
+                p.text(title, x, hy + 25.0, ty::OVERLINE, vd::ACCENT_CYAN, false);
+                if !subtitle.is_empty() {
+                    p.text_right(
+                        subtitle,
+                        right,
+                        hy + 25.0,
+                        ty::OVERLINE,
+                        vd::TEXT_TERTIARY,
+                        false,
+                    );
+                }
+            }
+            offset += SECTION_H;
+        }
+        let y = ROWS_TOP + offset - scroll;
+        offset += ROW_H;
         if y + ROW_H < ROWS_TOP - 4.0 {
             continue;
         }
@@ -700,6 +779,9 @@ fn rows(p: &mut Painter, v: &View, x: f32, right: f32, scroll: f32) {
         if hovered && !focused {
             p.rect(row, vd::SURFACE_HOVER, vd::RADIUS_M);
         }
+        let next_starts_section = list
+            .get(i + 1)
+            .is_some_and(|&next| row_section_header(v.tab, searching, next).is_some());
         let flash = v.flash[id.index()];
         if flash > 0.01 {
             p.border(
@@ -709,7 +791,13 @@ fn rows(p: &mut Painter, v: &View, x: f32, right: f32, scroll: f32) {
                 vd::RADIUS_M,
                 Some((faded(vd::ACCENT_CYAN, 0.3 * flash), 10.0)),
             );
-        } else if i + 1 < n && !focused && !hovered && !(ring && i + 1 == v.focus) && v.hover != Some(i + 1) {
+        } else if i + 1 < n
+            && !next_starts_section
+            && !focused
+            && !hovered
+            && !(ring && i + 1 == v.focus)
+            && v.hover != Some(i + 1)
+        {
             p.rect(
                 Rect::new(x, row.bottom() + 2.0, inner, 1.0),
                 faded(vd::BORDER_HAIRLINE, 0.7),
@@ -769,18 +857,16 @@ fn rows(p: &mut Painter, v: &View, x: f32, right: f32, scroll: f32) {
                 p.hit(n, Part::StepRight, arrow_target(right_arrow, row));
             }
             Control::Slider => {
-                let (track, knob_x) = slider(p, right, cy, v, id, value_color);
-                let left = track.x - ARROW_PAD;
-                let end = track.right() + ARROW_PAD;
+                let (track, _knob_x) = slider(p, right, cy, v, id, value_color);
                 p.hit(
                     n,
-                    Part::StepLeft,
-                    Rect::new(left, row.y, knob_x - left, row.h),
-                );
-                p.hit(
-                    n,
-                    Part::StepRight,
-                    Rect::new(knob_x, row.y, end - knob_x, row.h),
+                    Part::SliderTrack,
+                    Rect::new(
+                        track.x - SLIDER_HIT_PAD,
+                        row.y,
+                        track.w + 2.0 * SLIDER_HIT_PAD,
+                        row.h,
+                    ),
                 );
             }
         }
@@ -859,22 +945,23 @@ fn slider(
     } else {
         value_label(v, id)
     };
-    let tw = p.measure(label, ty::LABEL, true);
-    let value_x = right - tw.max(84.0);
-    p.text(label, value_x, cy + 6.0, ty::LABEL, color, true);
-    let w = 150.0;
-    let x = value_x - 18.0 - w;
-    let steps = id.spec().options.len().saturating_sub(1).max(1) as f32;
     let shown_idx = if id == SettingId::HdrPeak && s.known(SettingId::HdrPeakAuto) == Some(value::ON) {
         crate::settings::peak_nits_to_index(f32::from(v.display.peak_nits))
     } else {
         s.get(id)
     };
-    let default_idx = if id == SettingId::HdrPeak {
-        crate::settings::peak_nits_to_index(f32::from(v.display.peak_nits))
+    let default_idx = id.default_index(v.display.peak_nits);
+    let label_color = if shown_idx != default_idx {
+        vd::ACCENT_CYAN
     } else {
-        id.spec().default
+        color
     };
+    let tw = p.measure(label, ty::LABEL, true);
+    let value_x = right - tw.max(84.0);
+    p.text(label, value_x, cy + 6.0, ty::LABEL, label_color, true);
+    let w = 150.0;
+    let x = value_x - 18.0 - w;
+    let steps = id.spec().options.len().saturating_sub(1).max(1) as f32;
     let f = shown_idx as f32 / steps;
     let d = default_idx as f32 / steps;
     p.rect(
@@ -1139,11 +1226,25 @@ fn face(p: &mut Painter, f: Face, x: f32, cy: f32) {
     }
 }
 
+fn focused_slider_modified(v: &View) -> bool {
+    if !v.sheet_open || v.tab == Tab::Achievements {
+        return false;
+    }
+    let Some(id) = v.rows.as_slice().get(v.focus).copied() else {
+        return false;
+    };
+    id.spec().control == Control::Slider
+        && !v.locked.contains(id)
+        && row_disabled_reason(&v.settings, id).is_none()
+        && v.settings.get(id) != id.default_index(v.display.peak_nits)
+}
+
 fn cue_label(v: &View, cue: Cue) -> &'static str {
     match cue {
         Cue::Change => "Change",
         Cue::Back => "Close",
         Cue::Fix if v.truth.first_fix().is_none() && v.undo_live => "Undo",
+        Cue::Fix if v.truth.first_fix().is_none() && focused_slider_modified(v) => "Reset",
         Cue::Fix => "Auto-Fix",
         Cue::Mode => "Simple / Advanced",
         Cue::Tabs => "Tabs",
@@ -1153,7 +1254,11 @@ fn cue_label(v: &View, cue: Cue) -> &'static str {
 fn glyph_bar(p: &mut Painter, v: &View, x: f32, cy: f32) {
     let mut cx = x;
     for cue in CUES {
-        if cue == Cue::Fix && v.truth.first_fix().is_none() && !v.undo_live {
+        if cue == Cue::Fix
+            && v.truth.first_fix().is_none()
+            && !v.undo_live
+            && !focused_slider_modified(v)
+        {
             continue;
         }
         cx += glyph(p, v.device, cue, cx, cy) + 8.0;
@@ -1877,8 +1982,8 @@ fn notice_message(
         (ToastKind::BundleCapturing, _, _) => Line::format(format_args!("Capturing bug bundle...")),
         (ToastKind::PresetExported(name), _, _) => Line::format(format_args!("Preset exported to presets\\{}", name.as_str())),
         (ToastKind::ExportFailed, _, _) => Line::format(format_args!("Couldn't export the preset")),
-        (ToastKind::HdrReset, _, _) => Line::format(format_args!("HDR settings reset to defaults")),
-        (ToastKind::HdrResetFailed, _, _) => Line::format(format_args!("Couldn't reset HDR settings")),
+        (ToastKind::HdrReset, _, _) => Line::format(format_args!("RenoDX settings reset to defaults")),
+        (ToastKind::HdrResetFailed, _, _) => Line::format(format_args!("Couldn't reset RenoDX settings")),
         (ToastKind::Bundle(n), _, _) if n.is_saved() && n.in_default_folder() => {
             Line::format(format_args!("Saved {}\\{} — Saved locally, nothing is uploaded automatically.", bundle::FOLDER, n.name()))
         }

@@ -537,6 +537,46 @@ impl SettingId {
     pub fn is_raw(self) -> bool {
         self.canon().is_some_and(|canon| canon.section == "raw_block")
     }
+
+    /// True for RenoDX HDR tone mapping, grading, and effects controls
+    /// (distinct from the built-in `Hdr` output toggle).
+    pub fn is_renodx(self) -> bool {
+        matches!(
+            self,
+            Self::HdrTonemap
+                | Self::HdrPeakAuto
+                | Self::HdrPeak
+                | Self::HdrPaperWhite
+                | Self::HdrUiNits
+                | Self::HdrGamutTarget
+                | Self::HdrExposure
+                | Self::HdrHighlights
+                | Self::HdrShadows
+                | Self::HdrContrast
+                | Self::HdrSaturation
+                | Self::HdrBlowout
+                | Self::HdrBlackFloor
+                | Self::HdrGradeStrength
+                | Self::HdrScotopicShift
+                | Self::HdrLocalExposureShadow
+                | Self::HdrLocalExposureHighlight
+                | Self::HdrLocalExposureDetail
+                | Self::HdrBloom
+                | Self::HdrLensFlares
+                | Self::HdrDynamicGradient
+                | Self::HdrVignette
+        )
+    }
+
+    /// Neutral default option index for this control, using live display EDID
+    /// peak luminance for `HdrPeak`.
+    pub fn default_index(self, display_peak_nits: u16) -> u16 {
+        if self == Self::HdrPeak {
+            peak_nits_to_index(f32::from(display_peak_nits))
+        } else {
+            self.spec().default
+        }
+    }
 }
 
 pub const UNLISTED: [SettingId; 2] = [SettingId::DlssNr, SettingId::RrRtBlend];
@@ -1762,7 +1802,7 @@ pub const CATALOG: [SettingSpec; SETTING_COUNT] = [
         control: Control::Choice,
         options: &["Vanilla", "Vanilla+", "PhotopicDRT", "PsychoV-37", "SDR"],
         default: 2,
-        blurb: ["How HDR highlights are mapped to your display.", "Changes apply straight away."],
+        blurb: ["RenoDX tone mapper for HDR highlights and grading.", "Changes apply straight away."],
     },
     SettingSpec {
         id: SettingId::DsHapticsGain,
@@ -2982,6 +3022,9 @@ pub fn rr_controls(settings: &Settings, id: SettingId) -> bool {
 }
 
 pub fn row_disabled_reason(settings: &Settings, id: SettingId) -> Option<&'static str> {
+    if id.is_renodx() && settings.known(SettingId::Hdr) == Some(value::OFF) {
+        return Some("Requires HDR Output");
+    }
     let upscaler = settings.known(SettingId::Upscaler);
     let hdr_tm = settings.known(SettingId::HdrTonemap);
     match id {
@@ -2995,7 +3038,7 @@ pub fn row_disabled_reason(settings: &Settings, id: SettingId) -> Option<&'stati
         {
             Some("Needs upscaler")
         }
-        // Per-tone-mapper HDR slider dimming (options: 0 Vanilla, 1 Vanilla+,
+        // Per-tone-mapper RenoDX slider dimming (options: 0 Vanilla, 1 Vanilla+,
         // 2 PhotopicDRT, 3 PsychoV-37, 4 SDR).
         SettingId::HdrPeakAuto if matches!(hdr_tm, Some(0 | 4)) => Some("HDR mapper only"),
         SettingId::HdrPeak if matches!(hdr_tm, Some(0 | 4)) => Some("HDR mapper only"),
@@ -3195,6 +3238,48 @@ pub struct Rows {
     len: usize,
 }
 
+/// Explicit presentation order for `Tab::DisplayHdr`: built-in display output
+/// controls first, followed by the RenoDX tone mapping, grading, local
+/// exposure, and effects sections.
+pub const DISPLAY_HDR_ORDER: &[SettingId] = &[
+    // Display
+    SettingId::Resolution,
+    SettingId::WindowMode,
+    SettingId::Refresh,
+    SettingId::Vsync,
+    SettingId::NoTearing,
+    SettingId::FramePacing,
+    SettingId::SyncInterval,
+    SettingId::BackgroundFps,
+    SettingId::Hdr,
+    // RenoDX — Tone Mapping & Output
+    SettingId::HdrTonemap,
+    SettingId::HdrPeakAuto,
+    SettingId::HdrPeak,
+    SettingId::HdrPaperWhite,
+    SettingId::HdrUiNits,
+    SettingId::HdrGamutTarget,
+    // RenoDX — Color Grading
+    SettingId::HdrExposure,
+    SettingId::HdrHighlights,
+    SettingId::HdrShadows,
+    SettingId::HdrContrast,
+    SettingId::HdrSaturation,
+    SettingId::HdrBlowout,
+    SettingId::HdrBlackFloor,
+    SettingId::HdrGradeStrength,
+    SettingId::HdrScotopicShift,
+    // RenoDX — Local Exposure
+    SettingId::HdrLocalExposureShadow,
+    SettingId::HdrLocalExposureHighlight,
+    SettingId::HdrLocalExposureDetail,
+    // RenoDX — Effects
+    SettingId::HdrBloom,
+    SettingId::HdrLensFlares,
+    SettingId::HdrDynamicGradient,
+    SettingId::HdrVignette,
+];
+
 impl Rows {
     pub fn for_tab(tab: Tab, advanced: bool) -> Self {
         Self::for_view(tab, advanced, true)
@@ -3204,10 +3289,29 @@ impl Rows {
     pub fn for_view(tab: Tab, advanced: bool, raw: bool) -> Self {
         let mut ids = [SettingId::Upscaler; MAX_ROWS];
         let mut len = 0;
-        for s in &CATALOG {
-            if s.home == tab && (advanced || !s.advanced) && s.id.listed() && (raw || !s.id.is_raw()) {
-                ids[len] = s.id;
-                len += 1;
+        let include = |s: &SettingSpec| {
+            s.home == tab && (advanced || !s.advanced) && s.id.listed() && (raw || !s.id.is_raw())
+        };
+        if tab == Tab::DisplayHdr {
+            for &id in DISPLAY_HDR_ORDER {
+                let s = id.spec();
+                if include(s) {
+                    ids[len] = s.id;
+                    len += 1;
+                }
+            }
+            for s in &CATALOG {
+                if include(s) && !ids[..len].contains(&s.id) {
+                    ids[len] = s.id;
+                    len += 1;
+                }
+            }
+        } else {
+            for s in &CATALOG {
+                if include(s) {
+                    ids[len] = s.id;
+                    len += 1;
+                }
             }
         }
         Self { ids, len }
@@ -3230,9 +3334,8 @@ impl Rows {
         let mut len = 0;
         for s in &CATALOG {
             let labelled = !wanted.is_empty() && s.label.to_lowercase().contains(&wanted);
-            let hdr_alias = s.id.game_key().is_some_and(|key| {
-                key.starts_with("hdr_") && matches!(wanted.as_str(), "tonemap" | "lut" | "grade")
-            });
+            let hdr_alias = s.id.is_renodx()
+                && matches!(wanted.as_str(), "renodx" | "tonemap" | "lut" | "grade");
             if s.id.listed() && (raw || !s.id.is_raw()) && (labelled || hdr_alias || found(s.id)) {
                 ids[len] = s.id;
                 len += 1;
@@ -3470,15 +3573,36 @@ mod tests {
         assert_eq!(UNLISTED, hidden);
         for tab in Tab::ALL {
             for advanced in [false, true] {
-                let expected: Vec<SettingId> = CATALOG
-                    .iter()
-                    .filter(|s| s.home == tab)
-                    .filter(|s| advanced || !s.advanced)
-                    .map(|s| s.id)
-                    .filter(|id| !hidden.contains(id))
-                    .collect();
+                let expected: Vec<SettingId> = if tab == Tab::DisplayHdr {
+                    DISPLAY_HDR_ORDER
+                        .iter()
+                        .copied()
+                        .filter(|id| {
+                            let s = id.spec();
+                            s.home == tab && (advanced || !s.advanced) && !hidden.contains(id)
+                        })
+                        .collect()
+                } else {
+                    CATALOG
+                        .iter()
+                        .filter(|s| s.home == tab)
+                        .filter(|s| advanced || !s.advanced)
+                        .map(|s| s.id)
+                        .filter(|id| !hidden.contains(id))
+                        .collect()
+                };
                 assert_eq!(Rows::for_tab(tab, advanced).as_slice(), expected.as_slice(), "{tab:?} {advanced}");
             }
+        }
+        // DISPLAY_HDR_ORDER must cover every listed Tab::DisplayHdr entry exactly once.
+        let catalog_display: Vec<SettingId> = CATALOG
+            .iter()
+            .filter(|s| s.home == Tab::DisplayHdr && s.id.listed())
+            .map(|s| s.id)
+            .collect();
+        assert_eq!(DISPLAY_HDR_ORDER.len(), catalog_display.len());
+        for id in catalog_display {
+            assert!(DISPLAY_HDR_ORDER.contains(&id), "missing {id:?} from DISPLAY_HDR_ORDER");
         }
         assert!(SettingId::ALL.into_iter().filter(|&id| !id.listed()).eq(hidden));
         for query in ["RR ray tracing blend", "rr_rt_blend"] {
@@ -3505,7 +3629,21 @@ mod tests {
 
     #[test]
     fn hdr_rows_dim_based_on_active_tone_mapper() {
-        let with_tm = |tm| Settings::defaults().with(SettingId::HdrTonemap, tm);
+        // When HDR Output is Off, every RenoDX control dims with "Requires HDR Output".
+        let sdr_out = Settings::defaults();
+        assert_eq!(sdr_out.get(SettingId::Hdr), value::OFF);
+        for &id in DISPLAY_HDR_ORDER {
+            if id.is_renodx() {
+                assert_eq!(row_disabled_reason(&sdr_out, id), Some("Requires HDR Output"), "{id:?}");
+            }
+        }
+        assert_eq!(row_disabled_reason(&sdr_out, SettingId::Hdr), None);
+
+        let with_tm = |tm| {
+            Settings::defaults()
+                .with(SettingId::Hdr, value::ON)
+                .with(SettingId::HdrTonemap, tm)
+        };
 
         // Vanilla (0): peak/auto-peak/diffuse/grading/photopic controls dimmed; exposure/vignette active.
         let vanilla = with_tm(0);
