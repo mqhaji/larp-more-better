@@ -257,28 +257,28 @@ registry! {
         SyncInterval, "display", "sync_interval", "Sync interval", FrameReset, UserPersonal, int(0, 4, 1, "refreshes"), "0", block(0x664, U32);
         BackgroundFps, "display", "background_fps", "Background FPS", Restart, UserPersonal, int(0, 240, 1, "fps"), "30", Engine("LARP_UNFOCUSED_FPS");
         Hdr, "display", "hdr", "HDR output", Restart, UserPersonal, Kind::Bool, "off", Engine("LARP_HDR");
-        HdrTonemap, "display", "hdr_tonemap", "RenoDX tone mapper", Live, UserPersonal, choices!("vanilla", "vanilla_plus", "photopic_drt", "psychov", "sdr"), "photopic_drt", Engine("LARP_HDR_TONEMAP");
-        HdrPeakAuto, "display", "hdr_peak_auto", "RenoDX auto peak brightness", Live, UserPersonal, Kind::Bool, "on", Engine("LARP_HDR_PEAK_AUTO");
-        HdrPeakNits, "display", "hdr_peak_nits", "RenoDX peak brightness", Live, UserPersonal, int(48, 10000, 1, "nits"), "1000", Engine("LARP_HDR_PEAK_NITS");
-        HdrPaperWhite, "display", "hdr_paper_white", "RenoDX diffuse white", Live, UserPersonal, int(48, 500, 1, "nits"), "203", Engine("LARP_HDR_GAME_NITS");
-        HdrUiNits, "display", "hdr_ui_nits", "RenoDX UI brightness", Live, UserPersonal, int(48, 500, 1, "nits"), "203", Engine("LARP_HDR_UI_NITS");
-        HdrGamutTarget, "display", "hdr_gamut_target", "RenoDX gamut target", Live, UserPersonal, choices!("auto", "dci_p3", "bt2020"), "auto", Engine("LARP_HDR_GAMUT_TARGET");
-        HdrExposure, "display", "hdr_exposure", "RenoDX exposure", Live, UserPersonal, int(0, 200, 1, ""), "100", Engine("LARP_HDR_EXPOSURE");
-        HdrHighlights, "display", "hdr_highlights", "RenoDX highlights", Live, UserPersonal, int(0, 100, 1, ""), "50", Engine("LARP_HDR_HIGHLIGHTS");
-        HdrShadows, "display", "hdr_shadows", "RenoDX shadows", Live, UserPersonal, int(0, 100, 1, ""), "50", Engine("LARP_HDR_SHADOWS");
-        HdrContrast, "display", "hdr_contrast", "RenoDX contrast", Live, UserPersonal, int(0, 100, 1, ""), "50", Engine("LARP_HDR_CONTRAST");
-        HdrSaturation, "display", "hdr_saturation", "RenoDX saturation", Live, UserPersonal, int(0, 100, 1, ""), "50", Engine("LARP_HDR_SATURATION");
-        HdrBlowout, "display", "hdr_blowout", "RenoDX highlight blowout", Live, UserPersonal, int(0, 100, 1, ""), "0", Engine("LARP_HDR_BLOWOUT");
-        HdrBlackFloor, "display", "hdr_black_floor", "RenoDX flare", Live, UserPersonal, int(0, 100, 1, ""), "0", Engine("LARP_HDR_FLARE");
-        HdrGradeStrength, "display", "hdr_grade_strength", "RenoDX scene grading", Live, UserPersonal, int(0, 100, 1, ""), "100", Engine("LARP_HDR_GRADE_STRENGTH");
-        HdrScotopicShift, "display", "hdr_scotopic_shift", "RenoDX scotopic shift", Live, UserPersonal, int(0, 100, 1, ""), "100", Engine("LARP_HDR_SCOTOPIC_SHIFT");
-        HdrLocalExposureShadow, "display", "hdr_local_exposure_shadow", "RenoDX shadow contrast", Live, UserPersonal, int(0, 100, 1, ""), "100", Engine("LARP_HDR_LOCAL_EXPOSURE_SHADOW");
-        HdrLocalExposureHighlight, "display", "hdr_local_exposure_highlight", "RenoDX highlight contrast", Live, UserPersonal, int(0, 100, 1, ""), "100", Engine("LARP_HDR_LOCAL_EXPOSURE_HIGHLIGHT");
-        HdrLocalExposureDetail, "display", "hdr_local_exposure_detail", "RenoDX detail contrast", Live, UserPersonal, int(0, 100, 1, ""), "100", Engine("LARP_HDR_LOCAL_EXPOSURE_DETAIL");
-        HdrBloom, "display", "hdr_bloom", "RenoDX bloom", Live, UserPersonal, int(0, 100, 1, ""), "100", Engine("LARP_HDR_BLOOM");
-        HdrLensFlares, "display", "hdr_lens_flares", "RenoDX lens flares", Live, UserPersonal, int(0, 100, 1, ""), "100", Engine("LARP_HDR_LENS_FLARES");
-        HdrDynamicGradient, "display", "hdr_dynamic_gradient", "RenoDX dynamic gradient", Live, UserPersonal, int(0, 100, 1, ""), "100", Engine("LARP_HDR_DYNAMIC_GRADIENT");
-        HdrVignette, "display", "hdr_vignette", "RenoDX vignette", Live, UserPersonal, int(0, 100, 1, ""), "100", Engine("LARP_HDR_VIGNETTE");
+        HdrTonemap, "display", "hdr_tonemap", "Tone mapper", Live, UserPersonal, choices!("vanilla", "vanilla_plus", "photopic_drt", "psychov", "sdr"), "photopic_drt", Engine("LARP_HDR_TONEMAP");
+        HdrPeakAuto, "display", "hdr_peak_auto", "Auto peak brightness", Live, UserPersonal, Kind::Bool, "on", Engine("LARP_HDR_PEAK_AUTO");
+        HdrPeakNits, "display", "hdr_peak_nits", "Peak brightness", Live, UserPersonal, int(48, 10000, 1, "nits"), "1000", Engine("LARP_HDR_PEAK_NITS");
+        HdrPaperWhite, "display", "hdr_paper_white", "Diffuse white", Live, UserPersonal, int(48, 500, 1, "nits"), "203", Engine("LARP_HDR_GAME_NITS");
+        HdrUiNits, "display", "hdr_ui_nits", "UI brightness", Live, UserPersonal, int(48, 500, 1, "nits"), "203", Engine("LARP_HDR_UI_NITS");
+        HdrGamutTarget, "display", "hdr_gamut_target", "Gamut target", Live, UserPersonal, choices!("auto", "dci_p3", "bt2020"), "auto", Engine("LARP_HDR_GAMUT_TARGET");
+        HdrExposure, "display", "hdr_exposure", "Exposure", Live, UserPersonal, int(0, 200, 1, ""), "100", Engine("LARP_HDR_EXPOSURE");
+        HdrHighlights, "display", "hdr_highlights", "Highlights", Live, UserPersonal, int(0, 100, 1, ""), "50", Engine("LARP_HDR_HIGHLIGHTS");
+        HdrShadows, "display", "hdr_shadows", "Shadows", Live, UserPersonal, int(0, 100, 1, ""), "50", Engine("LARP_HDR_SHADOWS");
+        HdrContrast, "display", "hdr_contrast", "Contrast", Live, UserPersonal, int(0, 100, 1, ""), "50", Engine("LARP_HDR_CONTRAST");
+        HdrSaturation, "display", "hdr_saturation", "Saturation", Live, UserPersonal, int(0, 100, 1, ""), "50", Engine("LARP_HDR_SATURATION");
+        HdrBlowout, "display", "hdr_blowout", "Highlight blowout", Live, UserPersonal, int(0, 100, 1, ""), "0", Engine("LARP_HDR_BLOWOUT");
+        HdrBlackFloor, "display", "hdr_black_floor", "Flare", Live, UserPersonal, int(0, 100, 1, ""), "0", Engine("LARP_HDR_FLARE");
+        HdrGradeStrength, "display", "hdr_grade_strength", "Scene grading", Live, UserPersonal, int(0, 100, 1, ""), "100", Engine("LARP_HDR_GRADE_STRENGTH");
+        HdrScotopicShift, "display", "hdr_scotopic_shift", "Scotopic shift", Live, UserPersonal, int(0, 100, 1, ""), "100", Engine("LARP_HDR_SCOTOPIC_SHIFT");
+        HdrLocalExposureShadow, "display", "hdr_local_exposure_shadow", "Shadow contrast", Live, UserPersonal, int(0, 100, 1, ""), "100", Engine("LARP_HDR_LOCAL_EXPOSURE_SHADOW");
+        HdrLocalExposureHighlight, "display", "hdr_local_exposure_highlight", "Highlight contrast", Live, UserPersonal, int(0, 100, 1, ""), "100", Engine("LARP_HDR_LOCAL_EXPOSURE_HIGHLIGHT");
+        HdrLocalExposureDetail, "display", "hdr_local_exposure_detail", "Detail contrast", Live, UserPersonal, int(0, 100, 1, ""), "100", Engine("LARP_HDR_LOCAL_EXPOSURE_DETAIL");
+        HdrBloom, "display", "hdr_bloom", "Bloom", Live, UserPersonal, int(0, 100, 1, ""), "100", Engine("LARP_HDR_BLOOM");
+        HdrLensFlares, "display", "hdr_lens_flares", "Lens flares", Live, UserPersonal, int(0, 100, 1, ""), "100", Engine("LARP_HDR_LENS_FLARES");
+        HdrDynamicGradient, "display", "hdr_dynamic_gradient", "Dynamic gradient", Live, UserPersonal, int(0, 100, 1, ""), "100", Engine("LARP_HDR_DYNAMIC_GRADIENT");
+        HdrVignette, "display", "hdr_vignette", "Vignette", Live, UserPersonal, int(0, 100, 1, ""), "100", Engine("LARP_HDR_VIGNETTE");
     }
     Controls / Standard / Both {
         KbmEnabled, "controls", "kbm_enabled", "Keyboard and mouse", Live, UserPersonal, Kind::Bool, "on", Engine("LARP_CONTROLS");
@@ -541,7 +541,12 @@ pub fn search_settings(query: &str, include_raw: bool, surface: SurfaceFilter) -
         .filter(|hit| {
             let searchable = match hit {
                 SearchHit::Setting(def) => {
-                    format!("{:?} {} {} {}", def.id, def.key, def.label, def.section)
+                    let group = if def.section == "display" && def.key.starts_with("hdr_") {
+                        " renodx"
+                    } else {
+                        ""
+                    };
+                    format!("{:?} {} {} {}{}", def.id, def.key, def.label, def.section, group)
                 }
                 SearchHit::RawBlock(def) => format!("{} {} raw_block", def.key, def.label),
             }
