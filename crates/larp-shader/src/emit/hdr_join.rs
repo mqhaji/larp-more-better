@@ -303,7 +303,6 @@ pub(super) fn sites(p: &Program, hash: u64) -> Sites {
     if tag == Some(41) {
         sites.hdr_flag =
             find_cb_load(&code, 0x500, "s_buffer_load_dword", 12, None).map(|(site, _, _)| site);
-        sites.sdr_effects = logged(hash, find_composite_sdr_effects(&code));
         sites.composite_effects = logged(hash, find_composite_effects(&code));
     }
     if tag == Some(41) || finite {
@@ -319,6 +318,12 @@ pub(super) fn sites(p: &Program, hash: u64) -> Sites {
                 }
             }
         }
+    }
+    if tag == Some(41) {
+        sites.sdr_effects = logged(
+            hash,
+            find_composite_sdr_effects(&code, sites.lut.map(|s| s.sample)),
+        );
     }
     if tag == Some(42) {
         sites.blit = logged(hash, find_blit(&code, hash));
@@ -1237,50 +1242,76 @@ fn find_film_grain(
     }))
 }
 
-fn find_composite_sdr_effects(code: &Code) -> Result<SdrEffects, &'static str> {
+fn find_composite_sdr_effects(
+    code: &Code,
+    lut_sample: Option<Place>,
+) -> Result<SdrEffects, &'static str> {
     let (_, use_luts, table) = find_cb_load(code, 0x540, "s_buffer_load_dword", 0x514, None)
         .ok_or("composite use_luts load (+0x540, 0x514) not found")?;
     let (vw_place, vw_data, _) =
         find_cb_load_reg(code, 0x540, "s_buffer_load_dwordx8", 0x230, Some(table))
             .ok_or("composite vignette white load (+0x540, 0x230) not found")?;
     let film_grain = find_film_grain(code, 0x540, Some(table))?;
-    let composite_decode = code
-        .insts()
-        .filter_map(|(b, i, inst, t)| {
-            if inst.name() != "v_mul_legacy_f32" {
-                return None;
-            }
-            let ops = operands(t);
-            if ops.len() != 3 || ops[1] != "lit(0x3f372474)" {
-                return None;
-            }
-            let g_val = read(inst, vreg(ops[2])?)?;
-            let inst_r = code.p.blocks[b].insts.get(i + 1)?;
-            let text_r = code.text[b].get(i + 1)?;
-            let ops_r = operands(text_r);
+    let exp_place = unique(code.insts().filter_map(|(eb, ei, inst, _)| {
+        matches!(inst.fields, Fields::Exp { target: 0, .. }).then_some((eb, ei))
+    }))
+    .ok_or("expected one color export 0 in composite")?;
+    let composite_decode = unique(code.insts().filter_map(|(b, i, inst, t)| {
+        if inst.name() != "v_mul_legacy_f32" {
+            return None;
+        }
+        let ops = operands(t);
+        if ops.len() != 3 || ops[1] != "lit(0x3f372474)" {
+            return None;
+        }
+        if !code.dominates((b, i), exp_place) {
+            return None;
+        }
+        if let Some(lut) = lut_sample
+            && (code.dominates((b, i), lut) || b <= lut.0)
+        {
+            return None;
+        }
+        let acc_reg = vreg(ops[0])?;
+        let g_acc = inst.write(Reg::V(acc_reg))?;
+        let g_val = read(inst, vreg(ops[2])?)?;
+        let block = &code.p.blocks[b];
+        let texts = &code.text[b];
+        let (j, r_val, rg_acc) = ((i + 1)..block.insts.len()).find_map(|j| {
+            let inst_r = &block.insts[j];
+            let ops_r = operands(&texts[j]);
             if inst_r.name() != "v_fmac_f32"
                 || ops_r.len() != 3
                 || ops_r[0] != ops[0]
                 || ops_r[1] != "lit(0x3e59999a)"
+                || inst_r.read(Reg::V(acc_reg)) != Some(g_acc)
             {
                 return None;
             }
-            let r_val = read(inst_r, vreg(ops_r[2])?)?;
-            let inst_b = code.p.blocks[b].insts.get(i + 2)?;
-            let text_b = code.text[b].get(i + 2)?;
-            let ops_b = operands(text_b);
+            Some((j, read(inst_r, vreg(ops_r[2])?)?, inst_r.write(Reg::V(acc_reg))?))
+        })?;
+        let (k, b_val) = ((j + 1)..block.insts.len()).find_map(|k| {
+            let inst_b = &block.insts[k];
+            let ops_b = operands(&texts[k]);
             if inst_b.name() != "v_fmac_f32"
                 || ops_b.len() != 3
                 || ops_b[0] != ops[0]
                 || ops_b[1] != "lit(0x3d93a92a)"
+                || inst_b.read(Reg::V(acc_reg)) != Some(rg_acc)
             {
                 return None;
             }
-            let b_val = read(inst_b, vreg(ops_b[2])?)?;
-            Some(((b, i), [r_val, g_val, b_val]))
-        })
-        .last()
-        .ok_or("expected final ComputeExposureLuminance before dither in composite")?;
+            Some((k, read(inst_b, vreg(ops_b[2])?)?))
+        })?;
+        if [r_val, g_val, b_val]
+            .iter()
+            .any(|v| code.defs.get(v).is_some_and(|&(db, di)| db == b && di >= i && di <= k))
+        {
+            return None;
+        }
+        Some(((b, i), [r_val, g_val, b_val]))
+    }))
+    .ok_or("expected one post-LUT ComputeExposureLuminance before dither in composite")?;
     Ok(SdrEffects {
         use_luts: Some(use_luts),
         vig_white: (vw_place, vw_data + 6),
@@ -2018,6 +2049,13 @@ mod tests {
                                 || e.local_exposure.is_none()
                                 || e.scotopic_weight.is_none()
                         })
+                        || sites
+                            .lut
+                            .zip(sites.sdr_effects.and_then(|s| s.composite_decode))
+                            .zip(sites.composite_effects.and_then(|e| e.scotopic_weight))
+                            .is_none_or(|((lut, (decode, _)), (scotopic, _))| {
+                                decode.0 <= lut.sample.0 || decode.0 <= scotopic.0
+                            })
                         || (is_noise && sites.sdr_effects.and_then(|s| s.film_grain).is_none())))
                     || sites.masks.iter().any(Option::is_none)
                     || (finite_composite(hash) && sites.bloom.is_none())
