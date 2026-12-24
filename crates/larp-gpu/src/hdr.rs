@@ -64,14 +64,14 @@ fn parse_bool_flag(value: &str) -> Option<bool> {
 
 fn settings_from(
     hdr: Option<&str>,
-    tonemap: Option<&str>,
+    _tonemap: Option<&str>,
     join: Option<&str>,
     vignette: Option<&str>,
     no_vignette: Option<&str>,
     hdr_vignette: Option<&str>,
 ) -> Settings {
     let output = hdr.is_some_and(asked_on);
-    let tonemap = output && !tonemap.is_some_and(|v| v.trim().eq_ignore_ascii_case("off"));
+    let tonemap = output;
     let join = tonemap && !join.is_some_and(|v| v.trim() == "0");
     let vignette_off = match vignette.and_then(parse_bool_flag) {
         Some(false) => true,
@@ -111,8 +111,8 @@ pub fn hdr_active() -> bool {
     HDR_ACTIVE.load(Ordering::Relaxed)
 }
 
-/// SDR UI paper white brightness in nits on an HDR10 output (`LARP_HDR_PAPER_WHITE`, 40..=1000, default 150;
-/// changed at any time by [`set_paper_white`], the HDR Calibration screen).
+/// SDR UI diffuse white brightness in nits on an HDR10 output (`LARP_HDR_UI_NITS`, falling back
+/// to `LARP_HDR_PAPER_WHITE`, 48..=500, default 203; changed live by [`set_paper_white`]).
 pub fn paper_white() -> f32 {
     let set = PAPER_WHITE_SET.load(Ordering::Relaxed);
     if set != 0 {
@@ -120,21 +120,22 @@ pub fn paper_white() -> f32 {
     }
     static NITS: OnceLock<f32> = OnceLock::new();
     *NITS.get_or_init(|| {
-        std::env::var("LARP_HDR_PAPER_WHITE")
+        std::env::var("LARP_HDR_UI_NITS")
             .ok()
+            .or_else(|| std::env::var("LARP_HDR_PAPER_WHITE").ok())
             .and_then(|s| s.trim().parse::<f32>().ok())
             .filter(|v| v.is_finite())
-            .unwrap_or(150.0)
-            .clamp(40.0, 1000.0)
+            .unwrap_or(203.0)
+            .clamp(48.0, 500.0)
     })
 }
 
 static PAPER_WHITE_SET: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
 
-/// The HUD's paper white from now on (40 to 1000 nits), the next frame's.
+/// The HUD's diffuse white from now on (48 to 500 nits), the next frame's.
 pub fn set_paper_white(nits: f32) {
     if nits.is_finite() {
-        PAPER_WHITE_SET.store(nits.clamp(40.0, 1000.0).to_bits(), Ordering::Relaxed);
+        PAPER_WHITE_SET.store(nits.clamp(48.0, 500.0).to_bits(), Ordering::Relaxed);
     }
 }
 
@@ -142,9 +143,8 @@ pub fn set_paper_white(nits: f32) {
 const PEAK_NITS_AUTO: u32 = u32::MAX;
 static PEAK_NITS_SET: AtomicU32 = AtomicU32::new(0);
 
-/// Updates the HDR display peak luminance override reported by [`display_info`]
-/// (e.g. when `settings.ini` `hdr_peak_nits` or F10 peak slider runs at startup/runtime).
-/// `Some(n)` with `n > 0` sets an explicit peak in `100..=10000` nits; `Some(0.0)` switches
+/// Updates the HDR display peak luminance override reported by [`display_info`].
+/// `Some(n)` with `n > 0` sets an explicit peak in `48..=10000` nits; `Some(0.0)` switches
 /// to auto (EDID / `LARP_HDR_MAX_NITS`); `None` reverts to launch environment variables.
 pub fn set_peak_nits(nits: Option<f32>) {
     store_peak(&PEAK_NITS_SET, &METADATA_GENERATION, peak_raw(nits));
@@ -152,7 +152,7 @@ pub fn set_peak_nits(nits: Option<f32>) {
 
 fn peak_raw(nits: Option<f32>) -> u32 {
     match nits {
-        Some(n) if n.is_finite() && n > 0.0 => n.clamp(100.0, 10_000.0).to_bits(),
+        Some(n) if n.is_finite() && n > 0.0 => n.clamp(48.0, 10_000.0).to_bits(),
         Some(n) if n == 0.0 => PEAK_NITS_AUTO,
         _ => 0,
     }
@@ -201,7 +201,7 @@ fn parse_peak_env(value: Option<&str>) -> Option<f32> {
     value
         .and_then(|v| v.trim().parse::<f32>().ok())
         .filter(|n| n.is_finite() && *n > 0.0)
-        .map(|n| n.clamp(100.0, 10_000.0))
+        .map(|n| n.clamp(48.0, 10_000.0))
 }
 
 fn resolve_peak_override(
@@ -390,6 +390,15 @@ fn cached_output_desc() -> Option<OutputSummary> {
             blue_primary: d.BluePrimary,
         })
     })
+}
+
+/// Raw EDID peak luminance in nits from the cached HDR DXGI output, unaffected by manual overrides.
+pub fn edid_peak_nits() -> Option<f32> {
+    if !hdr_enabled() {
+        return None;
+    }
+    let d = cached_output_desc()?;
+    (d.max_luminance.is_finite() && d.max_luminance > 0.0).then_some(d.max_luminance)
 }
 
 /// Raw EDID chromaticity primaries `[red, green, blue]` as `(x, y)` pairs from the cached
@@ -638,7 +647,7 @@ mod tests {
         let legacy = settings_from(Some("1"), Some("photopic_drt"), Some("0"), None, None, Some("0.0"));
         assert!(legacy.output && legacy.tonemap && !legacy.join && legacy.vignette_off);
         let native = settings_from(Some("1"), Some(" OFF "), Some("1"), None, Some("1"), None);
-        assert!(native.output && !native.tonemap && !native.join && native.vignette_off);
+        assert!(native.output && native.tonemap && native.join && native.vignette_off);
         let explicit = settings_from(None, None, None, Some("1"), Some("1"), Some("0"));
         assert!(!explicit.vignette_off);
         for off in ["0", "off", "OFF", " false ", "no"] {
@@ -731,8 +740,8 @@ mod tests {
         assert_eq!(generation.load(Ordering::Relaxed), 4);
         assert_eq!(pending_metadata(&generation, &applied), Some(4));
 
-        store_peak(&peak, &generation, peak_raw(Some(50.0)));
-        store_peak(&peak, &generation, peak_raw(Some(100.0)));
+        store_peak(&peak, &generation, peak_raw(Some(30.0)));
+        store_peak(&peak, &generation, peak_raw(Some(48.0)));
         assert_eq!(generation.load(Ordering::Relaxed), 5);
     }
 

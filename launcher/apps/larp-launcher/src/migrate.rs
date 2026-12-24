@@ -430,16 +430,16 @@ fn migrate_from_legacy_locked(
                         report.migrated_keys.push("display.hdr".into());
                     }
                 }
-                "hdr_auto" => {
+                "hdr_auto" | "hdr_brightness" | "hdr_dither" => {}
+                "hdr_peak_auto" => {
                     if let Some(b) = parse_bool_str(v) {
-                        cfg.display.hdr_auto = b;
-                        report.migrated_keys.push("display.hdr_auto".into());
+                        cfg.display.hdr_peak_auto = b;
+                        report.migrated_keys.push("display.hdr_peak_auto".into());
                     }
                 }
                 "hdr_tonemap" => {
                     let mapped = match v.to_ascii_lowercase().as_str() {
-                        "vanilla" | "game" => Some("vanilla"),
-                        "off" => Some("off"),
+                        "vanilla" | "game" | "off" => Some("vanilla"),
                         "vanilla_plus" | "vanilla+" | "vanillaplus" => Some("vanilla_plus"),
                         "photopic_drt" | "photopicdrt" | "photopic" => Some("photopic_drt"),
                         "psychov" | "psychov-37" | "psychov37" => Some("psychov"),
@@ -453,17 +453,28 @@ fn migrate_from_legacy_locked(
                 }
                 "hdr_max_nits" | "hdr_peak_nits" => {
                     if v.eq_ignore_ascii_case("auto") || v.eq_ignore_ascii_case("display") {
-                        cfg.display.hdr_peak_nits = 0;
-                        report.migrated_keys.push("display.hdr_peak_nits".into());
+                        cfg.display.hdr_peak_auto = true;
+                        report.migrated_keys.push("display.hdr_peak_auto".into());
                     } else if let Ok(n) = v.parse::<u32>() {
-                        cfg.display.hdr_peak_nits = if n == 0 { 0 } else { n.clamp(400, 4000) };
+                        if n == 0 {
+                            cfg.display.hdr_peak_auto = true;
+                        } else {
+                            cfg.display.hdr_peak_auto = false;
+                            cfg.display.hdr_peak_nits = n.clamp(48, 10_000);
+                        }
                         report.migrated_keys.push("display.hdr_peak_nits".into());
                     }
                 }
                 "hdr_paper_white" => {
                     if let Ok(n) = v.parse::<u32>() {
-                        cfg.display.hdr_paper_white = n.clamp(80, 600);
+                        cfg.display.hdr_paper_white = n.clamp(48, 500);
                         report.migrated_keys.push("display.hdr_paper_white".into());
+                    }
+                }
+                "hdr_ui_nits" => {
+                    if let Ok(n) = v.parse::<u32>() {
+                        cfg.display.hdr_ui_nits = n.clamp(48, 500);
+                        report.migrated_keys.push("display.hdr_ui_nits".into());
                     }
                 }
                 "background_fps" => {
@@ -958,10 +969,15 @@ fn migrate_from_legacy_locked(
                 }
                 "hdr_peak_nits" => {
                     if v.eq_ignore_ascii_case("auto") || v.eq_ignore_ascii_case("display") {
-                        cfg.display.hdr_peak_nits = 0;
-                        report.migrated_keys.push("display.hdr_peak_nits".into());
+                        cfg.display.hdr_peak_auto = true;
+                        report.migrated_keys.push("display.hdr_peak_auto".into());
                     } else if let Ok(n) = v.parse::<u32>() {
-                        cfg.display.hdr_peak_nits = if n == 0 { 0 } else { n.clamp(400, 4000) };
+                        if n == 0 {
+                            cfg.display.hdr_peak_auto = true;
+                        } else {
+                            cfg.display.hdr_peak_auto = false;
+                            cfg.display.hdr_peak_nits = n.clamp(48, 10_000);
+                        }
                         report.migrated_keys.push("display.hdr_peak_nits".into());
                     }
                 }

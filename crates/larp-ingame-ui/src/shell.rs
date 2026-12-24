@@ -1461,7 +1461,29 @@ impl OverlayShell {
                         }
                     }
                 } else if let Some(id) = self.focused() {
-                    self.step(id, delta, id.spec().control != Control::Slider, t, host);
+                    let is_slider = id.spec().control == Control::Slider;
+                    let step = if is_slider {
+                        let held = self.input.repeat_held_s(t).unwrap_or(0.0);
+                        if held >= crate::input::REPEAT_DELAY_S {
+                            let ramp = ((held - crate::input::REPEAT_DELAY_S) / 0.8).clamp(0.0, 1.0);
+                            let n = id.spec().options.len();
+                            let max_stride = if n >= 1000 {
+                                25
+                            } else if n >= 300 {
+                                10
+                            } else if n >= 100 {
+                                3
+                            } else {
+                                1
+                            };
+                            (1.0 + (max_stride - 1) as f64 * ramp).round() as i32
+                        } else {
+                            1
+                        }
+                    } else {
+                        1
+                    };
+                    self.step(id, delta * step, !is_slider, t, host);
                 }
             }
             _ => {}

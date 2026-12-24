@@ -1245,7 +1245,7 @@ fn normalize_registry_value(def: &SettingDef, raw: &str) -> String {
             "auto" => "default".to_owned(),
             other => other.to_owned(),
         },
-        CoreId::HdrTonemap if t.eq_ignore_ascii_case("game") => "vanilla".to_owned(),
+        CoreId::HdrTonemap if t.eq_ignore_ascii_case("game") || t.eq_ignore_ascii_case("off") => "vanilla".to_owned(),
         CoreId::PerfOverlay => match t.to_ascii_lowercase().as_str() {
             "compact" | "small" => "mini".to_owned(),
             "expanded" => "medium".to_owned(),
@@ -1986,22 +1986,30 @@ fn apply_live_or_reset_setting(
             SettingResult::ok(key, raw, ApplyStatus::Now, Some(bool_str(on)))
         }
         CoreId::HdrTonemap => {
-            let engine_tok = if lower == "vanilla" { "game" } else { lower.as_str() };
+            let engine_tok = if lower == "game" || lower == "off" { "vanilla" } else { lower.as_str() };
             match apply_opt_setting(s, def, "hdr_tonemap", Some(engine_tok), persist) {
-                Ok((ApplyStatus::Start, eff)) => {
-                    let out = eff.map(|e| if e == "game" { "vanilla".to_owned() } else { e });
-                    SettingResult::start(key, raw, out)
-                }
-                Ok((status, eff)) => {
-                    let out = eff.map(|e| if e == "game" { "vanilla".to_owned() } else { e });
-                    SettingResult::ok(key, raw, status, out.or(Some(lower)))
-                }
+                Ok((ApplyStatus::Start, eff)) => SettingResult::start(key, raw, eff),
+                Ok((status, eff)) => SettingResult::ok(key, raw, status, eff.or(Some(engine_tok.to_owned()))),
                 Err(err) => SettingResult::bad(key, raw, err),
             }
         }
+        CoreId::HdrPeakAuto => {
+            if let Err(err) = check_ui_lock(s, UiSettingId::HdrPeakAuto, def) {
+                return SettingResult::bad(key, raw, err);
+            }
+            let on = match parse_bool_checked(&lower, key, raw) {
+                Ok(b) => b,
+                Err(res) => return res,
+            };
+            larp_gpu::tonemap::set_peak_auto(on);
+            if let Err(err) = apply_kept_cache_and_persist(s, "hdr_peak_auto", if on { "1" } else { "0" }, persist) {
+                return SettingResult::bad(key, raw, err);
+            }
+            SettingResult::ok(key, raw, ApplyStatus::Now, Some(bool_str(on)))
+        }
         CoreId::HdrPeakNits => {
-            let n: i64 = lower.parse().unwrap_or(0);
-            let exact_tok = if n == 0 { "display".to_owned() } else { n.to_string() };
+            let n: i64 = lower.parse().unwrap_or(1000).clamp(48, 10_000);
+            let exact_tok = n.to_string();
             let o = match overlay::opt(s, "hdr_peak_nits") {
                 Ok(o) => o,
                 Err(_) => return SettingResult::bad(key, raw, "hdr_peak_nits option unavailable"),
@@ -2011,14 +2019,8 @@ fn apply_live_or_reset_setting(
             }
             if opt_pick_index(s, o, Some(&exact_tok)).is_ok() {
                 match apply_opt_setting(s, def, "hdr_peak_nits", Some(&exact_tok), persist) {
-                    Ok((ApplyStatus::Start, eff)) => {
-                        let out = eff.map(|e| if e == "display" { "0".to_owned() } else { e });
-                        SettingResult::start(key, raw, out)
-                    }
-                    Ok((status, eff)) => {
-                        let out = eff.map(|e| if e == "display" { "0".to_owned() } else { e });
-                        SettingResult::ok(key, raw, status, out)
-                    }
+                    Ok((ApplyStatus::Start, eff)) => SettingResult::start(key, raw, eff),
+                    Ok((status, eff)) => SettingResult::ok(key, raw, status, eff),
                     Err(err) => SettingResult::bad(key, raw, err),
                 }
             } else {
@@ -2031,21 +2033,26 @@ fn apply_live_or_reset_setting(
                 {
                     return SettingResult::bad(key, raw, format!("failed to persist hdr_peak_nits: {err}"));
                 }
-                SettingResult::ok(key, raw, ApplyStatus::Now, Some(n.to_string()))
+                SettingResult::ok(key, raw, ApplyStatus::Now, Some(exact_tok))
             }
         }
-        CoreId::HdrPaperWhite => {
-            let n: i64 = lower.parse().unwrap_or(203);
+        CoreId::HdrPaperWhite | CoreId::HdrUiNits => {
+            let (opt_key, toml_key) = if def.id == CoreId::HdrUiNits {
+                ("hdr_ui_nits", "hdr_ui_nits")
+            } else {
+                ("hdr_game_nits", "hdr_paper_white")
+            };
+            let n: i64 = lower.parse().unwrap_or(203).clamp(48, 500);
             let tok = n.to_string();
-            let o = match overlay::opt(s, "hdr_game_nits") {
+            let o = match overlay::opt(s, opt_key) {
                 Ok(o) => o,
-                Err(_) => return SettingResult::bad(key, raw, "hdr_game_nits option unavailable"),
+                Err(_) => return SettingResult::bad(key, raw, format!("{opt_key} option unavailable")),
             };
             if let Some(reason) = store::opt_lock(s, o) {
                 return SettingResult::bad(key, raw, lock_error(reason, def));
             }
             if opt_pick_index(s, o, Some(&tok)).is_ok() {
-                match apply_opt_setting(s, def, "hdr_game_nits", Some(&tok), persist) {
+                match apply_opt_setting(s, def, opt_key, Some(&tok), persist) {
                     Ok((ApplyStatus::Start, eff)) => SettingResult::start(key, raw, eff),
                     Ok((status, eff)) => SettingResult::ok(key, raw, status, eff.or(Some(tok))),
                     Err(err) => SettingResult::bad(key, raw, err),
@@ -2055,31 +2062,13 @@ fn apply_live_or_reset_setting(
                 if persist
                     && let Some(lmb_path) = lmb_config::active_path()
                     && let Err(err) = lmb_config::update_atomic(&lmb_path, |doc| {
-                        doc.set("display", "hdr_paper_white", lmb_config::LmbValue::Int(n));
+                        doc.set("display", toml_key, lmb_config::LmbValue::Int(n));
                     })
                 {
-                    return SettingResult::bad(key, raw, format!("failed to persist hdr_paper_white: {err}"));
+                    return SettingResult::bad(key, raw, format!("failed to persist {toml_key}: {err}"));
                 }
                 SettingResult::ok(key, raw, ApplyStatus::Now, Some(tok))
             }
-        }
-        CoreId::HdrBrightness => {
-            if let Err(err) = check_ui_lock(s, UiSettingId::HdrBrightness, def) {
-                return SettingResult::bad(key, raw, err);
-            }
-            let Some(idx) = overlay::brightness_index(&lower) else {
-                return SettingResult::bad(key, raw, format!("invalid hdr_brightness: {raw:?}"));
-            };
-            let kept = overlay::HDR_BRIGHTNESS_STEPS[idx];
-            let parsed: f32 = match kept.parse() {
-                Ok(v) => v,
-                Err(_) => return SettingResult::bad(key, raw, format!("invalid hdr_brightness: {raw:?}")),
-            };
-            larp_gpu::tonemap::set_brightness(parsed);
-            if let Err(err) = apply_kept_cache_and_persist(s, "hdr_brightness", kept, persist) {
-                return SettingResult::bad(key, raw, err);
-            }
-            SettingResult::ok(key, raw, ApplyStatus::Now, Some(format_clean_float(f64::from(parsed))))
         }
         CoreId::KbmEnabled => {
             if let Err(err) = check_ui_lock(s, UiSettingId::KbmEnabled, def) {
@@ -2552,9 +2541,9 @@ bad_line_without_equals
         let reset_count = REGISTRY.iter().filter(|d| d.when == CoreWhen::FrameReset).count();
         let restart_count = REGISTRY.iter().filter(|d| d.when == CoreWhen::Restart).count();
         assert_eq!(REGISTRY.len(), 107);
-        assert_eq!(live_count, 36);
+        assert_eq!(live_count, 37);
         assert_eq!(reset_count, 10);
-        assert_eq!(restart_count, 61);
+        assert_eq!(restart_count, 60);
 
         for def in REGISTRY {
             let full = format!("{}.{}", def.section, def.key);
@@ -2864,7 +2853,8 @@ bad_line_without_equals
             graphics.depth_of_field = off
             graphics.rain_fix = off
             display.vsync = on
-            display.hdr_brightness = 1.25
+            display.hdr_peak_auto = off
+            display.hdr_ui_nits = 250
             ui.perf_overlay = medium
             ui.panel_corner = bottom-left
             ui.shader_toast = off

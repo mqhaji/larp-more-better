@@ -854,10 +854,10 @@ fn dlc_dualsense_vodka_and_hdr_steps() -> Result<()> {
     })?;
     show(&mut a, "hdr_peak_nits")?;
     assert!(parts(&a, row_id("hdr_peak_nits")).contains(&Part::SliderTrack));
-    show(&mut a, "hdr_brightness")?;
-    assert_eq!(a.value_label(key("hdr_brightness")), "1.00×");
-    a.activate(row_id("hdr_brightness"), 1, None)?;
-    assert_eq!(a.value_label(key("hdr_brightness")), "1.05×");
+    show(&mut a, "hdr_ui_nits")?;
+    assert_eq!(a.value_label(key("hdr_ui_nits")), "203 nits");
+    a.activate(row_id("hdr_ui_nits"), 1, None)?;
+    assert_eq!(a.value_label(key("hdr_ui_nits")), "204 nits");
     Ok(())
 }
 
@@ -1996,37 +1996,42 @@ fn gui_update_apply_downloads_verifies_sha256_and_preserves_user_files() -> Resu
 }
 
 #[test]
-fn hdr_defaults_display_auto_edid_and_vanilla_without_clamping_zero() -> Result<()> {
+fn hdr_defaults_photopic_auto_peak_and_203_nits() -> Result<()> {
     let d = tempfile::tempdir()?;
     let mut a = app(d.path())?;
-    assert_eq!(a.cfg.display.hdr_tonemap, "vanilla");
-    assert_eq!(a.cfg.display.hdr_peak_nits, 0);
+    assert_eq!(a.cfg.display.hdr_tonemap, "photopic_drt");
+    assert!(a.cfg.display.hdr_peak_auto);
+    assert_eq!(a.cfg.display.hdr_peak_nits, 1000);
     assert_eq!(a.cfg.display.hdr_paper_white, 203);
-    assert_eq!(a.value_label(key("hdr_peak_nits")), "Auto (EDID)");
-    assert_eq!(a.value_label(key("hdr_tonemap")), "Vanilla (Game)");
+    assert_eq!(a.cfg.display.hdr_ui_nits, 203);
+    assert_eq!(a.value_label(key("hdr_peak_nits")), "1000 nits");
+    assert_eq!(a.value_label(key("hdr_tonemap")), "PhotopicDRT");
     assert_eq!(a.value_label(key("hdr_paper_white")), "203 nits");
+    assert_eq!(a.value_label(key("hdr_ui_nits")), "203 nits");
 
     // Legacy "game" value also renders cleanly as Vanilla (Game).
     a.cfg.display.hdr_tonemap = "game".into();
     assert_eq!(a.value_label(key("hdr_tonemap")), "Vanilla (Game)");
 
-    // Enable HDR, step peak up to 100 and back down to 0, save, and verify 0 persists unclamped.
-    a.cfg.display.hdr_tonemap = "vanilla".into();
+    // Enable HDR, step peak up to 1001 and back down to 1000, save, and verify round-trip.
+    a.cfg.display.hdr_tonemap = "photopic_drt".into();
     a.goto(Page::Display);
     show(&mut a, "hdr")?;
     click(&mut a, row_id("hdr"))?;
     show(&mut a, "hdr_peak_nits")?;
     a.activate(row_id("hdr_peak_nits"), 1, None)?;
-    assert_eq!(a.cfg.display.hdr_peak_nits, 1);
-    assert_eq!(a.value_label(key("hdr_peak_nits")), "1 nits");
+    assert_eq!(a.cfg.display.hdr_peak_nits, 1001);
+    assert_eq!(a.value_label(key("hdr_peak_nits")), "1001 nits");
     a.activate(row_id("hdr_peak_nits"), -1, None)?;
-    assert_eq!(a.cfg.display.hdr_peak_nits, 0);
-    assert_eq!(a.value_label(key("hdr_peak_nits")), "Auto (EDID)");
+    assert_eq!(a.cfg.display.hdr_peak_nits, 1000);
+    assert_eq!(a.value_label(key("hdr_peak_nits")), "1000 nits");
     a.flush()?;
     let disk = saved(&a)?;
-    assert_eq!(disk.display.hdr_peak_nits, 0);
-    assert_eq!(disk.display.hdr_tonemap, "vanilla");
+    assert_eq!(disk.display.hdr_peak_nits, 1000);
+    assert!(disk.display.hdr_peak_auto);
+    assert_eq!(disk.display.hdr_tonemap, "photopic_drt");
     assert_eq!(disk.display.hdr_paper_white, 203);
+    assert_eq!(disk.display.hdr_ui_nits, 203);
     Ok(())
 }
 

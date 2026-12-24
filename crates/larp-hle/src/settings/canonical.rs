@@ -266,7 +266,7 @@ fn engine_game_value(key: &str, value: &core::LmbValue) -> Option<LmbValue> {
     let text = value.scalar_text()?.trim().to_ascii_lowercase();
     match (key, text.as_str()) {
         (_, "default") => None,
-        ("hdr_tonemap", "vanilla") => Some(LmbValue::Str("game".to_owned())),
+        ("hdr_tonemap", "game" | "off") => Some(LmbValue::Str("vanilla".to_owned())),
         ("upscaler_sharpening", text) if text.parse::<f64>().is_ok_and(|v| v == 0.0) => Some(LmbValue::Str("off".to_owned())),
         _ => to_engine(value),
     }
@@ -315,7 +315,7 @@ jump = { key = "space", hold = false }
         assert_eq!(get(GRAPHICS, "reflex").as_deref(), Some("boost"));
         assert_eq!(view.get_bool(GRAPHICS, "tree_tessellation_enabled"), Some(true));
         assert_eq!(view.get_bool(GAME, "motion_blur"), Some(false));
-        assert_eq!(get(GAME, "hdr_tonemap").as_deref(), Some("game"));
+        assert_eq!(get(GAME, "hdr_tonemap").as_deref(), Some("vanilla"));
         assert_eq!(view.get_f64(GAME, "upscaler_sharpening"), Some(0.5));
         assert_eq!(get(GAME, "tree_quality").as_deref(), Some("high"));
         for canonical in ["fg_backend", "fg_multiplier", "latency_mode"] {

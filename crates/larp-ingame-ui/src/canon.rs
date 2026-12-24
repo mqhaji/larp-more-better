@@ -1,5 +1,9 @@
 use crate::settings::{Canon, SettingId};
 
+const HDR_PEAK_CANON: Canon = Canon { section: "display", key: "hdr_peak_nits", tokens: SettingId::HdrPeak.spec().options };
+const HDR_PAPER_WHITE_CANON: Canon = Canon { section: "display", key: "hdr_paper_white", tokens: SettingId::HdrPaperWhite.spec().options };
+const HDR_UI_NITS_CANON: Canon = Canon { section: "display", key: "hdr_ui_nits", tokens: SettingId::HdrUiNits.spec().options };
+
 pub(crate) const fn of(id: SettingId) -> Option<&'static Canon> {
     match id {
         SettingId::Upscaler => Some(&Canon { section: "graphics", key: "upscaler", tokens: &["dlss", "fsr", "xess", "off", "dlss", "dittosr"] }),
@@ -12,7 +16,7 @@ pub(crate) const fn of(id: SettingId) -> Option<&'static Canon> {
         SettingId::RtQuality => Some(&Canon { section: "graphics", key: "rt_ultra", tokens: &["off", "crisp", "max", "auto", "raw", "rr"] }),
         SettingId::Refresh => Some(&Canon { section: "display", key: "frame_rate", tokens: &["0", "30", "40", "60", "120", "240"] }),
         SettingId::Hdr => Some(&Canon { section: "display", key: "hdr", tokens: &["off", "on"] }),
-        SettingId::HdrPeak => Some(&Canon { section: "display", key: "hdr_peak_nits", tokens: &["400", "500", "600", "700", "800", "900", "1000", "1100", "1200", "1300", "1400", "1500", "1600", "1700", "1800", "1900", "2000", "2100", "2200", "2300", "2400", "2500", "2600", "2700", "2800", "2900", "3000", "3100", "3200", "3300", "3400", "3500", "3600", "3700", "3800", "3900", "4000", "4100", "4200", "4300", "4400", "4500", "4600", "4700", "4800", "4900", "5000", "5100", "5200", "5300", "5400", "5500", "5600", "5700", "5800", "5900", "6000", "6100", "6200", "6300", "6400", "6500", "6600", "6700", "6800", "6900", "7000", "7100", "7200", "7300", "7400", "7500", "7600", "7700", "7800", "7900", "8000", "8100", "8200", "8300", "8400", "8500", "8600", "8700", "8800", "8900", "9000", "9100", "9200", "9300", "9400", "9500", "9600", "9700", "9800", "9900", "10000", "0"] }),
+        SettingId::HdrPeak => Some(&HDR_PEAK_CANON),
         SettingId::Sharpening => Some(&Canon { section: "graphics", key: "sharpening", tokens: &["0", "0.1", "0.2", "0.3", "0.4", "0.5", "0.6", "0.7", "0.8", "0.9", "1"] }),
         SettingId::TextureDetail => Some(&Canon { section: "graphics", key: "texture_detail", tokens: &["full", "1 level down", "2 levels down"] }),
         SettingId::MotionBlur => Some(&Canon { section: "graphics", key: "motion_blur", tokens: &["off", "on", "on", "on", "on", "on", "on"] }),
@@ -23,7 +27,8 @@ pub(crate) const fn of(id: SettingId) -> Option<&'static Canon> {
         SettingId::PadChord => Some(&Canon { section: "ui", key: "pad_chord", tokens: &["off", "on"] }),
         SettingId::FrameWarp => Some(&Canon { section: "graphics", key: "latency_mode", tokens: &["reflex", "frame_warp"] }),
         SettingId::DlssNr => Some(&Canon { section: "graphics", key: "dlss_nr", tokens: &["off", "on"] }),
-        SettingId::HdrPaperWhite => Some(&Canon { section: "display", key: "hdr_paper_white", tokens: &["80", "100", "120", "150", "180", "200", "203", "220", "250", "300", "350", "400", "450", "500"] }),
+        SettingId::HdrPaperWhite => Some(&HDR_PAPER_WHITE_CANON),
+        SettingId::HdrUiNits => Some(&HDR_UI_NITS_CANON),
         SettingId::KbmEnabled => Some(&Canon { section: "controls", key: "kbm_enabled", tokens: &["off", "on"] }),
         SettingId::KeyboardDriving => Some(&Canon { section: "controls", key: "keyboard_driving", tokens: &["off", "on"] }),
         SettingId::HeatHaze => Some(&Canon { section: "graphics", key: "heatwave", tokens: &["off", "on"] }),
@@ -37,7 +42,6 @@ pub(crate) const fn of(id: SettingId) -> Option<&'static Canon> {
         SettingId::TouchpadMap => Some(&Canon { section: "controls", key: "ds_touchpad_map", tokens: &["off", "on"] }),
         SettingId::PadFirstPerson => Some(&Canon { section: "controls", key: "pad_first_person", tokens: &["off", "square_dpad_down", "stick_clicks", "steam_grip"] }),
         SettingId::WindowMode => Some(&Canon { section: "display", key: "window_mode", tokens: &["borderless", "fullscreen", "windowed"] }),
-        SettingId::HdrBrightness => Some(&Canon { section: "display", key: "hdr_brightness", tokens: &["0.5", "0.55", "0.6", "0.65", "0.7", "0.75", "0.8", "0.85", "0.9", "0.95", "1", "1.05", "1.1", "1.15", "1.2", "1.25", "1.3", "1.35", "1.4", "1.45", "1.5", "1.55", "1.6", "1.65", "1.7", "1.75", "1.8", "1.85", "1.9", "1.95", "2", "0.25", "2.5", "3", "4"] }),
         SettingId::SharpenMode => Some(&Canon { section: "graphics", key: "sharpen_mode", tokens: &["nis", "cas"] }),
         SettingId::DsTriggers => Some(&Canon { section: "controls", key: "ds_triggers", tokens: &["off", "on"] }),
         SettingId::DsHaptics => Some(&Canon { section: "controls", key: "ds_haptics", tokens: &["off", "on"] }),
@@ -76,8 +80,8 @@ pub(crate) const fn of(id: SettingId) -> Option<&'static Canon> {
         SettingId::NoTearing => Some(&Canon { section: "display", key: "no_tearing", tokens: &["off", "on"] }),
         SettingId::SyncInterval => Some(&Canon { section: "display", key: "sync_interval", tokens: &["0", "1", "2", "3", "4"] }),
         SettingId::BackgroundFps => Some(&Canon { section: "display", key: "background_fps", tokens: &["0", "10", "15", "20", "30", "40", "45", "60", "90", "120", "144", "165", "240"] }),
-        SettingId::HdrAuto => Some(&Canon { section: "display", key: "hdr_auto", tokens: &["off", "on"] }),
-        SettingId::HdrTonemap => Some(&Canon { section: "display", key: "hdr_tonemap", tokens: &["vanilla", "off", "vanilla_plus", "photopic_drt", "psychov", "sdr"] }),
+        SettingId::HdrPeakAuto => Some(&Canon { section: "display", key: "hdr_peak_auto", tokens: &["off", "on"] }),
+        SettingId::HdrTonemap => Some(&Canon { section: "display", key: "hdr_tonemap", tokens: &["vanilla", "vanilla_plus", "photopic_drt", "psychov", "sdr"] }),
         SettingId::DsHapticsGain => Some(&Canon { section: "controls", key: "ds_haptics_gain", tokens: &["-12", "-11", "-10", "-9", "-8", "-7", "-6", "-5", "-4", "-3", "-2", "-1", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"] }),
         SettingId::DsTriggerStrength => Some(&Canon { section: "controls", key: "ds_trigger_strength", tokens: &["0", "5", "10", "15", "20", "25", "30", "35", "40", "45", "50", "55", "60", "65", "70", "75", "80", "85", "90", "95", "100"] }),
         SettingId::DsTriggerRumble => Some(&Canon { section: "controls", key: "ds_trigger_rumble", tokens: &["off", "on"] }),

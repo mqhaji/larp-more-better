@@ -3,9 +3,9 @@ use larp_ui::primitives::Stamp;
 use crate::host::GamePauseState;
 
 pub const CHORD_WINDOW_S: f64 = 0.080;
-pub const REPEAT_DELAY_S: f64 = 0.320;
+pub const REPEAT_DELAY_S: f64 = 0.240;
 pub const REPEAT_SLOW_S: f64 = 0.095;
-pub const REPEAT_FAST_S: f64 = 0.045;
+pub const REPEAT_FAST_S: f64 = 0.025;
 pub const REPEAT_RAMP_S: f64 = 1.2;
 pub const STICK_DEADZONE: f32 = 0.30;
 pub const STICK_PRESS: f32 = 0.55;
@@ -500,6 +500,11 @@ impl InputController {
 
     pub fn repeating(&self) -> bool {
         self.repeat.is_some()
+    }
+
+    /// Seconds the current repeat direction has been held, if any.
+    pub fn repeat_held_s(&self, t: f64) -> Option<f64> {
+        self.repeat.map(|r| (t - r.t_down).max(0.0))
     }
 
     fn note_device(&mut self, d: Device, out: &mut Actions) {
@@ -1335,7 +1340,7 @@ mod tests {
     }
 
     #[test]
-    fn hold_to_repeat_accelerates_from_320_ms_through_95_to_45() {
+    fn hold_to_repeat_accelerates_from_240_ms_through_95_to_25() {
         let mut c = InputController::new();
         let (_, a) = c.route(pad(0.0, PadButton::DpadDown, true), OPEN);
         assert_eq!(
@@ -1351,11 +1356,11 @@ mod tests {
                 times.push(t);
             }
         }
-        assert!((times[0] - 0.320).abs() < 0.0015, "{}", times[0]);
+        assert!((times[0] - 0.240).abs() < 0.0015, "{}", times[0]);
         let first_gap = times[1] - times[0];
         assert!((first_gap - 0.095).abs() < 0.0015, "{first_gap}");
         let last_gap = times[times.len() - 1] - times[times.len() - 2];
-        assert!((last_gap - 0.045).abs() < 0.0015, "{last_gap}");
+        assert!((last_gap - 0.025).abs() < 0.0015, "{last_gap}");
         for w in times.windows(3) {
             assert!(w[2] - w[1] <= w[1] - w[0] + 0.0015);
         }

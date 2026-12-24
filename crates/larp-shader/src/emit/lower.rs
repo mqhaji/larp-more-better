@@ -21118,74 +21118,6 @@ impl<'a> Lower<'a> {
         self.as_int(result)
     }
 
-    /// The earlier PQ blit used triangular output dither when the native dither was disabled.
-    fn pq_dither(&mut self) -> Option<(V, V, [V; 2])> {
-        let site = self.hdr_sites.blit?;
-        let native = self.i32_of(site.dither_flag?).ok()?;
-        let mode = self.i32_of(site.mode).ok()?;
-        let id = self.s.inputs.iter().position(|e| e.kind == 3 && e.cols >= 2)?;
-        let mut position = [self.s.m.i32(0); 2];
-        for (col, value) in position.iter_mut().enumerate() {
-            let (Val::I32(input) | Val::Bit(input)) = self.load_any_input(id, col as u8) else { return None };
-            let input = if self.s.m.type_of(input) == self.s.t.f32 { input } else { self.as_float(input) };
-            *value = self.s.m.cast(self.cur, Cast::FpToUi, input, self.s.t.i32);
-        }
-        let c = self.cur;
-        let h = self.s.layer_constants_handle();
-        let row = self.s.m.i32(6);
-        let v = self.s.op(c, "cbufferLoadLegacy.i32", Attr::ReadOnly, self.s.t.cbuf_ret, 59, &[h, row]);
-        let strength = self.s.m.extract(c, v, 0);
-        let strength = self.as_float(strength);
-        let zero_f = self.s.m.f32(0);
-        let positive = self.s.m.cmp(c, pred::OGT, strength, zero_f);
-        let zero = self.s.m.i32(0);
-        let native_off = self.s.m.cmp(c, pred::EQ, native, zero);
-        let pq = self.s.m.i32(3);
-        let pq = self.s.m.cmp(c, pred::EQ, mode, pq);
-        let enabled = self.s.m.bin(c, Bin::And, positive, native_off);
-        let enabled = self.s.m.bin(c, Bin::And, enabled, pq);
-        let step = self.s.m.f32((1.0f32 / 1023.0).to_bits());
-        let step = self.s.m.bin(c, Bin::Mul, strength, step);
-        Some((enabled, step, position))
-    }
-
-    fn pq_dither_channel(&mut self, src: V, col: u8, (enabled, step, [x, y]): (V, V, [V; 2])) -> V {
-        let c = self.cur;
-        let int = |me: &mut Self, op, a, k| {
-            let k = me.s.m.i32(k);
-            me.s.m.bin(c, op, a, k)
-        };
-        let x = int(self, Bin::Mul, x, 1973);
-        let y = int(self, Bin::Mul, y, 9277);
-        let seed = self.s.m.bin(c, Bin::Add, x, y);
-        let hash = |me: &mut Self, channel: u8| {
-            let v = int(me, Bin::Add, seed, u32::from(channel) * 26699);
-            let v = int(me, Bin::Mul, v, 747796405);
-            let v = int(me, Bin::Add, v, 2891336453);
-            let shift = int(me, Bin::LShr, v, 28);
-            let shift = int(me, Bin::Add, shift, 4);
-            let shifted = me.s.m.bin(c, Bin::LShr, v, shift);
-            let v = me.s.m.bin(c, Bin::Xor, shifted, v);
-            let v = int(me, Bin::Mul, v, 277803737);
-            let shifted = int(me, Bin::LShr, v, 22);
-            let v = me.s.m.bin(c, Bin::Xor, shifted, v);
-            let f = me.s.m.cast(c, Cast::UiToFp, v, me.s.t.f32);
-            let inv = me.s.m.f32((1.0f32 / 4294967296.0).to_bits());
-            me.s.m.bin(c, Bin::Mul, f, inv)
-        };
-        let a = hash(self, col);
-        let b = hash(self, col + 3);
-        let sum = self.s.m.bin(c, Bin::Add, a, b);
-        let one = self.s.m.f32(1.0f32.to_bits());
-        let noise = self.s.m.bin(c, Bin::Sub, sum, one);
-        let noise = self.s.m.bin(c, Bin::Mul, noise, step);
-        let value = self.as_float(src);
-        let sum = self.s.m.bin(c, Bin::Add, value, noise);
-        let sum = self.s.op(c, "unary.f32", Attr::ReadNone, self.s.t.f32, 7, &[sum]);
-        let out = self.s.m.select(c, enabled, sum, value);
-        self.as_int(out)
-    }
-
     /// CS_TemporalResolve2_Water. Adapted from upstream community
     /// shader-translator contributors (GPL-3.0-or-later). A miss
     /// leaves its radiance texel unwritten in aliased memory. Use the same mip
@@ -22228,7 +22160,6 @@ impl<'a> Lower<'a> {
             (true, false) => ("storeVertexOutput", 171),
             (true, true) => ("storePrimitiveOutput", 172),
         };
-        let pq_dither = if e.target == Target::Color(0) { self.pq_dither() } else { None };
         let export_rgb = if e.target == Target::Color(0)
             && self
                 .hdr_sites
@@ -22397,9 +22328,6 @@ impl<'a> Lower<'a> {
                 }
                 x = self.pack_output_halves(halves);
                 col /= 2;
-            }
-            if let Some(dither) = pq_dither.filter(|_| col < 3 && half.is_none()) {
-                x = self.pq_dither_channel(x, col, dither);
             }
             let native_16bit = elements(self, primitive)[id].is_16bit();
             if let Some(high) = half.filter(|_| !packed) {

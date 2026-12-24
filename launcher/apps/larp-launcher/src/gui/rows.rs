@@ -303,15 +303,9 @@ impl Row {
             return match (self.key, raw, unit) {
                 ("first_person_fov", "0", _) => "Default".into(),
                 ("frame_rate", "0", _) => "Uncapped".into(),
-                ("hdr_peak_nits", "0", _) => "Auto (EDID)".into(),
                 (_, _, "") => raw.into(),
                 _ => format!("{raw} {unit}"),
             };
-        }
-        if self.key == "hdr_brightness"
-            && let Ok(value) = raw.parse::<f64>()
-        {
-            return format!("{value:.2}×");
         }
         if self.key == "fg_backend"
             && let Some(backend) = FgBackend::from_token(raw)

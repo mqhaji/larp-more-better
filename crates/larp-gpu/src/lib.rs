@@ -120,7 +120,6 @@ mod hags;
 pub use hags::scheduling_requested as hags_scheduling_requested;
 mod halves;
 pub mod hdr;
-pub mod hdrauto;
 mod burst_diff;
 mod mini_pix;
 mod runtime_truth;

@@ -138,15 +138,13 @@ pub struct DisplayConfig {
     #[serde(default)]
     pub sync_interval: u32,
     pub hdr: bool,
-    pub hdr_auto: bool,
+    #[serde(default = "default_true")]
+    pub hdr_peak_auto: bool,
     pub hdr_tonemap: String,
     pub hdr_peak_nits: u32,
     pub hdr_paper_white: u32,
-    #[serde(default = "default_hdr_brightness")]
-    pub hdr_brightness: f32,
-    /// Distinguishes an explicit 1.0 from the inherited runtime default.
-    #[serde(default)]
-    hdr_brightness_default_explicit: bool,
+    #[serde(default = "default_hdr_nits")]
+    pub hdr_ui_nits: u32,
     pub background_fps: u32,
     pub stretch: bool,
 }
@@ -164,36 +162,19 @@ impl Default for DisplayConfig {
             no_tearing: false,
             sync_interval: 0,
             hdr: false,
-            hdr_auto: true,
-            hdr_tonemap: "vanilla".into(),
-            hdr_peak_nits: 0,
-            hdr_paper_white: 203,
-            hdr_brightness: default_hdr_brightness(),
-            hdr_brightness_default_explicit: false,
+            hdr_peak_auto: true,
+            hdr_tonemap: "photopic_drt".into(),
+            hdr_peak_nits: 1000,
+            hdr_paper_white: default_hdr_nits(),
+            hdr_ui_nits: default_hdr_nits(),
             background_fps: 30,
             stretch: false,
         }
     }
 }
 
-fn default_hdr_brightness() -> f32 {
-    1.0
-}
-
-impl DisplayConfig {
-    pub fn set_hdr_brightness(&mut self, value: f32) {
-        if !value.is_nan() {
-            self.hdr_brightness = value.clamp(0.25, 4.0);
-            self.hdr_brightness_default_explicit = self.hdr_brightness == default_hdr_brightness();
-        }
-    }
-
-    pub fn hdr_brightness_override(&self) -> Option<f32> {
-        let value = self.hdr_brightness.clamp(0.25, 4.0);
-        (value.is_finite()
-            && (value != default_hdr_brightness() || self.hdr_brightness_default_explicit))
-            .then_some(value)
-    }
+fn default_hdr_nits() -> u32 {
+    203
 }
 
 fn default_sharpen_mode() -> String {
@@ -731,13 +712,11 @@ impl LmbConfig {
             write_u32(out, "sync_interval", copy.display.sync_interval.min(4));
         }
         write_bool(out, "hdr", copy.display.hdr);
-        write_bool(out, "hdr_auto", copy.display.hdr_auto);
+        write_bool(out, "hdr_peak_auto", copy.display.hdr_peak_auto);
         write_str(out, "hdr_tonemap", &copy.display.hdr_tonemap);
         write_u32(out, "hdr_peak_nits", copy.display.hdr_peak_nits);
         write_u32(out, "hdr_paper_white", copy.display.hdr_paper_white);
-        if let Some(value) = copy.display.hdr_brightness_override() {
-            out.value("hdr_brightness", TomlValue::Float(f64::from(value)), false);
-        }
+        write_u32(out, "hdr_ui_nits", copy.display.hdr_ui_nits);
         write_u32(out, "background_fps", copy.display.background_fps);
         write_bool(out, "stretch", copy.display.stretch);
         write_extras(out, copy.extra_keys.get("display"));
@@ -1493,14 +1472,15 @@ impl LmbConfig {
                         self.display.hdr = b;
                     }
                 }
-                "hdr_auto" => {
+                "hdr_auto" | "hdr_brightness" | "hdr_dither" => {}
+                "hdr_peak_auto" => {
                     if let Some(b) = as_bool(&val) {
-                        self.display.hdr_auto = b;
+                        self.display.hdr_peak_auto = b;
                     }
                 }
                 "hdr_tonemap" => {
                     self.display.hdr_tonemap = match as_string(&val).to_ascii_lowercase().as_str() {
-                        "game" => "vanilla".into(),
+                        "game" | "off" => "vanilla".into(),
                         "vanilla+" | "vanillaplus" => "vanilla_plus".into(),
                         "photopicdrt" | "photopic" => "photopic_drt".into(),
                         "psychov-37" | "psychov37" => "psychov".into(),
@@ -1509,17 +1489,21 @@ impl LmbConfig {
                 }
                 "hdr_peak_nits" => {
                     if let Some(n) = as_u32(&val) {
-                        self.display.hdr_peak_nits = n;
+                        if n == 0 {
+                            self.display.hdr_peak_auto = true;
+                        } else {
+                            self.display.hdr_peak_nits = n.clamp(48, 10_000);
+                        }
                     }
                 }
                 "hdr_paper_white" => {
                     if let Some(n) = as_u32(&val) {
-                        self.display.hdr_paper_white = n;
+                        self.display.hdr_paper_white = n.clamp(48, 500);
                     }
                 }
-                "hdr_brightness" => {
-                    if let Some(value) = as_f32(&val) {
-                        self.display.set_hdr_brightness(value);
+                "hdr_ui_nits" => {
+                    if let Some(n) = as_u32(&val) {
+                        self.display.hdr_ui_nits = n.clamp(48, 500);
                     }
                 }
                 "background_fps" => {
@@ -3080,30 +3064,22 @@ my_list = [\"a\", \"b\"]\n";
     #[test]
     fn rc1_display_and_graphics_round_trip() -> Result<()> {
         let default = LmbConfig::parse("[display]\n[graphics]\n[controls]")?;
-        assert_eq!(default.display.hdr_brightness, 1.0);
-        assert_eq!(default.display.hdr_brightness_override(), None);
-        assert!(!default.serialize().contains("hdr_brightness"));
+        assert!(default.display.hdr_peak_auto);
+        assert_eq!(default.display.hdr_ui_nits, 203);
         assert_eq!(default.graphics.sharpen_mode, "cas");
         assert_eq!(default.controls.pad_first_person, "off");
 
-        for (input, expected) in [
-            ("0.1", 0.25),
-            ("1", 1.0),
-            ("1.234567", 1.234567),
-            ("9", 4.0),
-        ] {
-            let cfg = LmbConfig::parse(&format!(
-                "[display]\nhdr_brightness = {input}\n[graphics]\nsharpen_mode = 'CAS'\n[controls]\npad_first_person = 'stick_clicks'"
-            ))?;
-            assert_eq!(cfg.display.hdr_brightness, expected);
-            assert_eq!(cfg.display.hdr_brightness_override(), Some(expected));
-            assert_eq!(cfg.graphics.sharpen_mode, "cas");
-            assert_eq!(cfg.controls.pad_first_person, "stick_clicks");
-            assert_eq!(LmbConfig::parse(&cfg.serialize())?, cfg);
-        }
+        let cfg = LmbConfig::parse(
+            "[display]\nhdr_peak_auto = false\nhdr_ui_nits = 180\n[graphics]\nsharpen_mode = 'CAS'\n[controls]\npad_first_person = 'stick_clicks'",
+        )?;
+        assert!(!cfg.display.hdr_peak_auto);
+        assert_eq!(cfg.display.hdr_ui_nits, 180);
+        assert_eq!(cfg.graphics.sharpen_mode, "cas");
+        assert_eq!(cfg.controls.pad_first_person, "stick_clicks");
+        assert_eq!(LmbConfig::parse(&cfg.serialize())?, cfg);
 
         let invalid = LmbConfig::parse(
-            "[display]\nhdr_brightness = 'NaN'\n[graphics]\nsharpen_mode = 'unknown'\n[controls]\npad_first_person = ''",
+            "[display]\nhdr_brightness = 'NaN'\nhdr_auto = true\nhdr_dither = 1.0\n[graphics]\nsharpen_mode = 'unknown'\n[controls]\npad_first_person = ''",
         )?;
         assert_eq!(invalid, default);
         Ok(())
@@ -3497,21 +3473,27 @@ future_ach_flag = "keep"
     }
 
     #[test]
-    fn hdr_defaults_match_engine_vanilla_edid_peak_and_203_paper_white() -> Result<()> {
+    fn hdr_defaults_match_engine_photopic_auto_peak_and_203_nits() -> Result<()> {
         let def = LmbConfig::default();
-        assert_eq!(def.display.hdr_tonemap, "vanilla");
-        assert_eq!(def.display.hdr_peak_nits, 0);
+        assert_eq!(def.display.hdr_tonemap, "photopic_drt");
+        assert!(def.display.hdr_peak_auto);
+        assert_eq!(def.display.hdr_peak_nits, 1000);
         assert_eq!(def.display.hdr_paper_white, 203);
+        assert_eq!(def.display.hdr_ui_nits, 203);
 
         let serialized = def.serialize();
-        assert!(serialized.contains(r#"hdr_tonemap = "vanilla""#));
-        assert!(serialized.contains("hdr_peak_nits = 0"));
+        assert!(serialized.contains(r#"hdr_tonemap = "photopic_drt""#));
+        assert!(serialized.contains("hdr_peak_auto = true"));
+        assert!(serialized.contains("hdr_peak_nits = 1000"));
         assert!(serialized.contains("hdr_paper_white = 203"));
+        assert!(serialized.contains("hdr_ui_nits = 203"));
 
         let parsed = LmbConfig::parse(&serialized)?;
-        assert_eq!(parsed.display.hdr_tonemap, "vanilla");
-        assert_eq!(parsed.display.hdr_peak_nits, 0);
+        assert_eq!(parsed.display.hdr_tonemap, "photopic_drt");
+        assert!(parsed.display.hdr_peak_auto);
+        assert_eq!(parsed.display.hdr_peak_nits, 1000);
         assert_eq!(parsed.display.hdr_paper_white, 203);
+        assert_eq!(parsed.display.hdr_ui_nits, 203);
         assert_eq!(parsed, def);
         Ok(())
     }

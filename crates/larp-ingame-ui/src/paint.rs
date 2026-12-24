@@ -848,15 +848,35 @@ fn slider(
     color: Rgba,
 ) -> (Rect, f32) {
     let s = &v.settings;
-    let label = value_label(v, id);
+    let formatted: Line<32>;
+    let label = if id == SettingId::HdrPeak && s.known(SettingId::HdrPeakAuto) == Some(value::ON) {
+        let edid = if v.display.peak_nits > 0 { v.display.peak_nits } else { 1000 };
+        formatted = Line::format(format_args!("{edid} nits"));
+        formatted.as_str()
+    } else if matches!(id, SettingId::HdrPeak | SettingId::HdrPaperWhite | SettingId::HdrUiNits) {
+        formatted = Line::format(format_args!("{} nits", value_label(v, id)));
+        formatted.as_str()
+    } else {
+        value_label(v, id)
+    };
     let tw = p.measure(label, ty::LABEL, true);
     let value_x = right - tw.max(84.0);
     p.text(label, value_x, cy + 6.0, ty::LABEL, color, true);
     let w = 150.0;
     let x = value_x - 18.0 - w;
     let steps = id.spec().options.len().saturating_sub(1).max(1) as f32;
-    let f = s.get(id) as f32 / steps;
-    let d = id.spec().default as f32 / steps;
+    let shown_idx = if id == SettingId::HdrPeak && s.known(SettingId::HdrPeakAuto) == Some(value::ON) {
+        crate::settings::peak_nits_to_index(f32::from(v.display.peak_nits))
+    } else {
+        s.get(id)
+    };
+    let default_idx = if id == SettingId::HdrPeak {
+        crate::settings::peak_nits_to_index(f32::from(v.display.peak_nits))
+    } else {
+        id.spec().default
+    };
+    let f = shown_idx as f32 / steps;
+    let d = default_idx as f32 / steps;
     p.rect(
         Rect::new(x, cy - 3.0, w, 6.0),
         vd::SURFACE_HOVER,

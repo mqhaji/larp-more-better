@@ -1168,7 +1168,7 @@ fn format_value(val: &LmbValue) -> String {
 /// Canonical `(section, key)` where a `larp-game::settings::SETTINGS` key lives in `lmb.toml`.
 pub fn game_setting_location<'a>(key: &'a str) -> (&'static str, &'a str) {
     match key {
-        "resolution" | "frame_rate" | "hdr_peak_nits" => ("display", key),
+        "resolution" | "frame_rate" | "hdr_peak_nits" | "hdr_ui_nits" => ("display", key),
         "hdr_game_nits" => ("display", "hdr_paper_white"),
         "first_person" | "first_person_fov" => ("controls", key),
         "upscaler"
@@ -1192,6 +1192,7 @@ pub const CANONICAL_GAME_KEYS: &[(&str, &str, &str)] = &[
     ("display", "frame_rate", "frame_rate"),
     ("display", "hdr_peak_nits", "hdr_peak_nits"),
     ("display", "hdr_paper_white", "hdr_game_nits"),
+    ("display", "hdr_ui_nits", "hdr_ui_nits"),
     ("controls", "first_person", "first_person"),
     ("controls", "first_person_fov", "first_person_fov"),
     ("graphics", "upscaler", "upscaler"),
@@ -1240,36 +1241,26 @@ pub fn toml_to_engine_game_value(key: &str, val: &LmbValue) -> Option<String> {
         "sync_interval" if val.as_i64() == Some(0) => None,
         "hdr_peak_nits" => {
             if let Some(n) = val.as_i64() {
-                if n <= 0 {
-                    Some("display".to_owned())
-                } else {
-                    Some(n.to_string())
-                }
+                (n >= 48).then(|| n.clamp(48, 10_000).to_string())
             } else {
                 let s = val.as_str()?;
-                let t = s.trim();
-                if t.is_empty() || t == "0" || t.eq_ignore_ascii_case("display") {
-                    Some("display".to_owned())
-                } else {
-                    Some(t.to_owned())
-                }
+                s.trim()
+                    .parse::<i64>()
+                    .ok()
+                    .filter(|&n| n >= 48)
+                    .map(|n| n.clamp(48, 10_000).to_string())
             }
         }
-        "hdr_game_nits" => {
+        "hdr_game_nits" | "hdr_ui_nits" => {
             if let Some(n) = val.as_i64() {
-                if (80..=500).contains(&n) {
-                    Some(n.to_string())
-                } else {
-                    None
-                }
+                (48..=500).contains(&n).then(|| n.to_string())
             } else {
                 let s = val.as_str()?;
-                let t = s.trim();
-                if t.is_empty() || t.eq_ignore_ascii_case("default") {
-                    None
-                } else {
-                    Some(t.to_owned())
-                }
+                s.trim()
+                    .parse::<i64>()
+                    .ok()
+                    .filter(|&n| (48..=500).contains(&n))
+                    .map(|n| n.to_string())
             }
         }
         "upscaler_mode" => {
@@ -1348,21 +1339,19 @@ pub fn engine_game_value_to_toml(key: &str, text: &str) -> Option<LmbValue> {
             }
         }
         "hdr_peak_nits" => {
-            if t.is_empty() || t.eq_ignore_ascii_case("default") || t.eq_ignore_ascii_case("display") {
-                Some(LmbValue::Int(0))
-            } else if let Ok(n) = t.parse::<i64>() {
-                Some(LmbValue::Int(n))
+            if let Ok(n) = t.parse::<i64>() {
+                Some(LmbValue::Int(n.clamp(48, 10_000)))
             } else {
-                Some(LmbValue::Str(t.to_owned()))
+                Some(LmbValue::Int(1000))
             }
         }
-        "hdr_game_nits" => {
+        "hdr_game_nits" | "hdr_ui_nits" => {
             if t.is_empty() || t.eq_ignore_ascii_case("default") {
                 Some(LmbValue::Int(203))
             } else if let Ok(n) = t.parse::<i64>() {
-                Some(LmbValue::Int(n))
+                Some(LmbValue::Int(n.clamp(48, 500)))
             } else {
-                Some(LmbValue::Str(t.to_owned()))
+                Some(LmbValue::Int(203))
             }
         }
         "upscaler" => {
@@ -1529,7 +1518,6 @@ pub(super) fn panel_corner_choice(raw: &str) -> Option<&'static str> {
     }
 }
 
-pub(super) const HDR_BRIGHTNESS_RANGE: (f64, f64) = (0.25, 4.0);
 
 fn parse_sync_interval_setting(value: Option<&LmbValue>) -> Option<u32> {
     match value? {
@@ -1547,11 +1535,6 @@ fn parse_sync_interval_setting(value: Option<&LmbValue>) -> Option<u32> {
 
 fn forced_sync_interval(value: Option<&LmbValue>) -> Option<u32> {
     parse_sync_interval_setting(value).filter(|&refreshes| refreshes > 0)
-}
-
-pub(super) fn hdr_brightness_choice(raw: f64) -> Option<String> {
-    let (min, max) = HDR_BRIGHTNESS_RANGE;
-    (raw.is_finite() && (min..=max).contains(&raw)).then(|| format!("{raw:.2}"))
 }
 
 pub(super) fn sharpen_mode_choice(raw: &str) -> Option<&'static str> {
@@ -1693,8 +1676,8 @@ pub fn read_menu_values(doc: &LmbDocument) -> BTreeMap<String, String> {
             out.insert("display_mode".to_owned(), wm);
         }
     }
-    if let Some(brightness) = doc.get_f64("display", "hdr_brightness").and_then(hdr_brightness_choice) {
-        out.insert("hdr_brightness".to_owned(), brightness);
+    if let Some(peak_auto) = doc.get_bool("display", "hdr_peak_auto") {
+        out.insert("hdr_peak_auto".to_owned(), if peak_auto { "1" } else { "0" }.to_owned());
     }
     if let Some(mode) = doc.get_str("graphics", "sharpen_mode").as_deref().and_then(sharpen_mode_choice) {
         out.insert("sharpen_mode".to_owned(), mode.to_owned());
@@ -1867,9 +1850,9 @@ pub fn set_menu_value(doc: &mut LmbDocument, key: &str, to: Option<&str>) {
             let on = to.and_then(parse_tolerant_bool).unwrap_or(false);
             doc.set("graphics", "frame_warp", LmbValue::Str(if on { "on" } else { "off" }.to_owned()));
         }
-        "hdr_brightness" => {
-            let brightness = to.and_then(|v| v.trim().parse::<f64>().ok()).filter(|v| hdr_brightness_choice(*v).is_some());
-            doc.set("display", "hdr_brightness", LmbValue::Float(brightness.unwrap_or(1.0)));
+        "hdr_peak_auto" => {
+            let on = to.and_then(parse_tolerant_bool).unwrap_or(true);
+            doc.set("display", "hdr_peak_auto", LmbValue::Bool(on));
         }
         "sharpen_mode" => {
             let mode = to.and_then(sharpen_mode_choice).unwrap_or("cas");
@@ -2104,29 +2087,29 @@ pub fn build_startup_plan(doc: &LmbDocument, bench: bool) -> LmbStartupPlan {
     if !bench && hdr_on {
         push("LARP_HDR", "1".to_owned());
     }
-    if let Some(hdr_auto) = doc.get_bool("display", "hdr_auto") {
-        push("LARP_HDR_AUTO", if hdr_auto { "1" } else { "0" }.to_owned());
-    }
     if let Some(tm) = doc.get_str("display", "hdr_tonemap") {
         let t = tm.trim().to_ascii_lowercase();
         if !t.is_empty() {
             push("LARP_HDR_TONEMAP", t);
         }
     }
+    if let Some(peak_auto) = doc.get_bool("display", "hdr_peak_auto") {
+        push("LARP_HDR_PEAK_AUTO", if peak_auto { "1" } else { "0" }.to_owned());
+    }
     if let Some(pw) = doc.get_i64("display", "hdr_paper_white") {
-        if (80..=500).contains(&pw) {
-            push("LARP_HDR_PAPER_WHITE", pw.to_string());
+        if (48..=500).contains(&pw) {
             push("LARP_HDR_GAME_NITS", pw.to_string());
         }
     }
-    if let Some(peak) = doc.get_i64("display", "hdr_peak_nits") {
-        if peak > 0 {
-            push("LARP_HDR_MAX_NITS", peak.to_string());
-            push("LARP_HDR_PEAK_NITS", peak.to_string());
+    if let Some(ui_nits) = doc.get_i64("display", "hdr_ui_nits") {
+        if (48..=500).contains(&ui_nits) {
+            push("LARP_HDR_UI_NITS", ui_nits.to_string());
         }
     }
-    if let Some(brightness) = doc.get_f64("display", "hdr_brightness").and_then(hdr_brightness_choice) {
-        push("LARP_HDR_BRIGHTNESS", brightness);
+    if let Some(peak) = doc.get_i64("display", "hdr_peak_nits") {
+        if peak >= 48 {
+            push("LARP_HDR_PEAK_NITS", peak.clamp(48, 10_000).to_string());
+        }
     }
     if let Some(bg_fps) = doc.get_i64("display", "background_fps").filter(|fps| *fps >= 0) {
         push(larp_gpu::frame::UNFOCUSED_FPS_VAR, bg_fps.to_string());
@@ -2693,7 +2676,7 @@ mod tests {
     fn native_pc_port_keys_roundtrip_and_reach_startup() {
         let mut doc = LmbDocument::new();
         for (key, value) in [
-            ("hdr_brightness", "1.35"),
+            ("hdr_peak_auto", "0"),
             ("sharpen_mode", "cas"),
             ("ds_haptics", "0"),
             ("ds_triggers", "0"),
@@ -2704,14 +2687,14 @@ mod tests {
         }
         let doc = LmbDocument::parse(&doc.serialize());
         let menu = read_menu_values(&doc);
-        assert_eq!(menu["hdr_brightness"], "1.35");
+        assert_eq!(menu["hdr_peak_auto"], "0");
         assert_eq!(menu["sharpen_mode"], "cas");
         assert_eq!(menu["ds_haptics"], "0");
         assert_eq!(menu["ds_triggers"], "0");
         assert_eq!(menu["display_mode"], "fullscreen");
         let plan = build_startup_plan(&doc, false);
         let vars: BTreeMap<&str, &str> = plan.menu_vars.iter().map(|(k, v)| (*k, v.as_str())).collect();
-        assert_eq!(vars.get("LARP_HDR_BRIGHTNESS"), Some(&"1.35"));
+        assert_eq!(vars.get("LARP_HDR_PEAK_AUTO"), Some(&"0"));
         assert_eq!(vars.get("LARP_SHARPEN_MODE"), Some(&"cas"));
         assert_eq!(vars.get("LARP_DS_HAPTICS"), Some(&"0"));
         assert_eq!(vars.get("LARP_DS_TRIGGERS"), Some(&"0"));
@@ -2721,19 +2704,15 @@ mod tests {
     #[test]
     fn cleared_pc_port_keys_fall_back_to_their_defaults() {
         let mut doc = LmbDocument::new();
-        for key in ["hdr_brightness", "sharpen_mode", "display_mode", "pad_first_person", "ds_haptics"] {
+        for key in ["hdr_peak_auto", "sharpen_mode", "display_mode", "pad_first_person", "ds_haptics"] {
             set_menu_value(&mut doc, key, None);
         }
-        set_menu_value(&mut doc, "hdr_brightness", Some("9.0"));
         let doc = LmbDocument::parse(&doc.serialize());
-        assert_eq!(doc.get_f64("display", "hdr_brightness"), Some(1.0));
+        assert_eq!(doc.get_bool("display", "hdr_peak_auto"), Some(true));
         assert_eq!(doc.get_str("graphics", "sharpen_mode").as_deref(), Some("cas"));
         assert_eq!(doc.get_str("display", "window_mode").as_deref(), Some("borderless"));
         assert_eq!(doc.get_str("controls", "pad_first_person").as_deref(), Some("off"));
         assert_eq!(doc.get_bool("controls", "ds_haptics"), Some(true));
-        for (raw, expected) in [(0.5, Some("0.50")), (4.0, Some("4.00")), (0.2, None), (f64::NAN, None)] {
-            assert_eq!(hdr_brightness_choice(raw).as_deref(), expected);
-        }
         for (raw, expected) in [("NIS", Some("nis")), (" fidelityfx ", Some("cas")), ("xess", None)] {
             assert_eq!(sharpen_mode_choice(raw), expected);
         }
@@ -4010,7 +3989,8 @@ frame_rate = 90
         assert_eq!(set("LARP_SKIP_INTRO").as_deref(), Some("1"));
         assert_eq!(set("LARP_VSYNC").as_deref(), Some("0"));
         assert_eq!(set("LARP_UNFOCUSED_FPS").as_deref(), Some("30"));
-        assert_eq!(set("LARP_HDR_PAPER_WHITE").as_deref(), Some("203"));
+        assert_eq!(set("LARP_HDR_GAME_NITS").as_deref(), Some("203"));
+        assert_eq!(set("LARP_HDR_UI_NITS").as_deref(), Some("203"));
         assert_eq!(set("LARP_SHARPEN_MODE").as_deref(), Some("cas"));
         assert_eq!(set("LARP_LOD_SCALE_DEFAULT").as_deref(), Some("1.00"));
         assert_eq!(set("LARP_DS_TRIGGER_STRENGTH").as_deref(), Some("100"));

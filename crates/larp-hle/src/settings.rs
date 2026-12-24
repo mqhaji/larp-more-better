@@ -806,38 +806,16 @@ pub fn env_value(s: &Setting, text: &str) -> Option<f64> {
             t if t.eq_ignore_ascii_case("off") => Some(0.0),
             t => t.parse::<f64>().ok().filter(|v| (0.0..=1.0).contains(v)),
         },
-        Target::Exposure => match text.trim() {
-            t if t.eq_ignore_ascii_case("off") => Some(0.0),
-            t => t.parse::<f64>().ok().filter(|v| (-2.0..=2.0).contains(v)),
-        },
         Target::TextureBias => match text.trim() {
             t if ["auto", "nvidia", "nyquist", "soft"].iter().any(|curve| t.eq_ignore_ascii_case(curve)) => Some(-1.0),
             t => t.parse::<f64>().ok().filter(|v| v.is_finite() && (0.0..=2.0).contains(v)),
         },
-        Target::HdrTonemap { field: 0 } => {
-            let t = text.trim().to_ascii_lowercase();
-            if t == "off" {
-                Some(-1.0)
-            } else {
-                larp_gpu::tonemap::tone_mapper_of(&t)
-                    .map(f64::from)
-                    .or_else(|| t.parse::<f64>().ok().filter(|v| (-1.0..=4.0).contains(v)))
-            }
-        }
-        Target::HdrTonemap { field: 1 } => match text.trim() {
-            t if t.eq_ignore_ascii_case("display") || t == "0" => Some(0.0),
-            t => t.parse::<f64>().ok().filter(|v| v.is_finite() && (0.0..=10000.0).contains(v)),
-        },
-        Target::HdrTonemap { field: 2 } => text.trim().parse::<f64>().ok().filter(|v| (80.0..=500.0).contains(v)),
-        Target::HdrTonemap { field: 4 } => text.trim().parse::<f64>().ok().filter(|v| v.is_finite() && (0.05..=8.0).contains(v)),
-        Target::HdrTonemap { field: 9 | 10 } => {
-            text.trim().parse::<f64>().ok().filter(|v| v.is_finite() && (0.0..=1.0).contains(v))
-        }
-        Target::HdrTonemap { field: 11 | 14 } => {
-            text.trim().parse::<f64>().ok().filter(|v| v.is_finite() && (0.0..=2.0).contains(v))
-        }
+        Target::HdrTonemap { field: 0 } => larp_gpu::tonemap::tone_mapper_of(&text.trim().to_ascii_lowercase()).map(f64::from),
+        Target::HdrTonemap { field: 1 } => text.trim().parse::<f64>().ok().filter(|v| v.is_finite() && (48.0..=10_000.0).contains(v)),
+        Target::HdrTonemap { field: 2 | 13 } => text.trim().parse::<f64>().ok().filter(|v| v.is_finite() && (48.0..=500.0).contains(v)),
+        Target::HdrTonemap { field: 4..=8 } => text.trim().parse::<f64>().ok().filter(|v| v.is_finite() && (0.0..=2.0).contains(v)),
         Target::HdrTonemap { field: 12 } => larp_gpu::tonemap::gamut_target_of(text).map(f64::from),
-        Target::HdrTonemap { .. } => text.trim().parse::<f64>().ok().filter(|v| v.is_finite() && (0.0..=4.0).contains(v)),
+        Target::HdrTonemap { .. } => text.trim().parse::<f64>().ok().filter(|v| v.is_finite() && (0.0..=1.0).contains(v)),
         Target::VramLimit => match text.trim() {
             t if t.eq_ignore_ascii_case("off") || t == "0" => Some(0.0),
             t => t
@@ -905,7 +883,15 @@ pub fn env_numbers(s: &Setting) -> Option<std::ops::RangeInclusive<u32>> {
 }
 
 pub fn env_takes_every_choice(s: &Setting) -> bool {
-    s.env.is_some() && s.choices.iter().all(|c| env_value(s, c.text).is_some_and(|v| (v - c.value).abs() < 1e-4))
+    let pct_hdr = matches!(
+        s.target,
+        Target::HdrTonemap { field: 5..=11 | 14 | 27..=33 }
+    );
+    s.env.is_some()
+        && s.choices.iter().all(|c| {
+            let probe = if pct_hdr { c.value.to_string() } else { c.text.to_owned() };
+            env_value(s, &probe).is_some_and(|v| (v - c.value).abs() < 1e-4)
+        })
 }
 
 pub fn env_locks(s: &Setting) -> bool {
@@ -1077,7 +1063,6 @@ fn ours(target: Target, value: Option<f64>) {
         Target::RrScale => larp_gpu::dlss::ask_rr_scale(value),
         Target::RrPreset => larp_gpu::dlss::ask_rr_preset(value.map(|v| v.round() as u32)),
         Target::Sharpening => larp_gpu::sharpen::ask(value.unwrap_or(0.0)),
-        Target::Exposure => larp_gpu::planes::ask_exposure(value.unwrap_or(0.0)),
         Target::HudPlacement => larp_gpu::hud_layout::ask_placement(value.unwrap_or(0.0)),
         Target::HudScale => larp_gpu::hud_layout::ask_scale(value.unwrap_or(1.0)),
         Target::FrameGenerator => larp_gpu::dlssfg::ask_generator(value.map(|v| v as u32)),
@@ -1846,7 +1831,6 @@ unsafe fn get(block: *const u8, target: Target) -> Option<f64> {
             | Target::Sharpening
             | Target::HudPlacement
             | Target::HudScale
-            | Target::Exposure
             | Target::FrameGeneration
             | Target::FrameGenerator
             | Target::TextureDetail
@@ -1898,7 +1882,6 @@ unsafe fn put(block: *mut u8, target: Target, v: f64) {
             | Target::Sharpening
             | Target::HudPlacement
             | Target::HudScale
-            | Target::Exposure
             | Target::FrameGeneration
             | Target::FrameGenerator
             | Target::TextureDetail

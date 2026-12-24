@@ -287,21 +287,28 @@ fn import_ini_preset(target: &mut LmbConfig, text: &str) -> Result<PresetImportR
                         applied += 1;
                     }
                 }
-                "hdr_auto" => {
+                "hdr_auto" | "hdr_brightness" | "hdr_dither" => {}
+                "hdr_peak_auto" => {
                     if let Some(b) = parse_ini_bool(&lv) {
-                        next.display.hdr_auto = b;
+                        next.display.hdr_peak_auto = b;
                         applied += 1;
                     }
                 }
                 "hdr_paper_white" => {
                     if let Ok(n) = lv.parse::<u32>() {
-                        next.display.hdr_paper_white = n.clamp(80, 500);
+                        next.display.hdr_paper_white = n.clamp(48, 500);
+                        applied += 1;
+                    }
+                }
+                "hdr_ui_nits" => {
+                    if let Ok(n) = lv.parse::<u32>() {
+                        next.display.hdr_ui_nits = n.clamp(48, 500);
                         applied += 1;
                     }
                 }
                 "hdr_tonemap" => {
                     next.display.hdr_tonemap = match lv.as_str() {
-                        "game" => "vanilla".into(),
+                        "game" | "off" => "vanilla".into(),
                         "vanilla+" | "vanillaplus" => "vanilla_plus".into(),
                         "photopicdrt" | "photopic" => "photopic_drt".into(),
                         "psychov-37" | "psychov37" => "psychov".into(),
@@ -311,10 +318,15 @@ fn import_ini_preset(target: &mut LmbConfig, text: &str) -> Result<PresetImportR
                 }
                 "hdr_max_nits" | "hdr_peak_nits" => {
                     if lv == "display" || lv == "auto" {
-                        next.display.hdr_peak_nits = 0;
+                        next.display.hdr_peak_auto = true;
                         applied += 1;
                     } else if let Ok(n) = lv.parse::<u32>() {
-                        next.display.hdr_peak_nits = n;
+                        if n == 0 {
+                            next.display.hdr_peak_auto = true;
+                        } else {
+                            next.display.hdr_peak_auto = false;
+                            next.display.hdr_peak_nits = n.clamp(48, 10_000);
+                        }
                         applied += 1;
                     }
                 }
@@ -463,7 +475,12 @@ fn import_ini_preset(target: &mut LmbConfig, text: &str) -> Result<PresetImportR
             }
             "hdr_peak_nits" => {
                 if let Ok(n) = gv.parse::<u32>() {
-                    next.display.hdr_peak_nits = n;
+                    if n == 0 {
+                        next.display.hdr_peak_auto = true;
+                    } else {
+                        next.display.hdr_peak_auto = false;
+                        next.display.hdr_peak_nits = n.clamp(48, 10_000);
+                    }
                     applied += 1;
                 }
             }

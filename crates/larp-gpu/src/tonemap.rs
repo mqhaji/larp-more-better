@@ -3,18 +3,19 @@
 //! ([`LAYER_CONSTANTS_REGISTER`]) through a root CBV added by `crate::pipeline::host`
 //! and filled per draw by `crate::draw`.
 //!
-//! The settings: `LARP_HDR_TONEMAP` (`vanilla` default, `vanilla_plus`,
-//! `photopic_drt`, `psychov`, `sdr`, `off`), `LARP_HDR_PEAK_NITS` (0 or unset:
-//! the display's peak as Windows reports it, `LARP_HDR_MAX_NITS` where set),
-//! `LARP_HDR_GAMUT_TARGET` (`auto` EDID default, `dci_p3`, `bt2020`), and the
-//! grading (`LARP_HDR_EXPOSURE`, `_HIGHLIGHTS`, `_SHADOWS`, `_CONTRAST`,
-//! `_SATURATION`, `_BLOWOUT`, `_FLARE`, `_GRADE_STRENGTH`, `_VIGNETTE`,
-//! `_DITHER`), and the scene's diffuse white `LARP_HDR_GAME_NITS` (203; the
-//! HUD's is `LARP_HDR_PAPER_WHITE`). They change at any time ([`set`], the F10
-//! menu); the shaders read them at their next draw. Only where the game draws
-//! in HDR do they do anything: the shaders test its HDR flag. `LARP_VIGNETTE=0`
-//! starts the screen vignette at zero in both output modes. The F10 vignette
-//! field can change it in HDR.
+//! The settings: `LARP_HDR_TONEMAP` (`photopic_drt` default, `vanilla`,
+//! `vanilla_plus`, `psychov`, `sdr`), `LARP_HDR_PEAK_AUTO` (`1` default: use
+//! the display's EDID peak), `LARP_HDR_PEAK_NITS` (manual peak when auto is
+//! off, `48..=10000`), `LARP_HDR_GAMUT_TARGET` (`auto` EDID default, `dci_p3`,
+//! `bt2020`), grading (`LARP_HDR_EXPOSURE`, `_HIGHLIGHTS`, `_SHADOWS`,
+//! `_CONTRAST`, `_SATURATION`, `_BLOWOUT`, `_FLARE`, `_GRADE_STRENGTH`,
+//! `_SCOTOPIC_SHIFT`, `_LOCAL_EXPOSURE_*`, `_BLOOM`, `_LENS_FLARES`,
+//! `_DYNAMIC_GRADIENT`, `_VIGNETTE`), diffuse white `LARP_HDR_GAME_NITS` (203),
+//! and UI brightness `LARP_HDR_UI_NITS` (203). They change at any time
+//! ([`set`], the F10 menu); the shaders read them at their next draw. Only
+//! where the game draws in HDR do they do anything: the shaders test its HDR
+//! flag. `LARP_VIGNETTE=0` starts the screen vignette at zero in both output
+//! modes. The F10 vignette field can change it in HDR.
 
 use std::sync::atomic::{AtomicU32, Ordering::Relaxed};
 
@@ -59,7 +60,7 @@ pub enum Field {
     GamutToXyz12 = 21,
     GamutToXyz20 = 22,
     GamutToXyz21 = 23,
-    /// HDR10 output dither in 10-bit steps (`LARP_HDR_DITHER`, default 1.0; 0 none).
+    /// Reserved slot (kept at 0.0 for CBV layout compatibility).
     Dither = 24,
     VignetteOverride = 25,
     GamutToXyz22 = 26,
@@ -87,13 +88,8 @@ static VALUES: [AtomicU32; LAYER_CONSTANTS_DWORDS as usize] = [const { AtomicU32
 /// The values the start gave (the variables'), for a setting put back to its default.
 static DEFAULTS: [AtomicU32; LAYER_CONSTANTS_DWORDS as usize] = [const { AtomicU32::new(0) }; LAYER_CONSTANTS_DWORDS as usize];
 static PEAK_GIVEN_AT_START: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
-/// The peak was given (not the display's).
+/// The peak was given manually (auto peak brightness is off).
 static PEAK_GIVEN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
-/// Non-peak HDR brightness multiplier (`LARP_HDR_BRIGHTNESS`, default `1.0`, clamped `0.25..=4.0`),
-/// composed onto `Field::Exposure` at CBV upload so HDR400 displays can lift midtones without
-/// changing `PeakNits` or altering `Field::Exposure` independently.
-static BRIGHTNESS: AtomicU32 = AtomicU32::new(1.0f32.to_bits());
-static BRIGHTNESS_DEFAULT: AtomicU32 = AtomicU32::new(1.0f32.to_bits());
 static STARTED: std::sync::Once = std::sync::Once::new();
 
 fn env_f32(name: &str) -> Option<f32> {
@@ -101,12 +97,12 @@ fn env_f32(name: &str) -> Option<f32> {
 }
 
 /// The tone mapper's number for a name (`vanilla`, `vanilla_plus`,
-/// `photopic_drt`, `psychov`, `sdr`); `off` and unknown names return `None`.
+/// `photopic_drt`, `psychov`, `sdr`); legacy `game`/`off` map to `vanilla`.
 pub fn tone_mapper_of(name: &str) -> Option<f32> {
     match name.trim().to_ascii_lowercase().as_str() {
-        "vanilla" | "native" | "game" | "default" | "" => Some(0.0),
+        "vanilla" | "native" | "game" | "off" => Some(0.0),
         "vanilla_plus" | "vanilla+" | "vanillaplus" => Some(1.0),
-        "photopic_drt" | "photopicdrt" | "photopic" => Some(2.0),
+        "photopic_drt" | "photopicdrt" | "photopic" | "default" | "" => Some(2.0),
         "psychov" | "psychov-37" | "psychov37" => Some(3.0),
         "sdr" => Some(4.0),
         _ => None,
@@ -135,28 +131,35 @@ fn get(field: Field) -> f32 {
 fn start() {
     STARTED.call_once(|| {
         let mapper = std::env::var("LARP_HDR_TONEMAP").unwrap_or_default();
-        put(Field::ToneMapper, tone_mapper_of(&mapper).unwrap_or(0.0));
+        put(Field::ToneMapper, tone_mapper_of(&mapper).unwrap_or(2.0));
         let peak = env_f32("LARP_HDR_PEAK_NITS").filter(|&n| n > 0.0);
-        PEAK_GIVEN.store(peak.is_some(), Relaxed);
-        put(Field::PeakNits, peak.unwrap_or(1000.0).clamp(100.0, 10000.0));
-        put(Field::GameNits, env_f32("LARP_HDR_GAME_NITS").unwrap_or(203.0).clamp(40.0, 1000.0));
+        let peak_auto_env = std::env::var("LARP_HDR_PEAK_AUTO").ok();
+        let manual_peak = match peak_auto_env.as_deref().map(|v| v.trim().to_ascii_lowercase()) {
+            Some(ref s) if matches!(s.as_str(), "1" | "on" | "true" | "yes") => false,
+            Some(ref s) if matches!(s.as_str(), "0" | "off" | "false" | "no") => true,
+            _ => peak.is_some(),
+        };
+        PEAK_GIVEN.store(manual_peak, Relaxed);
+        let edid_fallback = crate::hdr::edid_peak_nits().unwrap_or(1000.0);
+        put(Field::PeakNits, peak.unwrap_or(edid_fallback).clamp(48.0, 10000.0));
+        put(Field::GameNits, env_f32("LARP_HDR_GAME_NITS").unwrap_or(203.0).clamp(48.0, 500.0));
         VALUES[Field::HeapViewSlot as usize].store(HEAP_VIEW_SLOT, Relaxed);
         for (field, name, default, lo, hi) in [
-            (Field::Exposure, "LARP_HDR_EXPOSURE", 1.0, 0.05, 8.0),
-            (Field::Highlights, "LARP_HDR_HIGHLIGHTS", 1.0, 0.0, 4.0),
-            (Field::Shadows, "LARP_HDR_SHADOWS", 1.0, 0.0, 4.0),
-            (Field::Contrast, "LARP_HDR_CONTRAST", 1.0, 0.0, 4.0),
-            (Field::Saturation, "LARP_HDR_SATURATION", 1.0, 0.0, 4.0),
+            (Field::Exposure, "LARP_HDR_EXPOSURE", 1.0, 0.0, 2.0),
+            (Field::Highlights, "LARP_HDR_HIGHLIGHTS", 1.0, 0.0, 2.0),
+            (Field::Shadows, "LARP_HDR_SHADOWS", 1.0, 0.0, 2.0),
+            (Field::Contrast, "LARP_HDR_CONTRAST", 1.0, 0.0, 2.0),
+            (Field::Saturation, "LARP_HDR_SATURATION", 1.0, 0.0, 2.0),
             (Field::Blowout, "LARP_HDR_BLOWOUT", 0.0, 0.0, 1.0),
             (Field::Flare, "LARP_HDR_FLARE", 0.0, 0.0, 1.0),
-            (Field::GradeStrength, "LARP_HDR_GRADE_STRENGTH", 1.0, 0.0, 2.0),
-            (Field::ScotopicShift, "LARP_HDR_SCOTOPIC_SHIFT", 1.0, 0.0, 2.0),
-            (Field::Bloom, "LARP_HDR_BLOOM", 1.0, 0.0, 2.0),
-            (Field::LensFlares, "LARP_HDR_LENS_FLARES", 1.0, 0.0, 2.0),
-            (Field::DynamicGradient, "LARP_HDR_DYNAMIC_GRADIENT", 1.0, 0.0, 2.0),
-            (Field::LocalExposureShadowContrast, "LARP_HDR_LOCAL_EXPOSURE_SHADOW", 1.0, 0.0, 2.0),
-            (Field::LocalExposureHighlightContrast, "LARP_HDR_LOCAL_EXPOSURE_HIGHLIGHT", 1.0, 0.0, 2.0),
-            (Field::LocalExposureDetailContrast, "LARP_HDR_LOCAL_EXPOSURE_DETAIL", 1.0, 0.0, 2.0),
+            (Field::GradeStrength, "LARP_HDR_GRADE_STRENGTH", 1.0, 0.0, 1.0),
+            (Field::ScotopicShift, "LARP_HDR_SCOTOPIC_SHIFT", 1.0, 0.0, 1.0),
+            (Field::Bloom, "LARP_HDR_BLOOM", 1.0, 0.0, 1.0),
+            (Field::LensFlares, "LARP_HDR_LENS_FLARES", 1.0, 0.0, 1.0),
+            (Field::DynamicGradient, "LARP_HDR_DYNAMIC_GRADIENT", 1.0, 0.0, 1.0),
+            (Field::LocalExposureShadowContrast, "LARP_HDR_LOCAL_EXPOSURE_SHADOW", 1.0, 0.0, 1.0),
+            (Field::LocalExposureHighlightContrast, "LARP_HDR_LOCAL_EXPOSURE_HIGHLIGHT", 1.0, 0.0, 1.0),
+            (Field::LocalExposureDetailContrast, "LARP_HDR_LOCAL_EXPOSURE_DETAIL", 1.0, 0.0, 1.0),
         ] {
             put(field, env_f32(name).unwrap_or(default).clamp(lo, hi));
         }
@@ -165,23 +168,20 @@ fn start() {
         let vignette_off = vignette_off();
         put(Field::VignetteOverride, f32::from(vignette_off));
         put(Field::Vignette, initial_vignette(vignette_off, env_f32("LARP_HDR_VIGNETTE")));
-        put(Field::Dither, env_f32("LARP_HDR_DITHER").unwrap_or(1.0).clamp(0.0, 4.0));
+        put(Field::Dither, 0.0);
         put(Field::Flags, if wanted() { 1.0 } else { 0.0 });
-        let brightness = env_f32("LARP_HDR_BRIGHTNESS").unwrap_or(1.0).clamp(0.25, 4.0);
-        BRIGHTNESS.store(brightness.to_bits(), Relaxed);
-        BRIGHTNESS_DEFAULT.store(brightness.to_bits(), Relaxed);
-        if let Some(p) = peak {
-            crate::hdr::set_peak_nits(Some(p));
+        if manual_peak {
+            crate::hdr::set_peak_nits(Some(get(Field::PeakNits)));
         }
         for (d, v) in DEFAULTS.iter().zip(&VALUES) {
             d.store(v.load(Relaxed), Relaxed);
         }
-        PEAK_GIVEN_AT_START.store(peak.is_some(), Relaxed);
+        PEAK_GIVEN_AT_START.store(manual_peak, Relaxed);
         tracing::info!(
             on = wanted(),
             tone_mapper = get(Field::ToneMapper),
             gamut_target = get(Field::GamutTarget),
-            peak_nits = if peak.is_some() { format!("{}", get(Field::PeakNits)) } else { "the display's".to_owned() },
+            peak_nits = if manual_peak { format!("{}", get(Field::PeakNits)) } else { "auto (EDID)".to_owned() },
             "HDR tone mapping before the interface: settings"
         );
     });
@@ -328,7 +328,7 @@ pub(crate) fn constants() -> [u32; LAYER_CONSTANTS_DWORDS as usize] {
         2 => crate::hdr::GAMUT_BT2020,
         _ => crate::hdr::edid_gamut_to_xyz(),
     };
-    values[Field::UiNits as usize] = crate::hdr::paper_white().clamp(40.0, 1000.0).to_bits();
+    values[Field::UiNits as usize] = crate::hdr::paper_white().clamp(48.0, 500.0).to_bits();
     values[Field::GamutToXyz00 as usize] = gamut_to_xyz[0].to_bits();
     values[Field::GamutToXyz01 as usize] = gamut_to_xyz[1].to_bits();
     values[Field::GamutToXyz02 as usize] = gamut_to_xyz[2].to_bits();
@@ -338,17 +338,11 @@ pub(crate) fn constants() -> [u32; LAYER_CONSTANTS_DWORDS as usize] {
     values[Field::GamutToXyz20 as usize] = gamut_to_xyz[6].to_bits();
     values[Field::GamutToXyz21 as usize] = gamut_to_xyz[7].to_bits();
     values[Field::GamutToXyz22 as usize] = gamut_to_xyz[8].to_bits();
-    // The display's peak as Windows reports it (with `LARP_HDR_MAX_NITS`),
-    // unless one was given.
+    // Use the display's EDID peak while auto peak brightness is active.
     if !PEAK_GIVEN.load(Relaxed)
         && let Some([_, max, _]) = crate::hdr::display_info()
     {
-        values[Field::PeakNits as usize] = max.clamp(100.0, 10000.0).to_bits();
-    }
-    let brightness = f32::from_bits(BRIGHTNESS.load(Relaxed));
-    if (brightness - 1.0).abs() > 0.0001 {
-        let base_exposure = f32::from_bits(values[Field::Exposure as usize]);
-        values[Field::Exposure as usize] = (base_exposure * brightness).clamp(0.05, 8.0).to_bits();
+        values[Field::PeakNits as usize] = max.clamp(48.0, 10000.0).to_bits();
     }
     // An HDR screenshot (`crate::hdrshot`): the scene drawn instead of the picture, for its frames.
     if let Some(t) = crate::hdrshot::tone_mapper() {
@@ -367,26 +361,22 @@ pub(crate) fn constants() -> [u32; LAYER_CONSTANTS_DWORDS as usize] {
     values
 }
 
-/// Current non-peak HDR brightness multiplier (`LARP_HDR_BRIGHTNESS`, default `1.0`).
-pub fn brightness() -> f32 {
+/// Whether automatic EDID peak brightness is enabled.
+pub fn peak_auto() -> bool {
     start();
-    f32::from_bits(BRIGHTNESS.load(Relaxed))
+    !PEAK_GIVEN.load(Relaxed)
 }
 
-/// Sets the non-peak HDR brightness multiplier (`0.25..=4.0`, neutral `1.0`); taken at the next draw.
-pub fn set_brightness(multiplier: f32) {
+/// Switches between automatic EDID peak brightness (`true`) and the manual slider (`false`).
+pub fn set_peak_auto(auto: bool) {
     start();
-    if multiplier.is_finite() {
-        BRIGHTNESS.store(multiplier.clamp(0.25, 4.0).to_bits(), Relaxed);
-    }
-}
-
-/// Sets the non-peak HDR brightness multiplier, or restores the startup default when `None`.
-pub fn ask_brightness(value: Option<f64>) {
-    start();
-    match value.map(|v| v as f32).filter(|v| v.is_finite()) {
-        Some(v) => BRIGHTNESS.store(v.clamp(0.25, 4.0).to_bits(), Relaxed),
-        None => BRIGHTNESS.store(BRIGHTNESS_DEFAULT.load(Relaxed), Relaxed),
+    PEAK_GIVEN.store(!auto, Relaxed);
+    if auto {
+        crate::hdr::set_peak_nits(Some(0.0));
+    } else {
+        let peak = get(Field::PeakNits).clamp(48.0, 10000.0);
+        put(Field::PeakNits, peak);
+        crate::hdr::set_peak_nits(Some(peak));
     }
 }
 
@@ -395,7 +385,7 @@ pub fn set(field: Field, value: f32) {
     start();
     match field {
         Field::HeapViewSlot
-        | Field::UiNits
+        | Field::Dither
         | Field::GamutToXyz00
         | Field::GamutToXyz01
         | Field::GamutToXyz02
@@ -406,21 +396,21 @@ pub fn set(field: Field, value: f32) {
         | Field::GamutToXyz21
         | Field::GamutToXyz22
         | Field::VignetteOverride => {}
+        Field::UiNits => {
+            crate::hdr::set_paper_white(value.clamp(48.0, 500.0));
+        }
         Field::PeakNits => {
-            PEAK_GIVEN.store(value > 0.0, Relaxed);
-            if value > 0.0 {
-                let clamped = value.clamp(100.0, 10000.0);
-                put(field, clamped);
+            let clamped = value.clamp(48.0, 10000.0);
+            put(field, clamped);
+            if PEAK_GIVEN.load(Relaxed) {
                 crate::hdr::set_peak_nits(Some(clamped));
-            } else {
-                crate::hdr::set_peak_nits(Some(0.0));
             }
         }
         Field::GamutTarget => {
             put(Field::GamutTarget, value.clamp(0.0, 2.0));
         }
         Field::Vignette => {
-            let clamped = value.clamp(0.0, 2.0);
+            let clamped = value.clamp(0.0, 1.0);
             put(Field::Vignette, clamped);
             put(Field::VignetteOverride, f32::from((clamped - 1.0).abs() > 0.001 || vignette_off()));
         }
@@ -429,13 +419,13 @@ pub fn set(field: Field, value: f32) {
 }
 
 /// The F10 menu's setting `field` ([`Field`]'s number): `value`, or the
-/// start's where `None`. The tone mapper's -1 is off (the game's picture).
+/// start's where `None`.
 pub fn ask(field: u8, value: Option<f64>) {
     start();
     let i = usize::from(field);
     if i > Field::LocalExposureDetailContrast as usize
         || i == Field::HeapViewSlot as usize
-        || i == Field::UiNits as usize
+        || i == Field::Dither as usize
         || i == Field::VignetteOverride as usize
         || (Field::GamutToXyz00 as usize..=Field::GamutToXyz21 as usize).contains(&i)
         || i == Field::GamutToXyz22 as usize
@@ -443,6 +433,10 @@ pub fn ask(field: u8, value: Option<f64>) {
         return;
     }
     let Some(v) = value.map(|v| v as f32).filter(|v| v.is_finite()) else {
+        if i == Field::UiNits as usize {
+            crate::hdr::set_paper_white(203.0);
+            return;
+        }
         VALUES[i].store(DEFAULTS[i].load(Relaxed), Relaxed);
         if i == Field::ToneMapper as usize {
             VALUES[Field::Flags as usize].store(DEFAULTS[Field::Flags as usize].load(Relaxed), Relaxed);
@@ -459,19 +453,20 @@ pub fn ask(field: u8, value: Option<f64>) {
         }
         return;
     };
+    if i == Field::UiNits as usize {
+        crate::hdr::set_paper_white(v.clamp(48.0, 500.0));
+        return;
+    }
     if i == Field::ToneMapper as usize {
         put(Field::Flags, if v < 0.0 { 0.0 } else { 1.0 });
         put(Field::ToneMapper, v.clamp(0.0, 4.0));
         return;
     }
     if i == Field::PeakNits as usize {
-        PEAK_GIVEN.store(v > 0.0, Relaxed);
-        if v > 0.0 {
-            let clamped = v.clamp(100.0, 10000.0);
-            put(Field::PeakNits, clamped);
+        let clamped = v.clamp(48.0, 10000.0);
+        put(Field::PeakNits, clamped);
+        if PEAK_GIVEN.load(Relaxed) {
             crate::hdr::set_peak_nits(Some(clamped));
-        } else {
-            crate::hdr::set_peak_nits(Some(0.0));
         }
         return;
     }
@@ -480,7 +475,7 @@ pub fn ask(field: u8, value: Option<f64>) {
         return;
     }
     if i == Field::Vignette as usize {
-        let clamped = v.clamp(0.0, 2.0);
+        let clamped = v.clamp(0.0, 1.0);
         put(Field::Vignette, clamped);
         put(Field::VignetteOverride, f32::from((clamped - 1.0).abs() > 0.001 || vignette_off()));
         return;
@@ -491,7 +486,7 @@ pub fn ask(field: u8, value: Option<f64>) {
 /// For the F10 menu: whether the tone mapping runs in this run, and with what.
 pub fn status() -> String {
     if !wanted() {
-        return "Not in this run: it needs HDR on (and the tone mapper not off) at the start.".to_owned();
+        return "Not in this run: it needs HDR on at the start.".to_owned();
     }
     let draws = DRAWS.load(Relaxed);
     let values = constants();
@@ -506,15 +501,7 @@ pub fn status() -> String {
     if draws == 0 {
         return format!("{mapper} to {peak:.0} nits, waiting for the game's HDR picture.");
     }
-    let b = brightness();
-    if (b - 1.0).abs() > 0.001 {
-        format!(
-            "{mapper} to {peak:.0} nits, diffuse white {:.0}, brightness {b:.2}x.",
-            f32::from_bits(values[Field::GameNits as usize])
-        )
-    } else {
-        format!("{mapper} to {peak:.0} nits, diffuse white {:.0}.", f32::from_bits(values[Field::GameNits as usize]))
-    }
+    format!("{mapper} to {peak:.0} nits, diffuse white {:.0}.", f32::from_bits(values[Field::GameNits as usize]))
 }
 
 /// The peak the tone mapper takes highlights to now, in nits (the display's where none is set).
@@ -620,7 +607,7 @@ mod tests {
         assert_eq!(tone_mapper_of("psychov"), Some(3.0));
         assert_eq!(tone_mapper_of("psychov-37"), Some(3.0));
         assert_eq!(tone_mapper_of("sdr"), Some(4.0));
-        assert_eq!(tone_mapper_of("off"), None);
+        assert_eq!(tone_mapper_of("off"), Some(0.0));
         assert_eq!(tone_mapper_of("unknown"), None);
     }
 
@@ -654,59 +641,22 @@ mod tests {
     }
 
     #[test]
-    fn ui_nits_tracks_paper_white_and_rejects_direct_writes() {
+    fn ui_nits_tracks_paper_white_and_accepts_direct_writes() {
         let prev = crate::hdr::paper_white();
         crate::hdr::set_paper_white(240.0);
         let c = constants();
         assert_eq!(f32::from_bits(c[Field::UiNits as usize]), 240.0);
 
-        ask(Field::UiNits as u8, Some(99.0));
+        ask(Field::UiNits as u8, Some(180.0));
+        assert_eq!(f32::from_bits(constants()[Field::UiNits as usize]), 180.0);
         set(Field::UiNits, 77.0);
-        let c2 = constants();
-        assert_eq!(f32::from_bits(c2[Field::UiNits as usize]), 240.0);
+        assert_eq!(f32::from_bits(constants()[Field::UiNits as usize]), 77.0);
+        set(Field::UiNits, 999.0);
+        assert_eq!(f32::from_bits(constants()[Field::UiNits as usize]), 500.0);
+        set(Field::UiNits, 10.0);
+        assert_eq!(f32::from_bits(constants()[Field::UiNits as usize]), 48.0);
 
         crate::hdr::set_paper_white(prev);
-    }
-
-    #[test]
-    fn hdr_brightness_multiplier_scales_exposure_monotonically_without_changing_peak() {
-        let prev_exp = value(Field::Exposure);
-        let prev_peak = value(Field::PeakNits);
-        let prev_b = brightness();
-
-        set(Field::PeakNits, 400.0);
-        set(Field::Exposure, 1.0);
-        set_brightness(1.0);
-        let base = constants();
-        assert_eq!(f32::from_bits(base[Field::PeakNits as usize]), 400.0);
-        assert_eq!(f32::from_bits(base[Field::Exposure as usize]), 1.0);
-
-        set_brightness(1.5);
-        let lifted = constants();
-        assert_eq!(f32::from_bits(lifted[Field::PeakNits as usize]), 400.0);
-        assert!((f32::from_bits(lifted[Field::Exposure as usize]) - 1.5).abs() < 1e-6);
-        // Stored Field::Exposure remains independent of brightness multiplier.
-        assert_eq!(value(Field::Exposure), 1.0);
-
-        // Higher brightness is strictly brighter, never inverted.
-        set_brightness(2.0);
-        let brighter = constants();
-        assert!(f32::from_bits(brighter[Field::Exposure as usize]) > f32::from_bits(lifted[Field::Exposure as usize]));
-
-        // Clamps safely on extremes and restores default on ask_brightness(None).
-        set_brightness(100.0);
-        assert_eq!(brightness(), 4.0);
-        set_brightness(0.01);
-        assert_eq!(brightness(), 0.25);
-        ask_brightness(None);
-        assert_eq!(brightness(), prev_b);
-
-        set(Field::Exposure, prev_exp);
-        if prev_peak > 0.0 {
-            set(Field::PeakNits, prev_peak);
-        } else {
-            ask(Field::PeakNits as u8, None);
-        }
     }
 }
 

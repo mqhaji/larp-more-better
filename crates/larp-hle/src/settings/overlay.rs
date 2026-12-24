@@ -46,12 +46,6 @@ const MOTION_BLUR: &str = "motion_blur";
 const MOTION_BLUR_SCALE: &str = "motion_blur_scale";
 const BLUR_STEPS: [&str; 7] = ["off", "0.25", "0.5", "0.75", "1", "1.5", "2"];
 const FIRST_PERSON_FOV_PICKS: [&str; 62] = ["", "60", "61", "62", "63", "64", "65", "66", "67", "68", "69", "70", "71", "72", "73", "74", "75", "76", "77", "78", "79", "80", "81", "82", "83", "84", "85", "86", "87", "88", "89", "90", "91", "92", "93", "94", "95", "96", "97", "98", "99", "100", "101", "102", "103", "104", "105", "106", "107", "108", "109", "110", "111", "112", "113", "114", "115", "116", "117", "118", "119", "120"];
-const HDR_BRIGHTNESS: &str = "hdr_brightness";
-pub(super) const HDR_BRIGHTNESS_STEPS: [&str; 35] = [
-    "0.50", "0.55", "0.60", "0.65", "0.70", "0.75", "0.80", "0.85", "0.90", "0.95", "1.00", "1.05", "1.10", "1.15", "1.20",
-    "1.25", "1.30", "1.35", "1.40", "1.45", "1.50", "1.55", "1.60", "1.65", "1.70", "1.75", "1.80", "1.85", "1.90", "1.95",
-    "2.00", "0.25", "2.50", "3.00", "4.00",
-];
 const SHARPEN_MODES: [&str; 2] = ["nis", "cas"];
 
 fn link(id: SettingId) -> Link {
@@ -96,17 +90,7 @@ fn link(id: SettingId) -> Link {
         SettingId::MotionBlur => Link::MotionBlur,
         SettingId::HdrPeak => Link::Opt {
             key: "hdr_peak_nits",
-            picks: &[
-                "400", "500", "600", "700", "800", "900", "1000", "1100", "1200", "1300", "1400", "1500",
-                "1600", "1700", "1800", "1900", "2000", "2100", "2200", "2300", "2400", "2500", "2600", "2700",
-                "2800", "2900", "3000", "3100", "3200", "3300", "3400", "3500", "3600", "3700", "3800", "3900",
-                "4000", "4100", "4200", "4300", "4400", "4500", "4600", "4700", "4800", "4900", "5000", "5100",
-                "5200", "5300", "5400", "5500", "5600", "5700", "5800", "5900", "6000", "6100", "6200", "6300",
-                "6400", "6500", "6600", "6700", "6800", "6900", "7000", "7100", "7200", "7300", "7400", "7500",
-                "7600", "7700", "7800", "7900", "8000", "8100", "8200", "8300", "8400", "8500", "8600", "8700",
-                "8800", "8900", "9000", "9100", "9200", "9300", "9400", "9500", "9600", "9700", "9800", "9900",
-                "10000", HDR_PEAK_DISPLAY,
-            ],
+            picks: SettingId::HdrPeak.spec().options,
         },
         SettingId::Sharpening => Link::Opt {
             key: "upscaler_sharpening",
@@ -149,7 +133,11 @@ fn link(id: SettingId) -> Link {
         },
         SettingId::HdrPaperWhite => Link::Opt {
             key: "hdr_game_nits",
-            picks: &["80", "100", "120", "150", "180", "200", "203", "220", "250", "300", "350", "400", "450", "500"],
+            picks: SettingId::HdrPaperWhite.spec().options,
+        },
+        SettingId::HdrUiNits => Link::Opt {
+            key: "hdr_ui_nits",
+            picks: SettingId::HdrUiNits.spec().options,
         },
         SettingId::KbmEnabled => Link::KbmEnabled,
         SettingId::KeyboardDriving => Link::KeyboardDriving,
@@ -171,8 +159,8 @@ fn link(id: SettingId) -> Link {
         SettingId::WindowMode => Link::Kept {
             key: "display_mode", var: Some("LARP_DISPLAY_MODE"), values: &["borderless", "fullscreen", "windowed"], takes: Takes::Now,
         },
-        SettingId::HdrBrightness => Link::Kept {
-            key: HDR_BRIGHTNESS, var: Some("LARP_HDR_BRIGHTNESS"), values: &HDR_BRIGHTNESS_STEPS, takes: Takes::Now,
+        SettingId::HdrPeakAuto => Link::Kept {
+            key: "hdr_peak_auto", var: Some("LARP_HDR_PEAK_AUTO"), values: &["0", "1"], takes: Takes::Now,
         },
         SettingId::SharpenMode => Link::Kept {
             key: "sharpen_mode", var: Some("LARP_SHARPEN_MODE"), values: &SHARPEN_MODES, takes: Takes::Now,
@@ -213,7 +201,7 @@ fn link(id: SettingId) -> Link {
         SettingId::StreamBudget => Link::Start { key: "stream_budget", picks: &["", "2000", "3000", "4000", "5000", "6000"] },
         SettingId::MotionBlurLimit => Link::Opt { key: "motion_blur_limit", picks: &["4", "8", "12", "16", "24", "32"] },
         SettingId::SyncInterval => Link::Opt { key: "sync_interval", picks: &["", "1", "2", "3", "4"] },
-        SettingId::HdrTonemap => Link::Opt { key: "hdr_tonemap", picks: &["game", "off", "vanilla_plus", "photopic_drt", "psychov", "sdr"] },
+        SettingId::HdrTonemap => Link::Opt { key: "hdr_tonemap", picks: &["vanilla", "vanilla_plus", "photopic_drt", "psychov", "sdr"] },
         SettingId::MfgUnlocker => Link::Start { key: "mfg_unlocker", picks: &["auto", "0"] },
         SettingId::ViewDistance
         | SettingId::SoftShadows
@@ -230,7 +218,6 @@ fn link(id: SettingId) -> Link {
         | SettingId::FramePacing
         | SettingId::NoTearing
         | SettingId::BackgroundFps
-        | SettingId::HdrAuto
         | SettingId::DsHapticsGain
         | SettingId::DsTriggerStrength
         | SettingId::DsTriggerRumble
@@ -326,7 +313,6 @@ fn link(id: SettingId) -> Link {
         | SettingId::RawManualMipBias
         | SettingId::RrRaw => Link::Canon,
         SettingId::RrPreset
-        | SettingId::Exposure
         | SettingId::HudPlacement
         | SettingId::HudScale
         | SettingId::VramLimit
@@ -340,9 +326,7 @@ fn link(id: SettingId) -> Link {
         | SettingId::HdrBlowout
         | SettingId::HdrBlackFloor
         | SettingId::HdrVignette
-        | SettingId::HdrDither
         | SettingId::HdrGradeStrength
-        | SettingId::HdrGamutTarget
         | SettingId::HdrScotopicShift
         | SettingId::HdrBloom
         | SettingId::HdrLensFlares
@@ -352,6 +336,10 @@ fn link(id: SettingId) -> Link {
         | SettingId::HdrLocalExposureDetail => Link::Opt {
             key: id.game_key().expect("game setting key"),
             picks: id.spec().options,
+        },
+        SettingId::HdrGamutTarget => Link::Opt {
+            key: "hdr_gamut_target",
+            picks: &["auto", "dci_p3", "bt2020"],
         },
         SettingId::MotionBlurScale => Link::Opt {
             key: MOTION_BLUR_SCALE,
@@ -679,11 +667,33 @@ fn shown_opt(s: &State, id: SettingId, key: &str, picks: &[&str]) -> Option<u16>
         return Some(id.spec().default);
     }
     let text = effective(o).unwrap_or("");
-    let unset = chosen(o).is_none() && o.launch_value.is_none() && o.title.is_none();
+    let unset = chosen(o).is_none()
+        && o.launch_value.is_none()
+        && o.title.is_none()
+        && s.file.entries().all(|e| {
+            e.key != key
+                || e.value.eq_ignore_ascii_case("default")
+                || e.value.eq_ignore_ascii_case("auto")
+        });
     picks
         .iter()
         .position(|p| p.eq_ignore_ascii_case(text))
-        .or_else(|| picks.iter().position(|p| p.is_empty()).filter(|_| unset))
+        .or_else(|| {
+            if !unset {
+                return None;
+            }
+            if let Some(empty) = picks.iter().position(|p| p.is_empty()) {
+                Some(empty)
+            } else if id == SettingId::HdrPeak {
+                Some(usize::from(larp_ingame_ui::settings::peak_nits_to_index(
+                    larp_gpu::hdr::edid_peak_nits().unwrap_or(1000.0),
+                )))
+            } else if key.starts_with("hdr_") {
+                Some(usize::from(id.spec().default))
+            } else {
+                None
+            }
+        })
         .and_then(|i| u16::try_from(i).ok())
 }
 
@@ -762,8 +772,8 @@ pub(super) fn apply(s: &mut State, id: SettingId, v: u16) -> Result<Takes, HostE
                 SettingId::TouchpadMap => crate::modules::gameinput::set_touchpad_map(v == value::ON),
                 SettingId::PadFirstPerson => crate::modules::gameinput::set_pad_first_person(v as u8),
                 SettingId::Vignette if vignette_live() => larp_gpu::tonemap::set_vignette_off(v == value::OFF),
-                SettingId::HdrBrightness => {
-                    larp_gpu::tonemap::set_brightness(kept.parse().map_err(|_| HostError::Rejected)?);
+                SettingId::HdrPeakAuto => {
+                    larp_gpu::tonemap::set_peak_auto(v == value::ON);
                 }
                 SettingId::SharpenMode => {
                     larp_gpu::sharpen::set_mode(sharpen_mode(v).ok_or(HostError::Rejected)?)
@@ -878,7 +888,6 @@ fn persist(s: &mut State, id: SettingId, v: u16) -> Result<(), HostError> {
     store::persist_pick(s, o).map_err(|_| HostError::Io)
 }
 
-const HDR_PEAK_DISPLAY: &str = "display";
 
 /// Baseline for settings whose files describe the next launch. Sample the same switches
 /// their consumers read, before a native edit can change the saved value.
@@ -966,7 +975,6 @@ pub(super) fn shown(s: &State, id: SettingId) -> Option<u16> {
                 return Some(inherited_hud(legacy.as_deref()));
             }
             match kept.as_deref() {
-                Some(text) if key == HDR_BRIGHTNESS => brightness_index(text).and_then(index),
                 Some(text) => {
                     let text = if key == "fg_backend" { text.trim() } else { env_alias(key, text.trim()) };
                     kept_index(key, values, text).and_then(index)
@@ -977,13 +985,6 @@ pub(super) fn shown(s: &State, id: SettingId) -> Option<u16> {
             }
         }
     }
-}
-
-pub(super) fn brightness_index(text: &str) -> Option<usize> {
-    let wanted: f64 = text.trim().parse().ok()?;
-    HDR_BRIGHTNESS_STEPS
-        .iter()
-        .position(|step| step.parse::<f64>().is_ok_and(|step| (step - wanted).abs() < 0.001))
 }
 
 pub(super) fn sharpen_mode(v: u16) -> Option<larp_gpu::sharpen::Mode> {
@@ -1046,7 +1047,7 @@ fn env_alias<'a>(key: &str, kept: &'a str) -> &'a str {
         RT_ULTRA if kept.eq_ignore_ascii_case("off") => "",
         "ds_triggers" | "ds_haptics" if kept.eq_ignore_ascii_case("auto") => "1",
         "ds_ps5_feel" => crate::modules::gameinput::ps5_feel_choice(kept),
-        "vsync" | "rt_gi_ultra" | "vignette" | "aim_vignette" | "heatwave" | "weather_fix" | "rain_fix" | "ds_touchpad_map" | "ds_triggers" | "ds_haptics" | "shader_toast" => {
+        "vsync" | "rt_gi_ultra" | "vignette" | "aim_vignette" | "heatwave" | "weather_fix" | "rain_fix" | "ds_touchpad_map" | "ds_triggers" | "ds_haptics" | "shader_toast" | "hdr_peak_auto" => {
             match super::lmb_config::parse_tolerant_bool(kept) {
                 Some(true) => "1",
                 Some(false) => "0",
@@ -1428,9 +1429,9 @@ impl OverlayHost for OverlaySettings {
     fn current_display_info(&self) -> DisplayInfo {
         let (width, height) = super::requested_resolution().unwrap_or((1920, 1080));
         let hdr = larp_gpu::hdr::hdr_active();
-        let peak_nits = larp_gpu::tonemap::explicit_peak_nits()
-            .or_else(|| larp_gpu::hdr::display_info().map(|[_, max, _]| max))
-            .map_or(0, |max| max.clamp(0.0, f32::from(u16::MAX)) as u16);
+        let peak_nits = larp_gpu::hdr::edid_peak_nits()
+            .unwrap_or(1000.0)
+            .clamp(48.0, f32::from(u16::MAX)) as u16;
         DisplayInfo {
             width,
             height,
@@ -1472,41 +1473,35 @@ impl OverlayHost for OverlaySettings {
     }
 
     fn reset_hdr(&mut self) -> Result<(), HostError> {
-        let mut pairs: Vec<(SettingId, u16)> = vec![
-            (SettingId::HdrTonemap, 0),
-            (SettingId::HdrPeak, 97),
-            (SettingId::HdrPaperWhite, 6),
-            (SettingId::HdrBrightness, larp_ingame_ui::settings::value::HDR_BRIGHTNESS_NEUTRAL),
+        let edid_peak = larp_ingame_ui::settings::peak_nits_to_index(
+            larp_gpu::hdr::edid_peak_nits().unwrap_or(1000.0),
+        );
+        let pairs: &[(SettingId, u16)] = &[
+            (SettingId::HdrTonemap, SettingId::HdrTonemap.spec().default),
+            (SettingId::HdrPeakAuto, value::ON),
+            (SettingId::HdrPeak, edid_peak),
+            (SettingId::HdrPaperWhite, SettingId::HdrPaperWhite.spec().default),
+            (SettingId::HdrUiNits, SettingId::HdrUiNits.spec().default),
+            (SettingId::HdrExposure, SettingId::HdrExposure.spec().default),
+            (SettingId::HdrHighlights, SettingId::HdrHighlights.spec().default),
+            (SettingId::HdrShadows, SettingId::HdrShadows.spec().default),
+            (SettingId::HdrContrast, SettingId::HdrContrast.spec().default),
+            (SettingId::HdrSaturation, SettingId::HdrSaturation.spec().default),
+            (SettingId::HdrBlowout, SettingId::HdrBlowout.spec().default),
+            (SettingId::HdrBlackFloor, SettingId::HdrBlackFloor.spec().default),
+            (SettingId::HdrVignette, SettingId::HdrVignette.spec().default),
+            (SettingId::HdrGradeStrength, SettingId::HdrGradeStrength.spec().default),
+            (SettingId::HdrGamutTarget, SettingId::HdrGamutTarget.spec().default),
+            (SettingId::HdrScotopicShift, SettingId::HdrScotopicShift.spec().default),
+            (SettingId::HdrBloom, SettingId::HdrBloom.spec().default),
+            (SettingId::HdrLensFlares, SettingId::HdrLensFlares.spec().default),
+            (SettingId::HdrDynamicGradient, SettingId::HdrDynamicGradient.spec().default),
+            (SettingId::HdrLocalExposureShadow, SettingId::HdrLocalExposureShadow.spec().default),
+            (SettingId::HdrLocalExposureHighlight, SettingId::HdrLocalExposureHighlight.spec().default),
+            (SettingId::HdrLocalExposureDetail, SettingId::HdrLocalExposureDetail.spec().default),
         ];
-        for (id, neutral) in [
-            (SettingId::HdrExposure, "1.00"),
-            (SettingId::HdrHighlights, "1.00"),
-            (SettingId::HdrShadows, "1.00"),
-            (SettingId::HdrContrast, "1.00"),
-            (SettingId::HdrSaturation, "1.00"),
-            (SettingId::HdrBlowout, "0.00"),
-            (SettingId::HdrBlackFloor, "0.000"),
-            (SettingId::HdrVignette, "1.00"),
-            (SettingId::HdrDither, "1.00"),
-            (SettingId::HdrGradeStrength, "1.00"),
-            (SettingId::HdrGamutTarget, "auto"),
-            (SettingId::HdrScotopicShift, "1.00"),
-            (SettingId::HdrBloom, "1.00"),
-            (SettingId::HdrLensFlares, "1.00"),
-            (SettingId::HdrDynamicGradient, "1.00"),
-            (SettingId::HdrLocalExposureShadow, "1.00"),
-            (SettingId::HdrLocalExposureHighlight, "1.00"),
-            (SettingId::HdrLocalExposureDetail, "1.00"),
-        ] {
-            if let Some(key) = id.game_key()
-                && let Some(def) = larp_game::settings::SETTINGS.iter().find(|s| s.key == key)
-                && let Some(idx) = def.choices.iter().position(|c| c.text == neutral)
-            {
-                pairs.push((id, idx as u16));
-            }
-        }
         let mut any_ok = false;
-        for (id, val) in pairs {
+        for &(id, val) in pairs {
             if self.lock_reason(id).is_some() {
                 continue;
             }
@@ -1633,16 +1628,29 @@ pub(super) fn custom_label(s: &State, id: SettingId) -> Option<larp_ingame_ui::l
         }
         SettingId::HdrPeak => {
             let o = &s.opts[opt(s, "hdr_peak_nits").ok()?];
-            let nits = o.written().map(|v| v.round() as u32)?;
-            if nits == 0 {
-                Some(Line::format(format_args!("Display")))
-            } else {
-                Some(Line::format(format_args!("{nits} nits")))
-            }
+            let nits = o
+                .written()
+                .or_else(|| {
+                    s.file
+                        .entries()
+                        .find(|e| e.key == "hdr_peak_nits")
+                        .and_then(|e| e.value.trim().parse::<f64>().ok())
+                })
+                .map(|v| v.round() as u32)?;
+            Some(Line::format(format_args!("{nits} nits")))
         }
-        SettingId::HdrPaperWhite => {
-            let o = &s.opts[opt(s, "hdr_game_nits").ok()?];
-            let nits = o.written().map(|v| v.round() as u32)?;
+        SettingId::HdrPaperWhite | SettingId::HdrUiNits => {
+            let key = if id == SettingId::HdrUiNits { "hdr_ui_nits" } else { "hdr_game_nits" };
+            let o = &s.opts[opt(s, key).ok()?];
+            let nits = o
+                .written()
+                .or_else(|| {
+                    s.file
+                        .entries()
+                        .find(|e| e.key == key)
+                        .and_then(|e| e.value.trim().parse::<f64>().ok())
+                })
+                .map(|v| v.round() as u32)?;
             Some(Line::format(format_args!("{nits} nits")))
         }
         SettingId::CardBudget | SettingId::StreamBudget => {

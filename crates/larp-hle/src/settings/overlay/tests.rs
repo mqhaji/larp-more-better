@@ -59,41 +59,56 @@ fn restored_advanced_rows_use_the_engine_options_and_full_ranges() {
         };
         let def = SETTINGS.iter().find(|def| def.key == key).unwrap();
         let spec = id.spec();
-        assert!(spec.advanced, "{key}");
         assert_eq!(spec.when, super::takes(def.when), "{key}");
-        assert_eq!(picks[0], "", "{key}");
-        assert_eq!(spec.default, 0, "{key}");
-        assert!(
-            picks[1..]
-                .iter()
-                .copied()
-                .eq(def.choices.iter().map(|c| c.text)),
-            "{key}"
-        );
-        assert!(
-            Rows::for_tab(spec.home, true).as_slice().contains(&id),
-            "{key}"
-        );
-        assert!(
-            !Rows::for_tab(spec.home, false).as_slice().contains(&id),
-            "{key}"
-        );
-        for query in ["hdr", "tonemap", "lut", "grade"]
-            .into_iter()
-            .filter(|_| key.starts_with("hdr_"))
-        {
+        if key.starts_with("hdr_") {
+            assert!(!spec.advanced, "{key}");
+            if key != "hdr_gamut_target" {
+                assert!(
+                    picks
+                        .iter()
+                        .copied()
+                        .eq(def.choices.iter().map(|c| c.text)),
+                    "{key}"
+                );
+            }
             assert!(
-                Rows::search(query, false).as_slice().contains(&id),
-                "{key}: {query}"
+                Rows::for_tab(spec.home, false).as_slice().contains(&id),
+                "{key}"
+            );
+        } else {
+            assert!(spec.advanced, "{key}");
+            assert_eq!(picks[0], "", "{key}");
+            assert_eq!(spec.default, 0, "{key}");
+            assert!(
+                picks[1..]
+                    .iter()
+                    .copied()
+                    .eq(def.choices.iter().map(|c| c.text)),
+                "{key}"
+            );
+            assert!(
+                Rows::for_tab(spec.home, true).as_slice().contains(&id),
+                "{key}"
+            );
+            assert!(
+                !Rows::for_tab(spec.home, false).as_slice().contains(&id),
+                "{key}"
+            );
+        }
+        if key.starts_with("hdr_") {
+            assert!(
+                Rows::search(spec.label, false).as_slice().contains(&id),
+                "{key}: {}",
+                spec.label
             );
         }
         count += 1;
     }
-    assert_eq!(count, 25);
+    assert_eq!(count, 26);
 
     let path = scratch("full-hdr-range").join("settings.ini");
     let mut state = fresh(path.clone());
-    let id = SettingId::HdrExposure;
+    let id = SettingId::HdrPeak;
     let highest = (id.spec().options.len() - 1) as u16;
     assert!(highest > u16::from(u8::MAX));
     assert_eq!(change(&mut state, id, highest), Ok(Takes::Now));
@@ -184,7 +199,11 @@ fn going_back_to_a_default_takes_the_key_out_of_the_menu_file() {
     let mut s = fresh(path.clone());
     change(&mut s, SettingId::Hdr, value::ON).expect("hdr on");
     change(&mut s, SettingId::Hdr, value::OFF).expect("hdr off");
-    assert!(!kept(&path, "menu_style.ini").contains("hdr"), "{}", kept(&path, "menu_style.ini"));
+    assert!(
+        !kept(&path, "menu_style.ini").lines().any(|l| l.trim_start().starts_with("hdr =")),
+        "{}",
+        kept(&path, "menu_style.ini")
+    );
     assert_eq!(boot_from(&fresh(path)).get(SettingId::Hdr), value::OFF);
 }
 
@@ -545,35 +564,38 @@ fn motion_blur_preserves_strength_when_off_and_replaces_a_seeded_scale() {
 }
 
 #[test]
-fn hdr_peak_offers_100_nit_steps_and_keeps_a_custom_peak_until_the_row_is_moved() {
+fn hdr_peak_offers_log_steps_and_keeps_a_custom_peak_until_the_row_is_moved() {
     let Link::Opt { key, picks } = link(SettingId::HdrPeak) else { panic!("the HDR peak row is a settings option") };
-    let stops: Vec<String> = (4..=100).map(|hundreds| (hundreds * 100).to_string()).chain(["display".to_owned()]).collect();
+    let stops: Vec<String> = (48..=1000)
+        .chain((1005..=2000).step_by(5))
+        .chain((2050..=10_000).step_by(50))
+        .map(|n| n.to_string())
+        .collect();
     assert_eq!(picks.to_vec(), stops);
     let def = SETTINGS.iter().find(|d| d.key == key).expect("hdr_peak_nits");
     let labels = SettingId::HdrPeak.spec().options;
     assert_eq!(labels.len(), picks.len());
     for (pick, label) in picks.iter().zip(labels) {
         assert!(def.choices.iter().any(|c| c.text == *pick), "{pick} is a settings choice");
-        let expected = if *pick == "display" { "Display".to_owned() } else { format!("{pick} nits") };
-        assert_eq!(*label, expected);
+        assert_eq!(*label, *pick);
     }
-    assert_eq!(labels[usize::from(SettingId::HdrPeak.spec().default)], "Display");
+    assert_eq!(labels[usize::from(SettingId::HdrPeak.spec().default)], "1000");
 
     let path = scratch("hdr-peak-1300").join("settings.ini");
     std::fs::write(&path, "hdr_peak_nits = 1300\n").expect("settings.ini");
-    assert_eq!(boot_from(&fresh(path)).known(SettingId::HdrPeak), Some(9));
+    assert_eq!(boot_from(&fresh(path)).known(SettingId::HdrPeak), Some(1012));
 
     let path = scratch("hdr-peak-custom").join("settings.ini");
-    std::fs::write(&path, "hdr_peak_nits = 1350\n").expect("settings.ini");
+    std::fs::write(&path, "hdr_peak_nits = 1352\n").expect("settings.ini");
     let mut s = fresh(path.clone());
-    assert_eq!(boot_from(&s).known(SettingId::HdrPeak), None, "1350 stays custom instead of snapping");
-    assert_eq!(super::custom_label(&s, SettingId::HdrPeak).map(|l| l.as_str().to_owned()).as_deref(), Some("1350 nits"));
+    assert_eq!(boot_from(&s).known(SettingId::HdrPeak), None, "1352 stays custom instead of snapping");
+    assert_eq!(super::custom_label(&s, SettingId::HdrPeak).map(|l| l.as_str().to_owned()).as_deref(), Some("1352 nits"));
     assert_eq!(change(&mut s, SettingId::Refresh, value::FPS_60), Ok(Takes::Now));
-    assert!(kept(&path, "settings.ini").lines().any(|l| l.trim() == "hdr_peak_nits = 1350"));
-    assert_eq!(change(&mut s, SettingId::HdrPeak, 8), Ok(Takes::Now));
+    assert!(kept(&path, "settings.ini").lines().any(|l| l.trim() == "hdr_peak_nits = 1352"));
+    assert_eq!(change(&mut s, SettingId::HdrPeak, 952), Ok(Takes::Now));
     let text = kept(&path, "settings.ini");
-    assert!(text.lines().any(|l| l.trim() == "hdr_peak_nits = 1200"), "{text}");
-    assert!(!text.contains("1350"));
+    assert!(text.lines().any(|l| l.trim() == "hdr_peak_nits = 1000"), "{text}");
+    assert!(!text.contains("1352"));
 }
 
 #[test]
@@ -586,11 +608,11 @@ fn launcher_values_outside_the_old_lists_still_seed_their_rows() {
     set_game_setting(&mut doc, "hdr_peak_nits", "1500");
     let path = scratch("launcher-only-values").join("settings.ini");
     let state = reloaded(&path, &doc.serialize());
-    for (id, expected) in [(SettingId::ControlPreset, 2), (SettingId::DlssPreset, 1), (SettingId::HdrPeak, 11)] {
+    for (id, expected) in [(SettingId::ControlPreset, 2), (SettingId::DlssPreset, 1), (SettingId::HdrPeak, 1052)] {
         assert_eq!(shown(&state, id), Some(expected), "{id:?}");
     }
-    assert_eq!(boot_from(&state).known(SettingId::HdrPeak), Some(11));
-    for (peak, stop) in [("1525", None), ("4100", Some(37)), ("10000", Some(96)), ("150", None)] {
+    assert_eq!(boot_from(&state).known(SettingId::HdrPeak), Some(1052));
+    for (peak, stop) in [("1527", None), ("4100", Some(1194)), ("10000", Some(1312)), ("150", Some(102))] {
         let path = scratch("hdr-peak-off-grid").join("settings.ini");
         std::fs::write(&path, format!("hdr_peak_nits = {peak}\n")).expect("settings.ini");
         let s = fresh(path);
@@ -679,10 +701,10 @@ fn v070_2560x1080_preset_m_dlss_rr_paper_white_and_lmb_unlock_semantics() {
     assert_eq!(wanted(&s, "upscaler"), Some("dlss-rr"));
     assert_eq!(boot_from(&s).get(SettingId::Upscaler), value::UPSCALER_DLSS_RR);
 
-    // 5. HDR Paper White (`hdr_game_nits`) persists and reads back cleanly.
-    assert_eq!(change(&mut s, SettingId::HdrPaperWhite, 3), Ok(Takes::Now));
+    // 5. HDR Diffuse White (`hdr_game_nits`) persists and reads back cleanly (150 = index 102 from 48).
+    assert_eq!(change(&mut s, SettingId::HdrPaperWhite, 102), Ok(Takes::Now));
     assert_eq!(wanted(&s, "hdr_game_nits"), Some("150"));
-    assert_eq!(boot_from(&s).get(SettingId::HdrPaperWhite), 3);
+    assert_eq!(boot_from(&s).get(SettingId::HdrPaperWhite), 102);
     assert!(
         std::fs::read_to_string(&path).unwrap_or_default().contains("hdr_game_nits = 150"),
         "hdr_game_nits persisted to settings file"

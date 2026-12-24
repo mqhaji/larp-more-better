@@ -624,7 +624,6 @@ pub(super) struct Blit {
     pub shoulder: Place,
     pub reg: u8,
     pub mode: Value,
-    pub dither_flag: Option<Value>,
     pub brightness: Option<[(Place, u8, Value); 3]>,
 }
 
@@ -661,34 +660,10 @@ fn find_blit(code: &Code, hash: u64) -> Result<Blit, &'static str> {
     if hash == BLITS[0] && brightness.is_none() {
         return Err("expected output brightness mapping");
     }
-    let dither_flag = if hash == BLITS[1] {
-        [
-            "s_buffer_load_dwordx4",
-            "s_buffer_load_dwordx2",
-            "s_buffer_load_dword",
-            "s_buffer_load_dwordx8",
-        ]
-        .into_iter()
-        .find_map(|name| find_cb_load(code, 0x80, name, 32, Some(table)))
-        .filter(|(flag, _, _)| {
-            code.insts()
-                .filter(|(_, _, inst, _)| matches!(inst.fields, Fields::Exp { target: 0, .. }))
-                .all(|(b, i, _, _)| {
-                    code.dominates(*flag, (b, i)) && code.dominates(mode_place, (b, i))
-                })
-        })
-        .map(|(_, value, _)| value)
-    } else {
-        None
-    };
-    if hash == BLITS[1] && dither_flag.is_none() {
-        eprintln!("HDR-JOIN {hash:016x}: not joined: native dither flag is absent");
-    }
     Ok(Blit {
         shoulder,
         reg,
         mode,
-        dither_flag,
         brightness,
     })
 }
