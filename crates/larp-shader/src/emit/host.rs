@@ -281,7 +281,7 @@ impl Host {
                 sv_idx += 1;
             }
         }
-        if super::hdr_join::on() {
+        if super::hdr_join::active() {
             params.push(D3D12_ROOT_PARAMETER1 {
                 ParameterType: D3D12_ROOT_PARAMETER_TYPE_CBV,
                 Anonymous: D3D12_ROOT_PARAMETER1_0 {

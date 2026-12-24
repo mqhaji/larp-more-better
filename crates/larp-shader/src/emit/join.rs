@@ -33,6 +33,9 @@ pub(super) const HDR_CALIBRATION: &str = include_str!("join/hdr_calibration_join
 pub(super) const HDR_SCREENSHOT: &str = include_str!("join/hdr_screenshot_join.ll");
 /// The HDR-to-SDR UI blur copy's function (`shaders/hdr/blur_join.hlsl`, `larp_hdr_blur_join`).
 pub(super) const HDR_BLUR: &str = include_str!("join/hdr_blur_join.ll");
+/// SDR-effects encode/decode (`shaders/hdr/sdr_effects.hlsli`).
+pub(super) const HDR_SDR_ENCODE: &str = include_str!("join/hdr_sdr_encode.ll");
+pub(super) const HDR_SDR_DECODE: &str = include_str!("join/hdr_sdr_decode.ll");
 
 /// What the function is called with: the program's values.
 pub(super) struct Args {
@@ -758,6 +761,8 @@ mod tests {
             ("HDR_CALIBRATION", HDR_CALIBRATION, 100),
             ("HDR_SCREENSHOT", HDR_SCREENSHOT, 1),
             ("HDR_BLUR", HDR_BLUR, 1),
+            ("HDR_SDR_ENCODE", HDR_SDR_ENCODE, 1),
+            ("HDR_SDR_DECODE", HDR_SDR_DECODE, 1),
         ] {
             let blocks = parse(text).unwrap_or_else(|e| panic!("{name}: {e}"));
             assert!(blocks.len() >= min_blocks, "{name}: {} blocks", blocks.len());

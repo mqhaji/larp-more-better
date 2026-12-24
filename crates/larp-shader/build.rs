@@ -108,6 +108,8 @@ const DATA_SOURCES: &[&str] = &[
     "emit/join/hdr_calibration_join.ll",
     "emit/join/hdr_screenshot_join.ll",
     "emit/join/hdr_blur_join.ll",
+    "emit/join/hdr_sdr_encode.ll",
+    "emit/join/hdr_sdr_decode.ll",
     "emit/by_hash/alike.rs",
     "emit/by_hash/batched_lane_reads.rs",
     "emit/by_hash/bounded_scalar_reads.rs",

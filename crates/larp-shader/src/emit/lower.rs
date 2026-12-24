@@ -7114,10 +7114,14 @@ impl<'a> Lower<'a> {
                     self.close_span();
                     self.meeting_barrier();
                 }
+                self.hdr_sdr_effects_before(b, i)
+                    .map_err(|w| unsupported(p.blocks[b].insts[i].machine.offset, w))?;
                 self.inst(b, i)?;
                 self.hdr_blit(b, i);
                 self.hdr_ui_blit(b, i);
                 self.hdr_vignette(b, i);
+                self.hdr_sdr_effects_after(b, i)
+                    .map_err(|w| unsupported(p.blocks[b].insts[i].machine.offset, w))?;
                 self.hdr_calibration_at(b, i).map_err(|w| unsupported(p.blocks[b].insts[i].machine.offset, w))?;
                 self.hdr_screenshot_at(b, i).map_err(|w| unsupported(p.blocks[b].insts[i].machine.offset, w))?;
                 self.mode16 = round16_after(&p.blocks[b].insts[i], self.mode16);
@@ -20122,6 +20126,8 @@ impl<'a> Lower<'a> {
         let on = if let Some(flag) = guest_hdr {
             let hdr = self.s.m.cmp(c, pred::NE, flag, zero);
             self.s.m.bin(c, Bin::And, on, hdr)
+        } else if self.hdr_sites.sdr_effects.is_some() {
+            on
         } else {
             self.s.m.bool(false)
         };
@@ -20153,6 +20159,198 @@ impl<'a> Lower<'a> {
         let is_custom = self.s.m.cmp(block, pred::OGT, tm, half);
         let is_active = self.s.m.cmp(block, pred::OGT, flags, half);
         self.s.m.bin(block, Bin::And, is_active, is_custom)
+    }
+
+    fn hdr_sdr_effects_active(&mut self) -> Result<V, Why> {
+        let block = self.cur;
+        let constants = self.s.layer_constants_handle();
+        let ret = self.s.t.cbuf_ret;
+        let half = self.s.m.f32(0.5f32.to_bits());
+        let five_half = self.s.m.f32(5.5f32.to_bits());
+        let row0 = self.s.m.i32(0);
+        let r0 = self.s.op(block, "cbufferLoadLegacy.i32", Attr::ReadOnly, ret, 59, &[constants, row0]);
+        let tm_bits = self.s.m.extract(block, r0, 0);
+        let tm = self.s.m.cast(block, Cast::Bitcast, tm_bits, self.s.t.f32);
+        let row3 = self.s.m.i32(3);
+        let r3 = self.s.op(block, "cbufferLoadLegacy.i32", Attr::ReadOnly, ret, 59, &[constants, row3]);
+        let flags_bits = self.s.m.extract(block, r3, 3);
+        let flags = self.s.m.cast(block, Cast::Bitcast, flags_bits, self.s.t.f32);
+        let gt_zero = self.s.m.cmp(block, pred::OGT, tm, half);
+        let lt_hdrshot = self.s.m.cmp(block, pred::OLT, tm, five_half);
+        let is_active = self.s.m.cmp(block, pred::OGT, flags, half);
+        let on = self.s.m.bin(block, Bin::And, is_active, gt_zero);
+        let mut on = self.s.m.bin(block, Bin::And, on, lt_hdrshot);
+        if let Some(flag) = self.hdr_sites.hdr_flag {
+            let guest_hdr = self.hdr_flag(flag)?;
+            let zero = self.s.m.i32(0);
+            let is_hdr = self.s.m.cmp(self.cur, pred::NE, guest_hdr, zero);
+            on = self.s.m.bin(self.cur, Bin::And, on, is_hdr);
+        }
+        if let Some(use_luts) = self.hdr_sites.sdr_effects.and_then(|s| s.use_luts) {
+            let ul = self.i32_of(use_luts)?;
+            let zero = self.s.m.i32(0);
+            let is_lut = self.s.m.cmp(self.cur, pred::NE, ul, zero);
+            on = self.s.m.bin(self.cur, Bin::And, on, is_lut);
+        }
+        Ok(on)
+    }
+
+    fn hdr_apply_rgb_join(&mut self, text: &str, rgb_vals: [Value; 3], on: V) -> Result<(), Why> {
+        let rgb = [
+            self.float_of(rgb_vals[0])?,
+            self.float_of(rgb_vals[1])?,
+            self.float_of(rgb_vals[2])?,
+        ];
+        let start = self.cur;
+        let join_block = self.s.m.new_block();
+        let pass_block = self.s.m.new_block();
+        let merge_block = self.s.m.new_block();
+        let constants = self.s.layer_constants_handle();
+        let args = super::join::Args {
+            inputs: vec![rgb.to_vec()],
+            texture: None,
+            sampler: None,
+            params_buf: None,
+            lut_buf: None,
+            params_base: None,
+            lut_base: None,
+            constants,
+        };
+        let (join_exit, out) = super::join::emit(&mut self.s, join_block, text, &args)
+            .map_err(|why| {
+                eprintln!(
+                    "HDR-JOIN {:016x}: SDR-effects join failed: {why}",
+                    super::by_hash::current_hash()
+                );
+                "HDR SDR-effects join failed"
+            })?;
+        self.s.m.terminate(join_exit, Term::Br(merge_block));
+        self.s.m.terminate(pass_block, Term::Br(merge_block));
+        self.s.m.terminate(start, Term::CondBr(on, join_block, pass_block));
+        let f32t = self.s.t.f32;
+        self.cur = merge_block;
+        for c in 0..3 {
+            let phi = self.s.m.phi(merge_block, f32t);
+            self.s
+                .m
+                .set_phi(phi, vec![(out[c], join_exit), (rgb[c], pass_block)]);
+            let dword = self.as_int(phi);
+            self.vals.insert(rgb_vals[c], Val::I32(dword));
+            self.floats.insert(rgb_vals[c], phi);
+        }
+        Ok(())
+    }
+
+    fn hdr_sdr_effects_before(&mut self, b: usize, i: usize) -> Result<(), Why> {
+        let Some((place, rgb_vals)) = self
+            .hdr_sites
+            .sdr_effects
+            .and_then(|s| s.composite_decode)
+            .filter(|&(p, _)| p == (b, i))
+        else {
+            return Ok(());
+        };
+        let _ = place;
+        let on = self.hdr_sdr_effects_active()?;
+        self.hdr_apply_rgb_join(super::join::HDR_SDR_DECODE, rgb_vals, on)
+    }
+
+    fn hdr_sdr_effects_after(&mut self, b: usize, i: usize) -> Result<(), Why> {
+        let Some(fx) = self.hdr_sites.sdr_effects else {
+            return Ok(());
+        };
+        if let Some((place, rgb_vals)) = fx.late_encode
+            && place == (b, i)
+        {
+            let on = self.hdr_sdr_effects_active()?;
+            self.hdr_apply_rgb_join(super::join::HDR_SDR_ENCODE, rgb_vals, on)?;
+        }
+        if fx.vig_white.0 == (b, i) {
+            let reg = fx.vig_white.1;
+            if let Some(new) = self.x.p.blocks[b].insts[i].write(Reg::S(reg)) {
+                let vanilla = self.float_of(new)?;
+                let on = self.hdr_sdr_effects_active()?;
+                let zero = self.s.m.f32(0.0f32.to_bits());
+                let passed = self.s.m.select(self.cur, on, zero, vanilla);
+                let dword = self.as_int(passed);
+                self.vals.insert(new, Val::I32(dword));
+                self.floats.insert(new, passed);
+            }
+        }
+        let Some(fg) = fx.film_grain else {
+            return Ok(());
+        };
+        if fg.blend_load == (b, i) {
+            let inst = &self.x.p.blocks[b].insts[i];
+            if let (Some(strength_v), Some(compress_v)) = (
+                inst.write(Reg::S(fg.strength_reg)),
+                inst.write(Reg::S(fg.compress_reg)),
+            ) {
+                let vanilla_strength = self.float_of(strength_v)?;
+                let vanilla_compress = self.i32_of(compress_v)?;
+                let soft_light = self.i32_of(fg.soft_light)?;
+                let overlay = self.i32_of(fg.overlay)?;
+                let on = self.hdr_sdr_effects_active()?;
+                let c = self.cur;
+                let zero_i = self.s.m.i32(0);
+                let has_hdr = self.s.m.cmp(c, pred::NE, vanilla_compress, zero_i);
+                let unscale = self.s.m.bin(c, Bin::And, on, has_hdr);
+                let is_soft = self.s.m.cmp(c, pred::NE, soft_light, zero_i);
+                let is_over = self.s.m.cmp(c, pred::NE, overlay, zero_i);
+                let is_blend = self.s.m.bin(c, Bin::Or, is_soft, is_over);
+                let two = self.s.m.f32(2.0f32.to_bits());
+                let twenty = self.s.m.f32(20.0f32.to_bits());
+                let inv_scale = self.s.m.select(c, is_blend, two, twenty);
+                let scaled = self.s.m.bin(c, Bin::Mul, vanilla_strength, inv_scale);
+                let new_strength = self.s.m.select(c, unscale, scaled, vanilla_strength);
+                let strength_dw = self.as_int(new_strength);
+                self.vals.insert(strength_v, Val::I32(strength_dw));
+                self.floats.insert(strength_v, new_strength);
+                let new_compress = self.s.m.select(c, on, zero_i, vanilla_compress);
+                self.vals.insert(compress_v, Val::I32(new_compress));
+                self.floats.remove(&compress_v);
+            }
+        }
+        if let Some((_, dst_reg, color_val)) =
+            fg.sqrts.into_iter().find(|&(place, _, _)| place == (b, i))
+            && let Some(new) = self.x.p.blocks[b].insts[i].write(Reg::V(dst_reg))
+        {
+            let vanilla_sqrt = self.float_of(new)?;
+            let color = self.float_of(color_val)?;
+            let on = self.hdr_sdr_effects_active()?;
+            let c = self.cur;
+            let f32t = self.s.t.f32;
+            let zero = self.s.m.f32(0.0f32.to_bits());
+            let abs_c = self.s.op(c, "unary.f32", Attr::ReadNone, f32t, 6, &[color]);
+            let root = self.s.op(c, "unary.f32", Attr::ReadNone, f32t, 24, &[abs_c]);
+            let neg_root = self.s.m.bin(c, Bin::Sub, zero, root);
+            let is_neg = self.s.m.cmp(c, pred::OLT, color, zero);
+            let sign_root = self.s.m.select(c, is_neg, neg_root, root);
+            let passed = self.s.m.select(c, on, sign_root, vanilla_sqrt);
+            let dword = self.as_int(passed);
+            self.vals.insert(new, Val::I32(dword));
+            self.floats.insert(new, passed);
+        }
+        if let Some((_, dst_reg, one_minus_2g_val, color_val, two_g_val)) =
+            fg.darks.into_iter().find(|&(place, _, _, _, _)| place == (b, i))
+            && let Some(new) = self.x.p.blocks[b].insts[i].write(Reg::V(dst_reg))
+        {
+            let vanilla_dark = self.float_of(new)?;
+            let one_minus_2g = self.float_of(one_minus_2g_val)?;
+            let color = self.float_of(color_val)?;
+            let two_g = self.float_of(two_g_val)?;
+            let on = self.hdr_sdr_effects_active()?;
+            let c = self.cur;
+            let f32t = self.s.t.f32;
+            let abs_c = self.s.op(c, "unary.f32", Attr::ReadNone, f32t, 6, &[color]);
+            let prod = self.s.m.bin(c, Bin::Mul, one_minus_2g, abs_c);
+            let safe_dark = self.s.m.bin(c, Bin::Add, prod, two_g);
+            let passed = self.s.m.select(c, on, safe_dark, vanilla_dark);
+            let dword = self.as_int(passed);
+            self.vals.insert(new, Val::I32(dword));
+            self.floats.insert(new, passed);
+        }
+        Ok(())
     }
 
     fn hdr_static_table_entry(&mut self, src: &Source) -> Result<(u8, u32, V), Why> {
@@ -21684,7 +21882,70 @@ impl<'a> Lower<'a> {
             (true, true) => ("storePrimitiveOutput", 172),
         };
         let pq_dither = if e.target == Target::Color(0) { self.pq_dither() } else { None };
-        let blur_rgb = if e.target == Target::Color(0)
+        let export_rgb = if e.target == Target::Color(0)
+            && self
+                .hdr_sites
+                .sdr_effects
+                .and_then(|s| s.late_export)
+                .is_some_and(|p| p == (b, i))
+        {
+            let mut vanilla_vals = [None; 3];
+            for &(_, col, value, half) in &stores {
+                if col < 3 && half.is_none() {
+                    vanilla_vals[usize::from(col)] = Some(self.float_of(value)?);
+                }
+            }
+            if vanilla_vals.iter().all(Option::is_some) {
+                let rgb = vanilla_vals.map(|v| v.expect("checked"));
+                let on = self.hdr_sdr_effects_active()?;
+                let start = self.cur;
+                let custom_block = self.s.m.new_block();
+                let vanilla_block = self.s.m.new_block();
+                let merge_block = self.s.m.new_block();
+                let constants = self.s.layer_constants_handle();
+                let args = super::join::Args {
+                    inputs: vec![rgb.to_vec()],
+                    texture: None,
+                    sampler: None,
+                    params_buf: None,
+                    lut_buf: None,
+                    params_base: None,
+                    lut_base: None,
+                    constants,
+                };
+                let (custom_exit, out) = super::join::emit(
+                    &mut self.s,
+                    custom_block,
+                    super::join::HDR_SDR_DECODE,
+                    &args,
+                )
+                .map_err(|why| {
+                    eprintln!(
+                        "HDR-JOIN {:016x}: late composite decode not joined: {why}",
+                        super::by_hash::current_hash()
+                    );
+                    "HDR late composite decode join failed"
+                })?;
+                self.s.m.terminate(custom_exit, Term::Br(merge_block));
+                self.s.m.terminate(vanilla_block, Term::Br(merge_block));
+                self.s
+                    .m
+                    .terminate(start, Term::CondBr(on, custom_block, vanilla_block));
+                let f32t = self.s.t.f32;
+                let mut merged = [out[0]; 3];
+                for c in 0..3 {
+                    let phi = self.s.m.phi(merge_block, f32t);
+                    self.s
+                        .m
+                        .set_phi(phi, vec![(out[c], custom_exit), (rgb[c], vanilla_block)]);
+                    merged[c] = phi;
+                }
+                self.cur = merge_block;
+                Some(merged)
+            } else {
+                None
+            }
+        } else if e.target == Target::Color(0)
             && let Some(blur) = self.hdr_sites.ui_blur.filter(|u| u.export == (b, i))
         {
             let ap1 = [
@@ -21755,7 +22016,7 @@ impl<'a> Lower<'a> {
         while let Some((id, mut col, value, half)) = stores.next() {
             let packed = !self.s.pixel && !primitive && self.packed_f16_pairs.contains(&id);
             let (mut x, blur_float) =
-                if let Some(rgb) = blur_rgb.filter(|_| col < 3 && half.is_none()) {
+                if let Some(rgb) = export_rgb.filter(|_| col < 3 && half.is_none()) {
                     let f = rgb[usize::from(col)];
                     (self.as_int(f), Some(f))
                 } else {

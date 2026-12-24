@@ -25,7 +25,7 @@ define void @main() {
   %20 = extractvalue %dx.types.CBufRet.f32 %19, 3
   %21 = fcmp ugt float %20, 5.000000e-01
   %22 = and i1 %18, %21
-  br i1 %22, label %23, label %203
+  br i1 %22, label %23, label %255
 ; <label>:23
   %24 = call %dx.types.CBufRet.f32 @dx.op.cbufferLoadLegacy.f32(i32 59, %dx.types.Handle %3, i32 0)
   %25 = extractvalue %dx.types.CBufRet.f32 %24, 0
@@ -109,7 +109,7 @@ define void @main() {
   %90 = select i1 %87, float %88, float %82
   %91 = select i1 %87, float 0.000000e+00, float %83
   %92 = select i1 %87, float %89, float %84
-  br label %203
+  br label %255
 ; <label>:93
   %94 = call %dx.types.CBufRet.f32 @dx.op.cbufferLoadLegacy.f32(i32 59, %dx.types.Handle %3, i32 2)
   %95 = extractvalue %dx.types.CBufRet.f32 %94, 3
@@ -125,13 +125,13 @@ define void @main() {
   %103 = phi float [ %101, %98 ], [ 1.000000e+00, %93 ]
   %104 = fadd float %96, -1.000000e+00
   %105 = call float @dx.op.unary.f32(i32 6, float %104), !dx.precise !29
-  %106 = fcmp ugt float %105, 0x3F1A36E2E0000000
+  %106 = fcmp ogt float %105, 0x3F1A36E2E0000000
   br i1 %106, label %111, label %107
 ; <label>:107
   %108 = fadd float %103, -1.000000e+00
   %109 = call float @dx.op.unary.f32(i32 6, float %108), !dx.precise !29
-  %110 = fcmp ugt float %109, 0x3F1A36E2E0000000
-  br i1 %110, label %111, label %203
+  %110 = fcmp ogt float %109, 0x3F1A36E2E0000000
+  br i1 %110, label %111, label %202
 ; <label>:111
   %112 = call i1 @dx.op.isSpecialFloat.f32(i32 10, float %10)
   br i1 %112, label %113, label %115
@@ -184,68 +184,127 @@ define void @main() {
   br label %149
 ; <label>:149
   %150 = phi float [ %148, %147 ], [ 0.000000e+00, %144 ]
-  %151 = fcmp ogt float %105, 0x3F1A36E2E0000000
-  br i1 %151, label %152, label %165
-; <label>:152
-  %153 = fsub float %140, %116
-  %154 = fsub float %145, %121
-  %155 = fsub float %150, %126
+  br i1 %106, label %151, label %164
+; <label>:151
+  %152 = fsub float %140, %116
+  %153 = fsub float %145, %121
+  %154 = fsub float %150, %126
+  %155 = fmul float %96, %152
   %156 = fmul float %96, %153
   %157 = fmul float %96, %154
-  %158 = fmul float %96, %155
-  %159 = fadd float %116, %156
-  %160 = fadd float %121, %157
-  %161 = fadd float %126, %158
+  %158 = fadd float %116, %155
+  %159 = fadd float %121, %156
+  %160 = fadd float %126, %157
+  %161 = call float @dx.op.binary.f32(i32 35, float %158, float 0.000000e+00), !dx.precise !29
   %162 = call float @dx.op.binary.f32(i32 35, float %159, float 0.000000e+00), !dx.precise !29
   %163 = call float @dx.op.binary.f32(i32 35, float %160, float 0.000000e+00), !dx.precise !29
-  %164 = call float @dx.op.binary.f32(i32 35, float %161, float 0.000000e+00), !dx.precise !29
-  br label %165
-; <label>:165
-  %166 = phi float [ %162, %152 ], [ %140, %149 ]
-  %167 = phi float [ %163, %152 ], [ %145, %149 ]
-  %168 = phi float [ %164, %152 ], [ %150, %149 ]
+  br label %164
+; <label>:164
+  %165 = phi float [ %161, %151 ], [ %140, %149 ]
+  %166 = phi float [ %162, %151 ], [ %145, %149 ]
+  %167 = phi float [ %163, %151 ], [ %150, %149 ]
+  %168 = fmul float %103, %165
   %169 = fmul float %103, %166
   %170 = fmul float %103, %167
-  %171 = fmul float %103, %168
+  %171 = call float @dx.op.binary.f32(i32 35, float %168, float 0.000000e+00), !dx.precise !29
   %172 = call float @dx.op.binary.f32(i32 35, float %169, float 0.000000e+00), !dx.precise !29
   %173 = call float @dx.op.binary.f32(i32 35, float %170, float 0.000000e+00), !dx.precise !29
-  %174 = call float @dx.op.binary.f32(i32 35, float %171, float 0.000000e+00), !dx.precise !29
+  %174 = fadd float %171, 0x3F696F8E80000000
   %175 = fadd float %172, 0x3F696F8E80000000
   %176 = fadd float %173, 0x3F696F8E80000000
-  %177 = fadd float %174, 0x3F696F8E80000000
+  %177 = fadd float %174, 0x3E7AD7F2A0000000
   %178 = fadd float %175, 0x3E7AD7F2A0000000
   %179 = fadd float %176, 0x3E7AD7F2A0000000
-  %180 = fadd float %177, 0x3E7AD7F2A0000000
+  %180 = fdiv float %177, 0x3FC70A3D80000000
   %181 = fdiv float %178, 0x3FC70A3D80000000
   %182 = fdiv float %179, 0x3FC70A3D80000000
-  %183 = fdiv float %180, 0x3FC70A3D80000000
+  %183 = call float @dx.op.unary.f32(i32 23, float %180), !dx.precise !29
   %184 = call float @dx.op.unary.f32(i32 23, float %181), !dx.precise !29
   %185 = call float @dx.op.unary.f32(i32 23, float %182), !dx.precise !29
-  %186 = call float @dx.op.unary.f32(i32 23, float %183), !dx.precise !29
+  %186 = fdiv float %183, 1.400000e+01
   %187 = fdiv float %184, 1.400000e+01
   %188 = fdiv float %185, 1.400000e+01
-  %189 = fdiv float %186, 1.400000e+01
+  %189 = fadd float %186, 0x3FDAC6B1A0000000
   %190 = fadd float %187, 0x3FDAC6B1A0000000
   %191 = fadd float %188, 0x3FDAC6B1A0000000
-  %192 = fadd float %189, 0x3FDAC6B1A0000000
+  %192 = call float @dx.op.unary.f32(i32 7, float %189), !dx.precise !29
   %193 = call float @dx.op.unary.f32(i32 7, float %190), !dx.precise !29
   %194 = call float @dx.op.unary.f32(i32 7, float %191), !dx.precise !29
-  %195 = call float @dx.op.unary.f32(i32 7, float %192), !dx.precise !29
+  %195 = call float @dx.op.tertiary.f32(i32 46, float %5, float %192, float %6), !dx.precise !29
   %196 = call float @dx.op.tertiary.f32(i32 46, float %5, float %193, float %6), !dx.precise !29
   %197 = call float @dx.op.tertiary.f32(i32 46, float %5, float %194, float %6), !dx.precise !29
-  %198 = call float @dx.op.tertiary.f32(i32 46, float %5, float %195, float %6), !dx.precise !29
-  %199 = call %dx.types.ResRet.f32 @dx.op.sampleLevel.f32(i32 62, %dx.types.Handle %1, %dx.types.Handle %2, float %196, float %197, float %198, float undef, i32 0, i32 0, i32 0, float 0.000000e+00)
-  %200 = extractvalue %dx.types.ResRet.f32 %199, 0
-  %201 = extractvalue %dx.types.ResRet.f32 %199, 1
-  %202 = extractvalue %dx.types.ResRet.f32 %199, 2
-  br label %203
-; <label>:203
-  %204 = phi float [ %200, %165 ], [ %13, %0 ], [ %90, %67 ], [ %13, %107 ]
-  %205 = phi float [ %201, %165 ], [ %14, %0 ], [ %91, %67 ], [ %14, %107 ]
-  %206 = phi float [ %202, %165 ], [ %15, %0 ], [ %92, %67 ], [ %15, %107 ]
-  call void @dx.op.storeOutput.f32(i32 5, i32 0, i32 0, i8 0, float %204)
-  call void @dx.op.storeOutput.f32(i32 5, i32 0, i32 0, i8 1, float %205)
-  call void @dx.op.storeOutput.f32(i32 5, i32 0, i32 0, i8 2, float %206)
+  %198 = call %dx.types.ResRet.f32 @dx.op.sampleLevel.f32(i32 62, %dx.types.Handle %1, %dx.types.Handle %2, float %195, float %196, float %197, float undef, i32 0, i32 0, i32 0, float 0.000000e+00)
+  %199 = extractvalue %dx.types.ResRet.f32 %198, 0
+  %200 = extractvalue %dx.types.ResRet.f32 %198, 1
+  %201 = extractvalue %dx.types.ResRet.f32 %198, 2
+  br label %202
+; <label>:202
+  %203 = phi float [ %199, %164 ], [ %13, %107 ]
+  %204 = phi float [ %200, %164 ], [ %14, %107 ]
+  %205 = phi float [ %201, %164 ], [ %15, %107 ]
+  %206 = add i32 %27, -1
+  %207 = icmp ult i32 %206, 4
+  br i1 %207, label %208, label %255
+; <label>:208
+  %209 = extractvalue %dx.types.CBufRet.f32 %24, 2
+  %210 = call float @dx.op.binary.f32(i32 35, float %209, float 4.000000e+01), !dx.precise !29
+  %211 = call float @dx.op.binary.f32(i32 36, float %210, float 1.000000e+03), !dx.precise !29
+  %212 = fmul float %203, 0x3FFB47E380000000
+  %213 = call float @dx.op.tertiary.f32(i32 46, float 0xBFE3E5B8A0000000, float %204, float %212), !dx.precise !29
+  %214 = call float @dx.op.tertiary.f32(i32 46, float 0xBFB5507420000000, float %205, float %213), !dx.precise !29
+  %215 = fmul float %203, 0xBFC0AC3E00000000
+  %216 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF240BC80000000, float %204, float %215), !dx.precise !29
+  %217 = call float @dx.op.tertiary.f32(i32 46, float 0xBF859A5B60000000, float %205, float %216), !dx.precise !29
+  %218 = fmul float %203, 0xBF98945600000000
+  %219 = call float @dx.op.tertiary.f32(i32 46, float 0xBFC0820E20000000, float %204, float %218), !dx.precise !29
+  %220 = call float @dx.op.tertiary.f32(i32 46, float 0x3FF2729320000000, float %205, float %219), !dx.precise !29
+  %221 = fdiv float %214, %211
+  %222 = fdiv float %217, %211
+  %223 = fdiv float %220, %211
+  %224 = call float @dx.op.unary.f32(i32 6, float %221), !dx.precise !29
+  %225 = fcmp ugt float %224, 0.000000e+00
+  br i1 %225, label %226, label %233
+; <label>:226
+  %227 = call float @dx.op.unary.f32(i32 23, float %224), !dx.precise !29
+  %228 = fmul float %227, 0x3FDAAAAAA0000000
+  %229 = call float @dx.op.unary.f32(i32 21, float %228), !dx.precise !29
+  %230 = fcmp olt float %221, 0.000000e+00
+  %231 = fsub float -0.000000e+00, %229
+  %232 = select i1 %230, float %231, float %229
+  br label %233
+; <label>:233
+  %234 = phi float [ %232, %226 ], [ 0.000000e+00, %208 ]
+  %235 = call float @dx.op.unary.f32(i32 6, float %222), !dx.precise !29
+  %236 = fcmp ugt float %235, 0.000000e+00
+  br i1 %236, label %237, label %244
+; <label>:237
+  %238 = call float @dx.op.unary.f32(i32 23, float %235), !dx.precise !29
+  %239 = fmul float %238, 0x3FDAAAAAA0000000
+  %240 = call float @dx.op.unary.f32(i32 21, float %239), !dx.precise !29
+  %241 = fcmp olt float %222, 0.000000e+00
+  %242 = fsub float -0.000000e+00, %240
+  %243 = select i1 %241, float %242, float %240
+  br label %244
+; <label>:244
+  %245 = phi float [ %243, %237 ], [ 0.000000e+00, %233 ]
+  %246 = call float @dx.op.unary.f32(i32 6, float %223), !dx.precise !29
+  %247 = fcmp ugt float %246, 0.000000e+00
+  br i1 %247, label %248, label %255
+; <label>:248
+  %249 = call float @dx.op.unary.f32(i32 23, float %246), !dx.precise !29
+  %250 = fmul float %249, 0x3FDAAAAAA0000000
+  %251 = call float @dx.op.unary.f32(i32 21, float %250), !dx.precise !29
+  %252 = fcmp olt float %223, 0.000000e+00
+  %253 = fsub float -0.000000e+00, %251
+  %254 = select i1 %252, float %253, float %251
+  br label %255
+; <label>:255
+  %256 = phi float [ %13, %0 ], [ %90, %67 ], [ %203, %202 ], [ %234, %244 ], [ %234, %248 ]
+  %257 = phi float [ %14, %0 ], [ %91, %67 ], [ %204, %202 ], [ %245, %244 ], [ %245, %248 ]
+  %258 = phi float [ %15, %0 ], [ %92, %67 ], [ %205, %202 ], [ 0.000000e+00, %244 ], [ %254, %248 ]
+  call void @dx.op.storeOutput.f32(i32 5, i32 0, i32 0, i8 0, float %256)
+  call void @dx.op.storeOutput.f32(i32 5, i32 0, i32 0, i8 1, float %257)
+  call void @dx.op.storeOutput.f32(i32 5, i32 0, i32 0, i8 2, float %258)
   call void @dx.op.storeOutput.f32(i32 5, i32 0, i32 0, i8 3, float 1.000000e+00)
   ret void
 }

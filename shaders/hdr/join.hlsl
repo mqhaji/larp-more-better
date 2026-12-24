@@ -9,6 +9,7 @@
 #include "color_spaces.hlsli"
 #include "config.hlsli"
 #include "quasilog.hlsli"
+#include "sdr_effects.hlsli"
 
 float3 larp_sanitize(float3 c) {
   c.x = isfinite(c.x) ? max(c.x, 0.f) : 0.f;
@@ -39,15 +40,15 @@ float3 larp_hdr_join(float3 lut_result, float3 ungraded, float3 grade_log, float
 
   float grade_strength = saturate(larp_color_grade_strength);
   float exposure = (tm == 0) ? max(larp_exposure, 0.f) : 1.f;
-  if (abs(grade_strength - 1.f) <= 1e-4f && abs(exposure - 1.f) <= 1e-4f) {
-    return lut_result;
+  float3 out_color = lut_result;
+  if (abs(grade_strength - 1.f) > 1e-4f || abs(exposure - 1.f) > 1e-4f) {
+    float3 ungraded_lin = larp_sanitize(ungraded);
+    float3 graded_lin = larp_sanitize(QUASI_LOG_GRAY * exp2(grade_log) - QUASI_LOG_BLACK);
+    float3 scene = (abs(grade_strength - 1.f) > 1e-4f)
+                       ? max(lerp(ungraded_lin, graded_lin, grade_strength), 0.f)
+                       : graded_lin;
+    float3 code = saturate(quasilog::Encode(max(scene * exposure, 0.f)));
+    out_color = lut.SampleLevel(lut_sampler, mad(lut_scale, code, lut_offset), 0.f).rgb;
   }
-
-  float3 ungraded_lin = larp_sanitize(ungraded);
-  float3 graded_lin = larp_sanitize(QUASI_LOG_GRAY * exp2(grade_log) - QUASI_LOG_BLACK);
-  float3 scene = (abs(grade_strength - 1.f) > 1e-4f)
-                     ? max(lerp(ungraded_lin, graded_lin, grade_strength), 0.f)
-                     : graded_lin;
-  float3 code = saturate(quasilog::Encode(max(scene * exposure, 0.f)));
-  return lut.SampleLevel(lut_sampler, mad(lut_scale, code, lut_offset), 0.f).rgb;
+  return (tm >= 1 && tm <= 4) ? larp_encode_for_sdr_effects(out_color) : out_color;
 }

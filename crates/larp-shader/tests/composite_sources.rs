@@ -1,5 +1,5 @@
 use larp_shader::emit::hdr_join::{
-    BLITS, CALIBRATION, LUT_BAKERS, PROGRAMS, SCREENSHOTS, UI_BLITS, UI_BLURS,
+    BLITS, CALIBRATION, LATE_COMPOSITES, LUT_BAKERS, PROGRAMS, SCREENSHOTS, UI_BLITS, UI_BLURS,
 };
 use std::path::Path;
 
@@ -64,6 +64,7 @@ fn runtime_hdr_covers_the_composites_and_output_blits() {
     assert_eq!(CALIBRATION, &[0xef40c3effec760ba]);
     assert_eq!(SCREENSHOTS, &[0x6cabb2ec53ed114d]);
     assert_eq!(UI_BLURS, &[0xa2530e1f5fec64a3, 0xb70bf4564303b0ee]);
+    assert_eq!(LATE_COMPOSITES, &[0x5b9ee9555f84d178]);
 
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../shaders/hdr");
     for probe in [
@@ -72,6 +73,8 @@ fn runtime_hdr_covers_the_composites_and_output_blits() {
         "calibration_join_probe.hlsl",
         "screenshot_join_probe.hlsl",
         "blur_join_probe.hlsl",
+        "sdr_encode_probe.hlsl",
+        "sdr_decode_probe.hlsl",
     ] {
         check_includes(&dir.join(probe), &mut Default::default());
     }
@@ -87,6 +90,14 @@ fn runtime_hdr_covers_the_composites_and_output_blits() {
             include_str!("../src/emit/join/hdr_screenshot_join.ll"),
         ),
         ("hdr_blur_join.ll", include_str!("../src/emit/join/hdr_blur_join.ll")),
+        (
+            "hdr_sdr_encode.ll",
+            include_str!("../src/emit/join/hdr_sdr_encode.ll"),
+        ),
+        (
+            "hdr_sdr_decode.ll",
+            include_str!("../src/emit/join/hdr_sdr_decode.ll"),
+        ),
     ] {
         assert!(body.lines().next().unwrap().contains("-HV 2021 -O3 -Gis"), "{name}");
         assert!(!body.contains(" fast "), "{name}");

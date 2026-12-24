@@ -39,6 +39,9 @@ pub const SCREENSHOTS: &[u64] = &[0x6cab_b2ec_53ed_114d];
 /// `PS_GaussianPyramidAnalysisWithTonemapping`).
 pub const UI_BLURS: &[u64] = &[0xa253_0e1f_5fec_64a3, 0xb70b_f456_4303_b0ee];
 
+/// Late composite pass (`PS_LateComposite`): vignette and film grain after menu blur.
+pub const LATE_COMPOSITES: &[u64] = &[0x5b9e_e955_5f84_d178];
+
 #[derive(Clone, Copy, Default)]
 struct Settings {
     join: bool,
@@ -60,12 +63,17 @@ pub fn on() -> bool {
     settings().join
 }
 
+pub fn active() -> bool {
+    let s = settings();
+    s.join || s.vignette_off
+}
+
 pub fn joined(hash: u64) -> bool {
-    matches!(cache_tag(hash), Some(41 | 42 | 44 | 45 | 46 | 47 | 48))
+    matches!(cache_tag(hash), Some(41 | 42 | 44 | 45 | 46 | 47 | 48 | 49))
 }
 
 pub fn vignette_only(hash: u64) -> bool {
-    cache_tag(hash) == Some(43)
+    matches!(cache_tag(hash), Some(43 | 50))
 }
 
 pub fn needs_layer_constants(hash: u64) -> bool {
@@ -93,6 +101,14 @@ fn tag(hash: u64, settings: Settings) -> Option<u64> {
         Some(47)
     } else if settings.join && UI_BLURS.contains(&hash) {
         Some(48)
+    } else if LATE_COMPOSITES.contains(&hash) {
+        if settings.join {
+            Some(49)
+        } else if settings.vignette_off {
+            Some(50)
+        } else {
+            None
+        }
     } else {
         None
     }
@@ -138,6 +154,34 @@ pub(super) struct UiBlur {
     pub gamma: Value,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct FilmGrain {
+    /// `s_buffer_load_dwordx8 s[data..data+8], params, 0x70`.
+    pub blend_load: Place,
+    pub strength_reg: u8,
+    pub compress_reg: u8,
+    pub soft_light: Value,
+    pub overlay: Value,
+    pub sqrts: [(Place, u8, Value); 3],
+    pub darks: [(Place, u8, Value, Value, Value); 3],
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct SdrEffects {
+    /// `use_luts` SGPR value (`s_buffer_load_dword` at 0x514 of params) in `PS_Composite*`.
+    pub use_luts: Option<Value>,
+    /// `s_buffer_load_dwordx8 s[data..data+8], params, 0x230` (vignette `white` at `data + 6`).
+    pub vig_white: (Place, u8),
+    /// Present on the 8 `*Noise` `PS_Composite*` variants and `PS_LateComposite`.
+    pub film_grain: Option<FilmGrain>,
+    /// In `PS_Composite*`: decode site right before the final `ComputeExposureLuminance`.
+    pub composite_decode: Option<(Place, [Value; 3])>,
+    /// In `PS_LateComposite`: encode site right after the 2D scene `image_sample`.
+    pub late_encode: Option<(Place, [Value; 3])>,
+    /// In `PS_LateComposite`: decode site at `exp mrt0`.
+    pub late_export: Option<Place>,
+}
+
 #[derive(Clone, Copy, Default)]
 pub(super) struct Sites {
     pub lut: Option<Site>,
@@ -147,6 +191,7 @@ pub(super) struct Sites {
     pub calibration: Option<Calibration>,
     pub screenshot: Option<Screenshot>,
     pub ui_blur: Option<UiBlur>,
+    pub sdr_effects: Option<SdrEffects>,
     pub masks: [Option<(usize, usize, u8)>; 2],
     pub hdr_flag: Option<Place>,
     pub bloom: Option<Place>,
@@ -175,6 +220,7 @@ pub(super) fn sites(p: &Program, hash: u64) -> Sites {
     if tag == Some(41) {
         sites.hdr_flag =
             find_cb_load(&code, 0x500, "s_buffer_load_dword", 12, None).map(|(site, _, _)| site);
+        sites.sdr_effects = logged(hash, find_composite_sdr_effects(&code));
     }
     if tag == Some(41) || finite {
         if let Some((mut lut, adds)) = logged(hash, find(&code)) {
@@ -207,6 +253,12 @@ pub(super) fn sites(p: &Program, hash: u64) -> Sites {
     }
     if tag == Some(48) {
         sites.ui_blur = logged(hash, find_ui_blur(&code));
+    }
+    if matches!(tag, Some(49 | 50)) {
+        sites.masks[0] = logged(hash, find_vignette(&code));
+    }
+    if tag == Some(49) {
+        sites.sdr_effects = logged(hash, find_late_composite_sdr_effects(&code));
     }
     if finite {
         sites.bloom = unique(code.insts().filter_map(|(b, i, inst, _)| {
@@ -368,9 +420,9 @@ fn find_cb_load(
 /// The composite's vignette: the instruction (block, place) that makes its strength and the
 /// register it writes. The join scales it by the layer's vignette setting (`LARP_HDR_VIGNETTE`).
 ///
-/// The shape, as in 7c649c422f6208e4 (0x1274, 0x1294): an `image_sample` of one channel
-/// (`dmask:0x8`) of a 1-D texture into a register, and the first `v_mul_legacy_f32 d, sN, d` of
-/// that register after it in its block.
+/// The shape: an `image_sample` of one channel (`dmask:0x8`) of a 1-D texture into a register,
+/// and the first `v_mul_legacy_f32 d, sN, src` reading that register after it in its block
+/// (`PS_Composite*` writes `d == src`; `PS_LateComposite` writes a different register).
 fn find_vignette(code: &Code) -> Result<(usize, usize, u8), &'static str> {
     unique(code.insts().filter_map(|(b, i, inst, t)| {
         if inst.name() != "v_mul_legacy_f32" {
@@ -380,14 +432,14 @@ fn find_vignette(code: &Code) -> Result<(usize, usize, u8), &'static str> {
         let [dest, scale, source] = o[..] else {
             return None;
         };
-        if dest != source || !scale.starts_with('s') {
+        if !scale.starts_with('s') {
             return None;
         }
-        let reg = vreg(dest)?;
-        let &(sb, si) = code.defs.get(&inst.read(Reg::V(reg))?)?;
+        let dst_reg = vreg(dest)?;
+        let src_reg = vreg(source)?;
+        let &(sb, si) = code.defs.get(&inst.read(Reg::V(src_reg))?)?;
         let sample = &code.p.blocks[sb].insts[si];
-        (sb == b
-            && si < i
+        (code.dominates((sb, si), (b, i))
             && sample.name() == "image_sample"
             && matches!(
                 sample.fields,
@@ -397,7 +449,7 @@ fn find_vignette(code: &Code) -> Result<(usize, usize, u8), &'static str> {
                     ..
                 }
             ))
-        .then_some((b, i, reg))
+        .then_some((b, i, dst_reg))
     }))
     .ok_or("expected one vignette mask")
 }
@@ -978,6 +1030,245 @@ fn find_ui_blur(code: &Code) -> Result<UiBlur, &'static str> {
     })
 }
 
+fn find_cb_load_reg(
+    code: &Code,
+    descriptor_byte: i32,
+    name: &str,
+    load_byte: i32,
+    table: Option<[Value; 2]>,
+) -> Option<(Place, u8, [Value; 2])> {
+    unique(code.insts().filter_map(|(b, i, inst, _)| {
+        let (base, data) = s_load(inst, name, load_byte)?;
+        let actual = descriptor(code, inst, base, descriptor_byte)?;
+        if table.is_some_and(|t| actual != t) {
+            return None;
+        }
+        Some(((b, i), data, actual))
+    }))
+}
+
+fn find_film_grain(
+    code: &Code,
+    params_desc_byte: i32,
+    table: Option<[Value; 2]>,
+) -> Result<Option<FilmGrain>, &'static str> {
+    let Some((_, film_data, actual_table)) =
+        find_cb_load_reg(code, params_desc_byte, "s_buffer_load_dwordx4", 0x90, table)
+    else {
+        return Ok(None);
+    };
+    let film_inst = code
+        .insts()
+        .find_map(|(_, _, inst, _)| {
+            let (base, data) = s_load(inst, "s_buffer_load_dwordx4", 0x90)?;
+            (data == film_data
+                && descriptor(code, inst, base, params_desc_byte) == Some(actual_table))
+            .then_some(inst)
+        })
+        .ok_or("film grain flags load vanished")?;
+    let soft_light = film_inst
+        .write(Reg::S(film_data + 2))
+        .ok_or("film grain soft_light write")?;
+    let overlay = film_inst
+        .write(Reg::S(film_data + 3))
+        .ok_or("film grain overlay write")?;
+    let (blend_load, blend_data, _) =
+        find_cb_load_reg(code, params_desc_byte, "s_buffer_load_dwordx8", 0x70, Some(actual_table))
+            .ok_or("expected film grain blend load (0x70)")?;
+    let (sb, grain_val, one_minus_2g) = unique(code.insts().filter_map(|(b, _, inst, t)| {
+        if inst.name() != "v_fma_f32" {
+            return None;
+        }
+        let ops = operands(t);
+        if ops.len() != 4 || ops[2] != "-2.0" || ops[3] != "1.0" {
+            return None;
+        }
+        let dst = vreg(ops[0])?;
+        let grain = vreg(ops[1])?;
+        Some((b, inst.read(Reg::V(grain))?, inst.write(Reg::V(dst))?))
+    }))
+    .ok_or("expected one film grain soft-light (1 - 2g) instruction")?;
+    let reads_val = |inst: &Inst, val: Value| inst.reads.iter().any(|&(_, v)| v == val);
+    let two_g = unique(
+        code.p.blocks[sb]
+            .insts
+            .iter()
+            .zip(&code.text[sb])
+            .filter_map(|(inst, t)| {
+                if inst.name() != "v_add_f32" {
+                    return None;
+                }
+                let ops = operands(t);
+                if ops.len() != 3 || ops[1] != ops[2] {
+                    return None;
+                }
+                let dst = vreg(ops[0])?;
+                let src = vreg(ops[1])?;
+                (inst.read(Reg::V(src))? == grain_val).then_some(inst.write(Reg::V(dst))?)
+            }),
+    )
+    .ok_or("expected one film grain soft-light (2g) instruction")?;
+    let sqrts: Vec<_> = code.p.blocks[sb]
+        .insts
+        .iter()
+        .zip(&code.text[sb])
+        .enumerate()
+        .filter_map(|(i, (inst, t))| {
+            if inst.name() != "v_sqrt_f32" {
+                return None;
+            }
+            let ops = operands(t);
+            let dst = vreg(*ops.first()?)?;
+            let src = vreg(*ops.get(1)?)?;
+            Some(((sb, i), dst, inst.read(Reg::V(src))?))
+        })
+        .collect();
+    let sqrts: [_; 3] = sqrts
+        .try_into()
+        .map_err(|_| "expected three film grain soft-light v_sqrt_f32 instructions")?;
+    let darks: Vec<_> = code.p.blocks[sb]
+        .insts
+        .iter()
+        .zip(&code.text[sb])
+        .enumerate()
+        .filter_map(|(i, (inst, t))| {
+            if !matches!(inst.name(), "v_fma_f32" | "v_fmac_f32")
+                || !reads_val(inst, one_minus_2g)
+                || !reads_val(inst, two_g)
+            {
+                return None;
+            }
+            let ops = operands(t);
+            let dst = vreg(*ops.first()?)?;
+            let color_val = match inst.name() {
+                "v_fma_f32" => {
+                    let c_op = *ops.get(2)?;
+                    inst.read(Reg::V(vreg(c_op)?))?
+                }
+                _ => {
+                    let c_op = *ops.get(2)?;
+                    inst.read(Reg::V(vreg(c_op)?))?
+                }
+            };
+            Some(((sb, i), dst, one_minus_2g, color_val, two_g))
+        })
+        .collect();
+    let darks: [_; 3] = darks
+        .try_into()
+        .map_err(|_| "expected three film grain soft-light dark-branch instructions")?;
+    Ok(Some(FilmGrain {
+        blend_load,
+        strength_reg: blend_data + 4,
+        compress_reg: blend_data + 6,
+        soft_light,
+        overlay,
+        sqrts,
+        darks,
+    }))
+}
+
+fn find_composite_sdr_effects(code: &Code) -> Result<SdrEffects, &'static str> {
+    let (_, use_luts, table) = find_cb_load(code, 0x540, "s_buffer_load_dword", 0x514, None)
+        .ok_or("composite use_luts load (+0x540, 0x514) not found")?;
+    let (vw_place, vw_data, _) =
+        find_cb_load_reg(code, 0x540, "s_buffer_load_dwordx8", 0x230, Some(table))
+            .ok_or("composite vignette white load (+0x540, 0x230) not found")?;
+    let film_grain = find_film_grain(code, 0x540, Some(table))?;
+    let composite_decode = code
+        .insts()
+        .filter_map(|(b, i, inst, t)| {
+            if inst.name() != "v_mul_legacy_f32" {
+                return None;
+            }
+            let ops = operands(t);
+            if ops.len() != 3 || ops[1] != "lit(0x3f372474)" {
+                return None;
+            }
+            let g_val = read(inst, vreg(ops[2])?)?;
+            let inst_r = code.p.blocks[b].insts.get(i + 1)?;
+            let text_r = code.text[b].get(i + 1)?;
+            let ops_r = operands(text_r);
+            if inst_r.name() != "v_fmac_f32"
+                || ops_r.len() != 3
+                || ops_r[0] != ops[0]
+                || ops_r[1] != "lit(0x3e59999a)"
+            {
+                return None;
+            }
+            let r_val = read(inst_r, vreg(ops_r[2])?)?;
+            let inst_b = code.p.blocks[b].insts.get(i + 2)?;
+            let text_b = code.text[b].get(i + 2)?;
+            let ops_b = operands(text_b);
+            if inst_b.name() != "v_fmac_f32"
+                || ops_b.len() != 3
+                || ops_b[0] != ops[0]
+                || ops_b[1] != "lit(0x3d93a92a)"
+            {
+                return None;
+            }
+            let b_val = read(inst_b, vreg(ops_b[2])?)?;
+            Some(((b, i), [r_val, g_val, b_val]))
+        })
+        .last()
+        .ok_or("expected final ComputeExposureLuminance before dither in composite")?;
+    Ok(SdrEffects {
+        use_luts: Some(use_luts),
+        vig_white: (vw_place, vw_data + 6),
+        film_grain,
+        composite_decode: Some(composite_decode),
+        late_encode: None,
+        late_export: None,
+    })
+}
+
+fn find_late_composite_sdr_effects(code: &Code) -> Result<SdrEffects, &'static str> {
+    let (vw_place, vw_data, table) =
+        find_cb_load_reg(code, 0x80, "s_buffer_load_dwordx8", 0x230, None)
+            .ok_or("late composite vignette white load (+0x80, 0x230) not found")?;
+    let film_grain = find_film_grain(code, 0x80, Some(table))?
+        .ok_or("expected film grain in PS_LateComposite")?;
+    let late_encode = unique(code.insts().filter_map(|(b, i, inst, t)| {
+        let Fields::Image {
+            rsrc,
+            dim: 1,
+            dmask: 0xf,
+            ..
+        } = inst.fields
+        else {
+            return None;
+        };
+        if inst.name() != "image_sample"
+            || descriptor(code, inst, scalar(rsrc)?, 0x40) != Some(table)
+        {
+            return None;
+        }
+        let dst = *operands(t).first()?;
+        let base = dst
+            .strip_prefix("v[")
+            .and_then(|s| s.split(':').next())
+            .and_then(|n| n.parse::<u8>().ok())?;
+        let rgb = [
+            inst.write(Reg::V(base))?,
+            inst.write(Reg::V(base + 1))?,
+            inst.write(Reg::V(base + 2))?,
+        ];
+        Some(((b, i), rgb))
+    }))
+    .ok_or("expected one 2D scene sample (+0x40) in PS_LateComposite")?;
+    let late_export = unique(code.insts().filter_map(|(eb, ei, inst, _)| {
+        matches!(inst.fields, Fields::Exp { target: 0, .. }).then_some((eb, ei))
+    }))
+    .ok_or("expected one color export 0 in PS_LateComposite")?;
+    Ok(SdrEffects {
+        use_luts: None,
+        vig_white: (vw_place, vw_data + 6),
+        film_grain: Some(film_grain),
+        composite_decode: None,
+        late_encode: Some(late_encode),
+        late_export: Some(late_export),
+    })
+}
+
 /// What a joined program's cache key takes: all join function texts.
 pub(super) fn digest() -> &'static [u8; 32] {
     static DIGEST: OnceLock<[u8; 32]> = OnceLock::new();
@@ -988,6 +1279,8 @@ pub(super) fn digest() -> &'static [u8; 32] {
         h.update(super::join::HDR_CALIBRATION.as_bytes());
         h.update(super::join::HDR_SCREENSHOT.as_bytes());
         h.update(super::join::HDR_BLUR.as_bytes());
+        h.update(super::join::HDR_SDR_ENCODE.as_bytes());
+        h.update(super::join::HDR_SDR_DECODE.as_bytes());
         *h.finalize().as_bytes()
     })
 }
@@ -1023,6 +1316,7 @@ mod tests {
             .chain(CALIBRATION)
             .chain(SCREENSHOTS)
             .chain(UI_BLURS)
+            .chain(LATE_COMPOSITES)
         {
             let path = corpus.join(format!("{hash:016x}.dxbc"));
             if !path.is_file() && !PROGRAMS.contains(&hash) {
@@ -1035,7 +1329,7 @@ mod tests {
             let p = crate::spill::build(&program).unwrap();
             let sites = sites(&p, hash);
             eprintln!(
-                "{hash:016x} lut={:?} masks={:?} bloom={:?} blit={:?} brightness={:?} baker={:?} ui={:?} cal={:?} shot={:?} blur={:?}",
+                "{hash:016x} lut={:?} masks={:?} bloom={:?} blit={:?} brightness={:?} baker={:?} ui={:?} cal={:?} shot={:?} blur={:?} sdr_fx={:?} fg={:?}",
                 sites.lut.map(|s| s.sample),
                 sites.masks,
                 sites.bloom,
@@ -1046,11 +1340,37 @@ mod tests {
                 sites.calibration.map(|c| c.sample),
                 sites.screenshot.map(|s| s.sample),
                 sites.ui_blur.map(|u| u.export),
+                sites.sdr_effects.map(|s| (s.vig_white, s.composite_decode.map(|d| d.0), s.late_encode.map(|e| e.0), s.late_export)),
+                sites.sdr_effects.and_then(|s| s.film_grain.map(|g| g.blend_load)),
             );
-            if PROGRAMS.contains(&hash)
-                && ((!vignette_only && sites.lut.is_none())
+            if PROGRAMS.contains(&hash) {
+                let is_noise = matches!(
+                    hash,
+                    0x0d51_6ef9_c316_e80e
+                        | 0x21da_915f_3071_c7a5
+                        | 0x31d2_5b75_128c_30a0
+                        | 0x5970_ee6d_bc47_ec61
+                        | 0x7a5b_7c59_1df6_8abf
+                        | 0x7e42_3c68_e634_6a24
+                        | 0xbe9c_4e35_19c1_360a
+                        | 0xedc1_d860_ca8c_db6f
+                );
+                if (!vignette_only
+                    && (sites.lut.is_none()
+                        || sites.sdr_effects.and_then(|s| s.composite_decode).is_none()
+                        || (is_noise && sites.sdr_effects.and_then(|s| s.film_grain).is_none())))
                     || sites.masks.iter().any(Option::is_none)
-                    || (finite_composite(hash) && sites.bloom.is_none()))
+                    || (finite_composite(hash) && sites.bloom.is_none())
+                {
+                    failures.push(hash);
+                }
+            }
+            if LATE_COMPOSITES.contains(&hash)
+                && (sites.masks[0].is_none()
+                    || (!vignette_only
+                        && sites
+                            .sdr_effects
+                            .is_none_or(|s| s.film_grain.is_none() || s.late_encode.is_none() || s.late_export.is_none())))
             {
                 failures.push(hash);
             }
@@ -1123,6 +1443,11 @@ mod tests {
         for &hash in LUT_BAKERS {
             assert_eq!(tag(hash, hdr), Some(44));
             assert_eq!(tag(hash, override_only), None);
+            assert_eq!(tag(hash, Settings::default()), None);
+        }
+        for &hash in LATE_COMPOSITES {
+            assert_eq!(tag(hash, hdr), Some(49));
+            assert_eq!(tag(hash, override_only), Some(50));
             assert_eq!(tag(hash, Settings::default()), None);
         }
         for (slice, expected) in [

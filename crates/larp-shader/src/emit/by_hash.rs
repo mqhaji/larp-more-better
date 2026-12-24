@@ -1077,7 +1077,7 @@ fn scoped_gates(
         ("emit/by_hash/rr_raw.rs", raw),
         ("emit/lower/rr_raw.rs", raw),
         ("emit/hdr_join.rs", all || super::hdr_join::needs_layer_constants(h) || super::hdr_join::finite_composite(h)),
-        ("emit/join.rs", all || matches!(super::hdr_join::cache_tag(h), Some(41 | 44 | 46 | 47 | 48))),
+        ("emit/join.rs", all || matches!(super::hdr_join::cache_tag(h), Some(41 | 44 | 46 | 47 | 48 | 49))),
         ("emit/alike.rs", all || lowering_of(h).alike),
         ("emit/bitcode/mesh_fold.rs", all || ms),
         ("emit/bitcode/opt/mesh_fold_v2.rs", all || ms),
@@ -1343,7 +1343,7 @@ fn rules_for_in(container: &[u8], sound_legacy_muls: &[u64]) -> [u8; 32] {
     any |= feed_override(tune_table::override_for(h), &mut f);
     if let Some(tag) = super::hdr_join::cache_tag(h) {
         f.u64(tag);
-        if matches!(tag, 41 | 44 | 46 | 47 | 48) {
+        if matches!(tag, 41 | 44 | 46 | 47 | 48 | 49) {
             f.list(super::hdr_join::digest(), |f, &b| f.u64(u64::from(b)));
         }
         any = true;
