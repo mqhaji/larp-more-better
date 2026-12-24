@@ -100,6 +100,12 @@ pub fn migrate_in_place(doc: &mut LmbDoc) -> MigrationReport {
             doc.remove_empty_section(section);
         }
     }
+    for key in ["hdr_auto", "hdr_brightness", "hdr_dither"] {
+        if doc.remove("display", key).is_some() {
+            report.removed_retired.push(format!("display.{key}"));
+            doc.remove_empty_section("display");
+        }
+    }
 
     // The canonical section wins, followed by a flat legacy alias, then the game table.
     for &(section, key, target_section, target_key) in ALIASES {
@@ -159,6 +165,16 @@ pub fn migrate_in_place(doc: &mut LmbDoc) -> MigrationReport {
         for key in ["reflex", "frame_warp"] {
             remove_legacy(doc, &mut report, key);
         }
+    }
+
+    // Legacy `hdr_peak_nits = 0` / `"auto"` / `"display"` meant auto EDID peak.
+    // Preserve auto mode when `hdr_peak_auto` wasn't explicitly written, and normalize
+    // the manual peak slider fallback to 1000 nits so the UI never displays 0 nits.
+    if text(doc, "display", "hdr_peak_nits")
+        .is_some_and(|value| matches!(value.as_str(), "0" | "auto" | "display"))
+        && doc.get("display", "hdr_peak_auto").is_none()
+    {
+        doc.set("display", "hdr_peak_auto", LmbValue::Bool(true));
     }
 
     for def in REGISTRY {
@@ -346,7 +362,7 @@ pub(crate) fn canonical_value(def: &SettingDef, value: &LmbValue) -> Option<LmbV
         ("display", "resolution", "default" | "monitor") => "match_monitor",
         ("display", "frame_rate", "off" | "unlimited") => "0",
         ("display", "frame_pacing", "auto") => "auto_vrr",
-        ("display", "hdr_peak_nits", "auto" | "display") => "1000",
+        ("display", "hdr_peak_nits", "0" | "auto" | "display") => "1000",
         ("display", "hdr_tonemap", "game" | "off") => "vanilla",
         ("display", "hdr_tonemap", "vanilla+" | "vanillaplus") => "vanilla_plus",
         ("display", "hdr_tonemap", "photopicdrt" | "photopic") => "photopic_drt",

@@ -1571,6 +1571,7 @@ impl LmbConfig {
                     if let Some(n) = as_u32(&val) {
                         if n == 0 {
                             self.display.hdr_peak_auto = true;
+                            self.display.hdr_peak_nits = 1000;
                         } else {
                             self.display.hdr_peak_nits = n.clamp(48, 10_000);
                         }
@@ -3603,6 +3604,31 @@ future_ach_flag = "keep"
         assert_eq!(parsed.display.hdr_paper_white, 203);
         assert_eq!(parsed.display.hdr_ui_nits, 203);
         assert_eq!(parsed, def);
+
+        // Legacy `hdr_peak_nits = 0` migrates to auto peak on + 1000 nits fallback (never 0).
+        let legacy_doc = LmbConfig::from_document(larp_settings_core::toml::LmbDoc::parse(
+            "[display]\nhdr = true\nhdr_peak_nits = 0\nhdr_auto = false\nhdr_brightness = 1.0\n",
+        ));
+        assert!(legacy_doc.display.hdr_peak_auto);
+        assert_eq!(legacy_doc.display.hdr_peak_nits, 1000);
+        assert_eq!(
+            legacy_doc.document().get("display", "hdr_peak_nits"),
+            Some(&larp_settings_core::toml::LmbValue::Int(1000))
+        );
+        assert_eq!(
+            legacy_doc
+                .document()
+                .get("display", "hdr_peak_auto")
+                .and_then(|v| v.as_bool()),
+            Some(true)
+        );
+        assert!(legacy_doc.document().get("display", "hdr_auto").is_none());
+        assert!(
+            legacy_doc
+                .document()
+                .get("display", "hdr_brightness")
+                .is_none()
+        );
         Ok(())
     }
 
