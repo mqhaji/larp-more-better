@@ -1460,7 +1460,7 @@ impl OverlayHost for OverlaySettings {
 
     fn hdr_gamut_note(&self) -> Option<larp_ingame_ui::line::Line<64>> {
         use larp_ingame_ui::line::Line;
-        if !larp_gpu::hdr::hdr_enabled() {
+        if !larp_gpu::hdr::hdr_active() {
             return None;
         }
         Some(match larp_gpu::hdr::edid_primaries() {
@@ -1470,6 +1470,23 @@ impl OverlayHost for OverlaySettings {
             )),
             None => Line::format(format_args!("EDID: none (using BT.2020 fallback)")),
         })
+    }
+
+    fn renodx_status(&self) -> Option<larp_ingame_ui::line::Line<64>> {
+        use larp_ingame_ui::line::Line;
+        if !larp_gpu::hdr::hdr_enabled() {
+            return Some(Line::format(format_args!("Off · Enable HDR Output")));
+        }
+        if !larp_gpu::hdr::hdr_active() {
+            return Some(Line::format(format_args!("Inactive · Windows HDR off")));
+        }
+        if larp_gpu::tonemap::draws() == 0 {
+            return Some(Line::format(format_args!("Waiting for HDR frame")));
+        }
+        let mapper = larp_gpu::tonemap::active_mapper_name();
+        let peak = larp_gpu::tonemap::peak_in_use().round() as u32;
+        let auto = if larp_gpu::tonemap::peak_auto() { " EDID" } else { "" };
+        Some(Line::format(format_args!("Active · {mapper} · {peak} nits{auto}")))
     }
 
     fn reset_hdr(&mut self) -> Result<(), HostError> {

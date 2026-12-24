@@ -124,6 +124,12 @@ pub trait OverlayHost {
         None
     }
 
+    /// Optional live RenoDX runtime status shown on the RENODX section header
+    /// (e.g. `"Active · PhotopicDRT · 1000 nits (EDID)"` or `"Inactive · Windows HDR off"`).
+    fn renodx_status(&self) -> Option<Line<64>> {
+        None
+    }
+
     /// Resets all unlocked HDR tone-mapping and grading settings to neutral defaults.
     fn reset_hdr(&mut self) -> Result<(), HostError> {
         Err(HostError::Unavailable)

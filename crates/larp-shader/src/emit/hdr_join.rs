@@ -140,6 +140,13 @@ pub fn cache_tag(hash: u64) -> Option<u64> {
     tag(hash, settings())
 }
 
+/// True for cache tags whose lowering replays one or more `.ll` join IRs from
+/// `shaders/hdr/` (composite, output blit SDR-effects decode, LUT baker,
+/// calibration, screenshot, UI blur, late composite, and footage blends).
+pub(super) fn uses_join_ir(tag: u64) -> bool {
+    matches!(tag, 41 | 42 | 44 | 46 | 47 | 48 | 49 | 53)
+}
+
 type Place = (usize, usize);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

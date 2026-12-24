@@ -2070,6 +2070,50 @@ fn apply_live_or_reset_setting(
                 SettingResult::ok(key, raw, ApplyStatus::Now, Some(tok))
             }
         }
+        CoreId::HdrGamutTarget => {
+            let tok = match lower.as_str() {
+                "dci_p3" | "dci-p3" | "p3" => "dci_p3",
+                "bt2020" | "bt.2020" => "bt2020",
+                _ => "auto",
+            };
+            match apply_opt_setting(s, def, "hdr_gamut_target", Some(tok), persist) {
+                Ok((ApplyStatus::Start, eff)) => SettingResult::start(key, raw, eff),
+                Ok((status, eff)) => SettingResult::ok(key, raw, status, eff.or_else(|| Some(tok.to_owned()))),
+                Err(err) => SettingResult::bad(key, raw, err),
+            }
+        }
+        CoreId::HdrExposure => {
+            let n: i64 = lower.parse().unwrap_or(100).clamp(0, 200);
+            let opt_tok = format!("{:.2}", n as f64 / 100.0);
+            match apply_opt_setting(s, def, "hdr_exposure", Some(&opt_tok), persist) {
+                Ok((ApplyStatus::Start, eff)) => SettingResult::start(key, raw, eff),
+                Ok((status, _)) => SettingResult::ok(key, raw, status, Some(n.to_string())),
+                Err(err) => SettingResult::bad(key, raw, err),
+            }
+        }
+        CoreId::HdrHighlights
+        | CoreId::HdrShadows
+        | CoreId::HdrContrast
+        | CoreId::HdrSaturation
+        | CoreId::HdrBlowout
+        | CoreId::HdrBlackFloor
+        | CoreId::HdrGradeStrength
+        | CoreId::HdrScotopicShift
+        | CoreId::HdrLocalExposureShadow
+        | CoreId::HdrLocalExposureHighlight
+        | CoreId::HdrLocalExposureDetail
+        | CoreId::HdrBloom
+        | CoreId::HdrLensFlares
+        | CoreId::HdrDynamicGradient
+        | CoreId::HdrVignette => {
+            let n: i64 = lower.parse().unwrap_or(def.default.parse().unwrap_or(100)).clamp(0, 100);
+            let tok = n.to_string();
+            match apply_opt_setting(s, def, def.key, Some(&tok), persist) {
+                Ok((ApplyStatus::Start, eff)) => SettingResult::start(key, raw, eff),
+                Ok((status, eff)) => SettingResult::ok(key, raw, status, eff.or(Some(tok))),
+                Err(err) => SettingResult::bad(key, raw, err),
+            }
+        }
         CoreId::KbmEnabled => {
             if let Err(err) = check_ui_lock(s, UiSettingId::KbmEnabled, def) {
                 return SettingResult::bad(key, raw, err);
@@ -2540,8 +2584,8 @@ bad_line_without_equals
         let live_count = REGISTRY.iter().filter(|d| d.when == CoreWhen::Live).count();
         let reset_count = REGISTRY.iter().filter(|d| d.when == CoreWhen::FrameReset).count();
         let restart_count = REGISTRY.iter().filter(|d| d.when == CoreWhen::Restart).count();
-        assert_eq!(REGISTRY.len(), 107);
-        assert_eq!(live_count, 37);
+        assert_eq!(REGISTRY.len(), 124);
+        assert_eq!(live_count, 54);
         assert_eq!(reset_count, 10);
         assert_eq!(restart_count, 60);
 

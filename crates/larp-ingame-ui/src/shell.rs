@@ -359,6 +359,7 @@ pub struct OverlayShell {
     saved_presets: [Option<Line<32>>; SAVED_PRESET_SLOTS],
     custom_labels: [Option<Line<32>>; SETTING_COUNT],
     hdr_gamut_note: Option<Line<64>>,
+    renodx_status: Option<Line<64>>,
     clamped: IdSet,
     bundle_since: Option<f64>,
     prewarm: Prewarm,
@@ -437,6 +438,7 @@ impl OverlayShell {
             saved_presets: [None; SAVED_PRESET_SLOTS],
             custom_labels: [None; SETTING_COUNT],
             hdr_gamut_note: None,
+            renodx_status: None,
             clamped: IdSet::default(),
             bundle_since: None,
             prewarm: Prewarm::new(t),
@@ -645,6 +647,10 @@ impl OverlayShell {
         }
     }
 
+    pub fn set_renodx_status(&mut self, status: Option<Line<64>>) {
+        self.renodx_status = status;
+    }
+
     pub fn presented(&mut self, stamp: Stamp, drawn_mask: u32) {
         self.presented = Some(Presented { stamp, drawn_mask });
     }
@@ -798,6 +804,7 @@ impl OverlayShell {
         self.saved_presets = host.saved_preset_names();
         self.custom_labels = SettingId::ALL.map(|id| host.custom_label(id));
         self.hdr_gamut_note = host.hdr_gamut_note();
+        self.renodx_status = host.renodx_status();
         if let Some(snap) = host.achievements_snapshot() {
             self.achievements = snap;
             if !self.achievements_enabled() && self.tab == Tab::Achievements {
@@ -1102,6 +1109,10 @@ impl OverlayShell {
         if id == SettingId::FrameGen {
             self.effective[id.index()] = host.timing(id);
         }
+        if id.is_renodx() || id == SettingId::Hdr {
+            self.renodx_status = host.renodx_status();
+            self.hdr_gamut_note = host.hdr_gamut_note();
+        }
         if live {
             match id {
                 SettingId::PerfHud => self.sync_hud(t),
@@ -1227,6 +1238,7 @@ impl OverlayShell {
                 }
                 self.custom_labels = SettingId::ALL.map(|id| host.custom_label(id));
                 self.hdr_gamut_note = host.hdr_gamut_note();
+                self.renodx_status = host.renodx_status();
                 ToastKind::HdrReset
             }
             Err(_) => ToastKind::HdrResetFailed,
@@ -1941,6 +1953,7 @@ impl OverlayShell {
             saved_presets: self.saved_presets,
             custom_labels: self.custom_labels,
             hdr_gamut_note: self.hdr_gamut_note,
+            renodx_status: self.renodx_status,
             query: self.query,
             searching: self.typing,
             pending,

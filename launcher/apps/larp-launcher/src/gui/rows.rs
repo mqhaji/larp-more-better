@@ -303,6 +303,10 @@ impl Row {
             return match (self.key, raw, unit) {
                 ("first_person_fov", "0", _) => "Default".into(),
                 ("frame_rate", "0", _) => "Uncapped".into(),
+                ("hdr_exposure", raw, _) => {
+                    let v = raw.parse::<f64>().unwrap_or(100.0) / 100.0;
+                    format!("{v:.2}")
+                }
                 (_, _, "") => raw.into(),
                 _ => format!("{raw} {unit}"),
             };
@@ -318,6 +322,9 @@ impl Row {
             "photopic_drt" if self.key == "hdr_tonemap" => "PhotopicDRT".into(),
             "psychov" if self.key == "hdr_tonemap" => "PsychoV-37".into(),
             "sdr" if self.key == "hdr_tonemap" => "SDR".into(),
+            "auto" if self.key == "hdr_gamut_target" => "Auto (EDID)".into(),
+            "dci_p3" if self.key == "hdr_gamut_target" => "DCI-P3".into(),
+            "bt2020" if self.key == "hdr_gamut_target" => "BT.2020".into(),
             "projection" if self.key == "fg_camera" => "Projection (Default)".into(),
             "synced" if self.key == "fg_camera" => "Synced (GPU)".into(),
             "real" if self.key == "fg_camera" => "Real (CPU)".into(),

@@ -4,7 +4,7 @@
 //!
 //! HDR10 / ST 2084 display helpers and PQ transfer tests (GPL-3.0-or-later).
 
-use std::sync::OnceLock;
+use std::sync::{OnceLock, RwLock};
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
 
 use windows::Win32::Graphics::Dxgi::Common::{
@@ -18,6 +18,7 @@ use windows::Win32::Graphics::Dxgi::{
 use windows::core::Interface;
 
 static HDR_ACTIVE: AtomicBool = AtomicBool::new(false);
+static SWAP_CHAIN_CONFIGURED: AtomicBool = AtomicBool::new(false);
 
 #[derive(Clone, Copy)]
 struct Settings {
@@ -111,6 +112,16 @@ pub fn hdr_active() -> bool {
     HDR_ACTIVE.load(Ordering::Relaxed)
 }
 
+/// True when HDR10 is actively presenting, or before the first swap-chain setup
+/// when HDR output was requested and the active display supports HDR10.
+pub(crate) fn hdr_presenting_or_pending() -> bool {
+    if SWAP_CHAIN_CONFIGURED.load(Ordering::Relaxed) {
+        hdr_active()
+    } else {
+        hdr_enabled() && display_info().is_some()
+    }
+}
+
 /// SDR UI diffuse white brightness in nits on an HDR10 output (`LARP_HDR_UI_NITS`, falling back
 /// to `LARP_HDR_PAPER_WHITE`, 48..=500, default 203; changed live by [`set_paper_white`]).
 pub fn paper_white() -> f32 {
@@ -160,6 +171,18 @@ fn peak_raw(nits: Option<f32>) -> u32 {
 
 static METADATA_GENERATION: AtomicU64 = AtomicU64::new(0);
 static METADATA_APPLIED: AtomicU64 = AtomicU64::new(0);
+/// Active mastering gamut target for HDR10 metadata (0 = Auto/EDID, 1 = DCI-P3, 2 = BT.2020).
+static GAMUT_TARGET_META: AtomicU32 = AtomicU32::new(0);
+static OUTPUT_POLL_COUNTER: AtomicU32 = AtomicU32::new(0);
+
+/// Updates the mastering gamut target advertised in HDR10 static metadata
+/// (`0` = Auto/EDID, `1` = DCI-P3, `2` = BT.2020).
+pub(crate) fn set_gamut_target(mode: u32) {
+    let clamped = mode.min(2);
+    if GAMUT_TARGET_META.swap(clamped, Ordering::Relaxed) != clamped {
+        METADATA_GENERATION.fetch_add(1, Ordering::Relaxed);
+    }
+}
 
 fn store_peak(peak: &AtomicU32, generation: &AtomicU64, raw: u32) {
     if peak.swap(raw, Ordering::Relaxed) != raw {
@@ -173,11 +196,18 @@ fn pending_metadata(generation: &AtomicU64, applied: &AtomicU64) -> Option<u64> 
 }
 
 pub(crate) fn refresh_metadata_if_needed(swap_chain: &IDXGISwapChain3) {
+    // Poll the swap chain's containing output every ~60 presents so moving the
+    // window across monitors or updating Windows HDR Calibration updates EDID
+    // peak and primaries live without per-frame DXGI overhead.
+    if hdr_enabled() && OUTPUT_POLL_COUNTER.fetch_add(1, Ordering::Relaxed).is_multiple_of(60) {
+        refresh_output(swap_chain);
+    }
     let Some(generation) = pending_metadata(&METADATA_GENERATION, &METADATA_APPLIED) else { return };
     if hdr_active() && set_metadata(swap_chain) {
         tracing::info!(
             peak_nits = display_info().map(|[_, max, _]| max),
-            "swap chain: HDR10 metadata sent again for the changed peak"
+            gamut_target = GAMUT_TARGET_META.load(Ordering::Relaxed),
+            "swap chain: HDR10 metadata updated"
         );
     }
     METADATA_APPLIED.store(generation, Ordering::Relaxed);
@@ -185,7 +215,7 @@ pub(crate) fn refresh_metadata_if_needed(swap_chain: &IDXGISwapChain3) {
 
 fn set_metadata(swap_chain: &IDXGISwapChain3) -> bool {
     let (Some(info), Ok(sc4)) = (display_info(), swap_chain.cast::<IDXGISwapChain4>()) else { return false };
-    let m = metadata(info);
+    let m = metadata_with_primaries(info, active_metadata_primaries());
     // SAFETY: our live swap chain; the struct's own bytes (plain integers).
     let set = unsafe {
         let bytes = std::slice::from_raw_parts(std::ptr::from_ref(&m).cast::<u8>(), std::mem::size_of_val(&m));
@@ -275,10 +305,29 @@ pub const GAMUT_BT2020: [f32; 9] = [
     0.0000000000, 0.0280726930, 1.0609850577,
 ];
 
-/// Computes a D65-balanced target RGB-to-XYZ matrix from EDID display primaries,
-/// clamping each primary into the BT.2020 triangle so Auto (EDID) never produces
-/// out-of-gamut output values. Returns `None` if the primaries are invalid or degenerate.
-pub fn detect_edid_gamut_from_primaries(r: [f32; 2], g: [f32; 2], b: [f32; 2]) -> Option<[f32; 9]> {
+/// Standard chromaticity primaries `(x, y)` for HDR10 static metadata.
+const PRIMARIES_BT2020: [[f64; 2]; 3] = [[0.708, 0.292], [0.170, 0.797], [0.131, 0.046]];
+const PRIMARIES_DCI_P3: [[f64; 2]; 3] = [[0.680, 0.320], [0.265, 0.690], [0.150, 0.060]];
+
+fn clamp_xy_to_bt2020(xy: [f32; 2]) -> [f64; 2] {
+    let x = f64::from(xy[0]) / f64::from(xy[1]);
+    let y = 1.0;
+    let z = (1.0 - f64::from(xy[0]) - f64::from(xy[1])) / f64::from(xy[1]);
+    let cr = (1.7166511880 * x - 0.3556707838 * y - 0.2533662814 * z).max(0.0);
+    let cg = (-0.6666843518 * x + 1.6164812366 * y + 0.0157685458 * z).max(0.0);
+    let cb = (0.0176398574 * x - 0.0427706133 * y + 0.9421031212 * z).max(0.0);
+    let cx = 0.6369580483 * cr + 0.1446169036 * cg + 0.1688809752 * cb;
+    let cy = 0.2627002120 * cr + 0.6779980715 * cg + 0.0593017165 * cb;
+    let cz = 0.0280726930 * cg + 1.0609850577 * cb;
+    let sum = cx + cy + cz;
+    [cx / sum, cy / sum]
+}
+
+fn validate_and_clamp_edid_primaries(
+    r: [f32; 2],
+    g: [f32; 2],
+    b: [f32; 2],
+) -> Option<[[f64; 2]; 3]> {
     let is_valid_xy = |xy: [f32; 2]| {
         xy[0].is_finite()
             && xy[1].is_finite()
@@ -304,24 +353,14 @@ pub fn detect_edid_gamut_from_primaries(r: [f32; 2], g: [f32; 2], b: [f32; 2]) -
     if area <= 0.05 {
         return None;
     }
+    Some([clamp_xy_to_bt2020(r), clamp_xy_to_bt2020(g), clamp_xy_to_bt2020(b)])
+}
 
-    let clamp_xy_to_bt2020 = |xy: [f32; 2]| -> [f64; 2] {
-        let x = f64::from(xy[0]) / f64::from(xy[1]);
-        let y = 1.0;
-        let z = (1.0 - f64::from(xy[0]) - f64::from(xy[1])) / f64::from(xy[1]);
-        let cr = (1.7166511880 * x - 0.3556707838 * y - 0.2533662814 * z).max(0.0);
-        let cg = (-0.6666843518 * x + 1.6164812366 * y + 0.0157685458 * z).max(0.0);
-        let cb = (0.0176398574 * x - 0.0427706133 * y + 0.9421031212 * z).max(0.0);
-        let cx = 0.6369580483 * cr + 0.1446169036 * cg + 0.1688809752 * cb;
-        let cy = 0.2627002120 * cr + 0.6779980715 * cg + 0.0593017165 * cb;
-        let cz = 0.0280726930 * cg + 1.0609850577 * cb;
-        let sum = cx + cy + cz;
-        [cx / sum, cy / sum]
-    };
-
-    let rc = clamp_xy_to_bt2020(r);
-    let gc = clamp_xy_to_bt2020(g);
-    let bc = clamp_xy_to_bt2020(b);
+/// Computes a D65-balanced target RGB-to-XYZ matrix from EDID display primaries,
+/// clamping each primary into the BT.2020 triangle so Auto (EDID) never produces
+/// out-of-gamut output values. Returns `None` if the primaries are invalid or degenerate.
+pub fn detect_edid_gamut_from_primaries(r: [f32; 2], g: [f32; 2], b: [f32; 2]) -> Option<[f32; 9]> {
+    let [rc, gc, bc] = validate_and_clamp_edid_primaries(r, g, b)?;
 
     let primaries: [f64; 9] = [
         rc[0] / rc[1],
@@ -363,10 +402,11 @@ pub fn detect_edid_gamut_from_primaries(r: [f32; 2], g: [f32; 2], b: [f32; 2]) -
     Some(out)
 }
 
-/// Send+Sync snapshot of the fields we read from `DXGI_OUTPUT_DESC1`
-/// (which itself holds a raw `HMONITOR` pointer).
-#[derive(Clone, Copy)]
+/// Send+Sync snapshot of the active display's `DXGI_OUTPUT_DESC1` fields plus
+/// precomputed EDID gamut matrix and clamped metadata primaries.
+#[derive(Clone, Copy, PartialEq)]
 struct OutputSummary {
+    device_name: [u16; 32],
     color_space: i32,
     min_luminance: f32,
     max_luminance: f32,
@@ -376,11 +416,17 @@ struct OutputSummary {
     blue_primary: [f32; 2],
 }
 
-/// Cached DXGI output snapshot shared by [`display_info`] and [`edid_gamut_to_xyz`].
-fn cached_output_desc() -> Option<OutputSummary> {
-    static CACHED_OUTPUT_DESC: OnceLock<Option<OutputSummary>> = OnceLock::new();
-    *CACHED_OUTPUT_DESC.get_or_init(|| {
-        output_desc().map(|d| OutputSummary {
+#[derive(Clone, Copy)]
+struct OutputSnapshot {
+    summary: OutputSummary,
+    edid_gamut_to_xyz: [f32; 9],
+    clamped_primaries: Option<[[f64; 2]; 3]>,
+}
+
+impl OutputSnapshot {
+    fn from_desc(d: &DXGI_OUTPUT_DESC1) -> Self {
+        let summary = OutputSummary {
+            device_name: d.DeviceName,
             color_space: d.ColorSpace.0,
             min_luminance: d.MinLuminance,
             max_luminance: d.MaxLuminance,
@@ -388,68 +434,129 @@ fn cached_output_desc() -> Option<OutputSummary> {
             red_primary: d.RedPrimary,
             green_primary: d.GreenPrimary,
             blue_primary: d.BluePrimary,
-        })
-    })
+        };
+        let clamped_primaries =
+            validate_and_clamp_edid_primaries(d.RedPrimary, d.GreenPrimary, d.BluePrimary);
+        let edid_gamut_to_xyz =
+            detect_edid_gamut_from_primaries(d.RedPrimary, d.GreenPrimary, d.BluePrimary)
+                .unwrap_or(GAMUT_BT2020);
+        Self { summary, edid_gamut_to_xyz, clamped_primaries }
+    }
 }
 
-/// Raw EDID peak luminance in nits from the cached HDR DXGI output, unaffected by manual overrides.
+static ACTIVE_OUTPUT: RwLock<Option<Option<OutputSnapshot>>> = RwLock::new(None);
+
+fn active_output_snapshot() -> Option<OutputSnapshot> {
+    if let Ok(guard) = ACTIVE_OUTPUT.read()
+        && let Some(cached) = *guard
+    {
+        return cached;
+    }
+    let probed = output_desc().map(|d| {
+        let snap = OutputSnapshot::from_desc(&d);
+        tracing::info!(
+            color_space = snap.summary.color_space,
+            min_nits = snap.summary.min_luminance,
+            max_nits = snap.summary.max_luminance,
+            max_full_nits = snap.summary.max_full_frame_luminance,
+            red = ?snap.summary.red_primary,
+            green = ?snap.summary.green_primary,
+            blue = ?snap.summary.blue_primary,
+            edid_gamut_valid = snap.clamped_primaries.is_some(),
+            "HDR display output queried via DXGI"
+        );
+        snap
+    });
+    if let Ok(mut guard) = ACTIVE_OUTPUT.write() {
+        *guard = Some(probed);
+    }
+    probed
+}
+
+/// Refreshes the cached display snapshot from the swap chain's actual containing
+/// DXGI output (`IDXGISwapChain::GetContainingOutput`), updating peak nits, EDID
+/// primaries, and metadata when the window moves to another monitor or Windows
+/// HDR Calibration changes.
+pub(crate) fn refresh_output(swap_chain: &IDXGISwapChain3) {
+    let desc = unsafe {
+        swap_chain
+            .GetContainingOutput()
+            .ok()
+            .and_then(|o| o.cast::<IDXGIOutput6>().ok())
+            .and_then(|o6| o6.GetDesc1().ok())
+    };
+    let Some(d) = desc else { return };
+    let next = OutputSnapshot::from_desc(&d);
+    let changed = {
+        let Ok(mut guard) = ACTIVE_OUTPUT.write() else { return };
+        let prev = guard.flatten().map(|s| s.summary);
+        let changed = prev != Some(next.summary);
+        *guard = Some(Some(next));
+        changed
+    };
+    if changed {
+        METADATA_GENERATION.fetch_add(1, Ordering::Relaxed);
+        tracing::info!(
+            color_space = next.summary.color_space,
+            min_nits = next.summary.min_luminance,
+            max_nits = next.summary.max_luminance,
+            max_full_nits = next.summary.max_full_frame_luminance,
+            red = ?next.summary.red_primary,
+            green = ?next.summary.green_primary,
+            blue = ?next.summary.blue_primary,
+            edid_gamut_valid = next.clamped_primaries.is_some(),
+            "HDR containing display output updated"
+        );
+    }
+}
+
+/// Raw EDID peak luminance in nits from the active HDR DXGI output, unaffected by manual overrides.
 pub fn edid_peak_nits() -> Option<f32> {
     if !hdr_enabled() {
         return None;
     }
-    let d = cached_output_desc()?;
+    let d = active_output_snapshot()?.summary;
     (d.max_luminance.is_finite() && d.max_luminance > 0.0).then_some(d.max_luminance)
 }
 
-/// Raw EDID chromaticity primaries `[red, green, blue]` as `(x, y)` pairs from the cached
+/// Raw EDID chromaticity primaries `[red, green, blue]` as `(x, y)` pairs from the active
 /// HDR DXGI output, or `None` when HDR is off or the display reports invalid primaries.
 pub fn edid_primaries() -> Option<[[f32; 2]; 3]> {
     if !hdr_enabled() {
         return None;
     }
-    let d = cached_output_desc()?;
-    detect_edid_gamut_from_primaries(d.red_primary, d.green_primary, d.blue_primary)?;
-    Some([d.red_primary, d.green_primary, d.blue_primary])
+    let snap = active_output_snapshot()?;
+    snap.clamped_primaries?;
+    Some([snap.summary.red_primary, snap.summary.green_primary, snap.summary.blue_primary])
 }
 
 /// D65-balanced target RGB-to-XYZ matrix derived from the active HDR display's EDID
 /// primaries (clamped to BT.2020). Falls back to [`GAMUT_BT2020`] when HDR is off or
 /// the display reports invalid/degenerate primaries.
 pub fn edid_gamut_to_xyz() -> [f32; 9] {
-    static EDID_GAMUT: OnceLock<[f32; 9]> = OnceLock::new();
     if !hdr_enabled() {
         return GAMUT_BT2020;
     }
-    *EDID_GAMUT.get_or_init(|| {
-        let Some(d) = cached_output_desc() else {
-            return GAMUT_BT2020;
-        };
-        match detect_edid_gamut_from_primaries(d.red_primary, d.green_primary, d.blue_primary) {
-            Some(mat) => {
-                tracing::info!(
-                    red = ?d.red_primary,
-                    green = ?d.green_primary,
-                    blue = ?d.blue_primary,
-                    "HDR EDID gamut primaries detected and clamped to BT.2020"
-                );
-                mat
-            }
-            None => {
-                tracing::warn!(
-                    red = ?d.red_primary,
-                    green = ?d.green_primary,
-                    blue = ?d.blue_primary,
-                    "HDR EDID gamut primaries invalid; falling back to BT.2020"
-                );
-                GAMUT_BT2020
-            }
-        }
-    })
+    active_output_snapshot().map_or(GAMUT_BT2020, |s| s.edid_gamut_to_xyz)
 }
 
-/// The display to go by: the first output (of any card) in HDR, else the
-/// first. Only card 0's first output was asked, so a second monitor in HDR,
-/// or a monitor on the CPU's graphics, left HDR off.
+fn active_metadata_primaries() -> [[f64; 2]; 3] {
+    match GAMUT_TARGET_META.load(Ordering::Relaxed) {
+        1 => PRIMARIES_DCI_P3,
+        2 => PRIMARIES_BT2020,
+        _ => active_output_snapshot()
+            .and_then(|s| s.clamped_primaries)
+            .unwrap_or(PRIMARIES_BT2020),
+    }
+}
+
+fn output_device_name(d: &DXGI_OUTPUT_DESC1) -> String {
+    let end = d.DeviceName.iter().position(|&c| c == 0).unwrap_or(d.DeviceName.len());
+    String::from_utf16_lossy(&d.DeviceName[..end])
+}
+
+/// The initial display to go by before a swap chain exists: honors `LARP_MONITOR`
+/// when set to a matching device name, else the first output in HDR, else the first.
 fn output_desc() -> Option<DXGI_OUTPUT_DESC1> {
     let mut all = Vec::new();
     // SAFETY: DXGI calls on interfaces we own.
@@ -463,6 +570,14 @@ fn output_desc() -> Option<DXGI_OUTPUT_DESC1> {
             }
         }
     }
+    if let Ok(wanted) = std::env::var("LARP_MONITOR") {
+        let wanted = wanted.trim();
+        if !wanted.is_empty() && !wanted.eq_ignore_ascii_case("primary") {
+            if let Some(d) = all.iter().find(|d| output_device_name(d).eq_ignore_ascii_case(wanted)) {
+                return Some(*d);
+            }
+        }
+    }
     let picked = pick_output(&all, |d| d.ColorSpace == DXGI_COLOR_SPACE_RGB_FULL_G2084_NONE_P2020)?;
     Some(all[picked])
 }
@@ -472,18 +587,24 @@ fn pick_output<T>(all: &[T], hdr: impl Fn(&T) -> bool) -> Option<usize> {
     all.iter().position(hdr).or((!all.is_empty()).then_some(0))
 }
 
-/// HDR10 static metadata for the swap chain: BT.2020 primaries, D65, and the
-/// display's own peak as the content's, so a TV given it does not tone map
-/// the picture again (DWM ignores it in a composed window).
-fn metadata([min, max, max_full]: [f32; 3]) -> DXGI_HDR_METADATA_HDR10 {
+/// HDR10 static metadata for the swap chain with BT.2020 primaries, D65, and
+/// the display's peak as the content's.
+#[cfg_attr(not(test), allow(dead_code))]
+fn metadata(info: [f32; 3]) -> DXGI_HDR_METADATA_HDR10 {
+    metadata_with_primaries(info, PRIMARIES_BT2020)
+}
+
+/// HDR10 static metadata for the swap chain using the active mastering gamut
+/// primaries (`PRIMARIES_BT2020`, `PRIMARIES_DCI_P3`, or clamped EDID primaries).
+fn metadata_with_primaries([min, max, max_full]: [f32; 3], primaries: [[f64; 2]; 3]) -> DXGI_HDR_METADATA_HDR10 {
     // Chromaticities in units of 0.00002.
-    let xy = |x: f64, y: f64| [(x * 50000.0).round() as u16, (y * 50000.0).round() as u16];
+    let xy = |[x, y]: [f64; 2]| [(x * 50000.0).round() as u16, (y * 50000.0).round() as u16];
     let nits = |n: f32| n.clamp(0.0, 10000.0).round() as u16;
     DXGI_HDR_METADATA_HDR10 {
-        RedPrimary: xy(0.708, 0.292),
-        GreenPrimary: xy(0.170, 0.797),
-        BluePrimary: xy(0.131, 0.046),
-        WhitePoint: xy(0.3127, 0.3290),
+        RedPrimary: xy(primaries[0]),
+        GreenPrimary: xy(primaries[1]),
+        BluePrimary: xy(primaries[2]),
+        WhitePoint: xy([0.3127, 0.3290]),
         MaxMasteringLuminance: max.clamp(0.0, 10000.0).round() as u32,
         // In units of 0.0001 nits.
         MinMasteringLuminance: (min.clamp(0.0, 1.0) * 10000.0).round() as u32,
@@ -493,54 +614,43 @@ fn metadata([min, max, max_full]: [f32; 3]) -> DXGI_HDR_METADATA_HDR10 {
 }
 
 /// Host display HDR luminance `[min, max, max_full_frame]` in nits when
-/// `LARP_HDR=1` and the Windows display is in HDR mode.
+/// `LARP_HDR=1` and the active Windows display is in HDR mode.
 ///
-/// The raw DXGI EDID query is cached once, while the peak ceiling dynamically honors
-/// [`set_peak_nits`] (e.g. `settings.ini` `hdr_peak_nits`), `LARP_HDR_PEAK_NITS`, and
-/// `LARP_HDR_MAX_NITS` so `XDisplayTryEnableHdrMode` and `SetHDRMetaData` never stick at
-/// a stale Windows EDID ceiling on launch.
+/// Follows the live swap chain's containing DXGI output while dynamically honoring
+/// [`set_peak_nits`] (e.g. `lmb.toml` `hdr_peak_nits`), `LARP_HDR_PEAK_NITS`, and
+/// `LARP_HDR_MAX_NITS`.
 pub fn display_info() -> Option<[f32; 3]> {
-    static RAW_INFO: OnceLock<Option<[f32; 3]>> = OnceLock::new();
     static ENV_PEAKS: OnceLock<(Option<f32>, Option<f32>)> = OnceLock::new();
-    let raw = (*RAW_INFO.get_or_init(|| {
-        if !hdr_enabled() {
-            return None;
-        }
-        let Some(d) = cached_output_desc() else {
-            tracing::warn!("HDR: could not query DXGI output; falling back to SDR");
-            return None;
-        };
-        tracing::info!(
-            color_space = d.color_space,
-            min_nits = d.min_luminance,
-            max_nits = d.max_luminance,
-            max_full_nits = d.max_full_frame_luminance,
-            "HDR display output queried via DXGI"
-        );
-        if d.color_space != DXGI_COLOR_SPACE_RGB_FULL_G2084_NONE_P2020.0 {
+    if !hdr_enabled() {
+        return None;
+    }
+    let d = active_output_snapshot()?.summary;
+    if d.color_space != DXGI_COLOR_SPACE_RGB_FULL_G2084_NONE_P2020.0 {
+        static WARNED_SDR: AtomicBool = AtomicBool::new(false);
+        if !WARNED_SDR.swap(true, Ordering::Relaxed) {
             tracing::warn!(
                 color_space = d.color_space,
                 "HDR: Windows display is not in HDR mode; falling back to SDR"
             );
-            return None;
         }
-        let min = if d.min_luminance > 0.0 && d.min_luminance.is_finite() {
-            d.min_luminance
-        } else {
-            0.001
-        };
-        let max = if d.max_luminance > 100.0 && d.max_luminance.is_finite() {
-            d.max_luminance
-        } else {
-            1000.0
-        };
-        let max_full = if d.max_full_frame_luminance > 100.0 && d.max_full_frame_luminance.is_finite() {
-            d.max_full_frame_luminance
-        } else {
-            max
-        };
-        Some([min, max, max_full])
-    }))?;
+        return None;
+    }
+    let min = if d.min_luminance > 0.0 && d.min_luminance.is_finite() {
+        d.min_luminance
+    } else {
+        0.001
+    };
+    let max = if d.max_luminance > 100.0 && d.max_luminance.is_finite() {
+        d.max_luminance
+    } else {
+        1000.0
+    };
+    let max_full = if d.max_full_frame_luminance > 100.0 && d.max_full_frame_luminance.is_finite() {
+        d.max_full_frame_luminance
+    } else {
+        max
+    };
+    let raw = [min, max, max_full];
     let &(peak_env, max_env) = ENV_PEAKS.get_or_init(|| {
         (
             parse_peak_env(std::env::var("LARP_HDR_PEAK_NITS").ok().as_deref()),
@@ -554,6 +664,9 @@ pub fn display_info() -> Option<[f32; 3]> {
 /// Configures the swap chain color space for HDR10 when `LARP_HDR=1` is active
 /// and the back buffer is 10-bit (`DXGI_FORMAT_R10G10B10A2_UNORM`).
 pub(crate) fn apply_swap_chain(swap_chain: &IDXGISwapChain3, format: DXGI_FORMAT) {
+    if hdr_enabled() {
+        refresh_output(swap_chain);
+    }
     let want_hdr = display_info().is_some() && format == DXGI_FORMAT_R10G10B10A2_UNORM;
     let cs = if want_hdr {
         DXGI_COLOR_SPACE_RGB_FULL_G2084_NONE_P2020
@@ -562,6 +675,7 @@ pub(crate) fn apply_swap_chain(swap_chain: &IDXGISwapChain3, format: DXGI_FORMAT
     };
     let ok = unsafe { swap_chain.SetColorSpace1(cs) }.is_ok();
     HDR_ACTIVE.store(want_hdr && ok, Ordering::Relaxed);
+    SWAP_CHAIN_CONFIGURED.store(true, Ordering::Relaxed);
     if want_hdr {
         if ok {
             let generation = METADATA_GENERATION.load(Ordering::Relaxed);
@@ -800,5 +914,21 @@ mod tests {
         assert_eq!(detect_edid_gamut_from_primaries([0.4, 0.3], [0.26, 0.69], [0.15, 0.06]), None);
         assert_eq!(detect_edid_gamut_from_primaries([0.68, 0.32], [0.68, 0.32], [0.15, 0.06]), None);
         assert_eq!(detect_edid_gamut_from_primaries([0.7, 0.4], [0.26, 0.69], [0.15, 0.06]), None);
+    }
+
+    #[test]
+    fn metadata_tracks_active_gamut_target_primaries() {
+        let p3 = metadata_with_primaries([0.001, 1000.0, 500.0], PRIMARIES_DCI_P3);
+        assert_eq!(p3.RedPrimary, [34000, 16000]);
+        assert_eq!(p3.GreenPrimary, [13250, 34500]);
+        assert_eq!(p3.BluePrimary, [7500, 3000]);
+
+        let clamped = validate_and_clamp_edid_primaries([0.69, 0.31], [0.24, 0.72], [0.14, 0.05])
+            .expect("valid EDID primaries");
+        let edid_meta = metadata_with_primaries([0.001, 1200.0, 600.0], clamped);
+        assert_eq!(edid_meta.MaxMasteringLuminance, 1200);
+        assert_eq!(edid_meta.MaxContentLightLevel, 1200);
+        assert_eq!(edid_meta.MaxFrameAverageLightLevel, 600);
+        assert!(edid_meta.RedPrimary[0] > 30000 && edid_meta.RedPrimary[0] <= 35400);
     }
 }

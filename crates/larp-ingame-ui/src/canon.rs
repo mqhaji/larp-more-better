@@ -3,6 +3,46 @@ use crate::settings::{Canon, SettingId};
 const HDR_PEAK_CANON: Canon = Canon { section: "display", key: "hdr_peak_nits", tokens: SettingId::HdrPeak.spec().options };
 const HDR_PAPER_WHITE_CANON: Canon = Canon { section: "display", key: "hdr_paper_white", tokens: SettingId::HdrPaperWhite.spec().options };
 const HDR_UI_NITS_CANON: Canon = Canon { section: "display", key: "hdr_ui_nits", tokens: SettingId::HdrUiNits.spec().options };
+const HDR_GAMUT_TARGET_CANON: Canon = Canon { section: "display", key: "hdr_gamut_target", tokens: &["auto", "dci_p3", "bt2020"] };
+const HDR_EXPOSURE_TOKENS: &[&str] = &[
+    "0", "1", "2", "3", "4", "5", "6", "7", "8", "9",
+    "10", "11", "12", "13", "14", "15", "16", "17", "18", "19",
+    "20", "21", "22", "23", "24", "25", "26", "27", "28", "29",
+    "30", "31", "32", "33", "34", "35", "36", "37", "38", "39",
+    "40", "41", "42", "43", "44", "45", "46", "47", "48", "49",
+    "50", "51", "52", "53", "54", "55", "56", "57", "58", "59",
+    "60", "61", "62", "63", "64", "65", "66", "67", "68", "69",
+    "70", "71", "72", "73", "74", "75", "76", "77", "78", "79",
+    "80", "81", "82", "83", "84", "85", "86", "87", "88", "89",
+    "90", "91", "92", "93", "94", "95", "96", "97", "98", "99",
+    "100", "101", "102", "103", "104", "105", "106", "107", "108", "109",
+    "110", "111", "112", "113", "114", "115", "116", "117", "118", "119",
+    "120", "121", "122", "123", "124", "125", "126", "127", "128", "129",
+    "130", "131", "132", "133", "134", "135", "136", "137", "138", "139",
+    "140", "141", "142", "143", "144", "145", "146", "147", "148", "149",
+    "150", "151", "152", "153", "154", "155", "156", "157", "158", "159",
+    "160", "161", "162", "163", "164", "165", "166", "167", "168", "169",
+    "170", "171", "172", "173", "174", "175", "176", "177", "178", "179",
+    "180", "181", "182", "183", "184", "185", "186", "187", "188", "189",
+    "190", "191", "192", "193", "194", "195", "196", "197", "198", "199",
+    "200",
+];
+const HDR_EXPOSURE_CANON: Canon = Canon { section: "display", key: "hdr_exposure", tokens: HDR_EXPOSURE_TOKENS };
+const HDR_HIGHLIGHTS_CANON: Canon = Canon { section: "display", key: "hdr_highlights", tokens: SettingId::HdrHighlights.spec().options };
+const HDR_SHADOWS_CANON: Canon = Canon { section: "display", key: "hdr_shadows", tokens: SettingId::HdrShadows.spec().options };
+const HDR_CONTRAST_CANON: Canon = Canon { section: "display", key: "hdr_contrast", tokens: SettingId::HdrContrast.spec().options };
+const HDR_SATURATION_CANON: Canon = Canon { section: "display", key: "hdr_saturation", tokens: SettingId::HdrSaturation.spec().options };
+const HDR_BLOWOUT_CANON: Canon = Canon { section: "display", key: "hdr_blowout", tokens: SettingId::HdrBlowout.spec().options };
+const HDR_BLACK_FLOOR_CANON: Canon = Canon { section: "display", key: "hdr_black_floor", tokens: SettingId::HdrBlackFloor.spec().options };
+const HDR_GRADE_STRENGTH_CANON: Canon = Canon { section: "display", key: "hdr_grade_strength", tokens: SettingId::HdrGradeStrength.spec().options };
+const HDR_SCOTOPIC_SHIFT_CANON: Canon = Canon { section: "display", key: "hdr_scotopic_shift", tokens: SettingId::HdrScotopicShift.spec().options };
+const HDR_LOCAL_EXP_SHADOW_CANON: Canon = Canon { section: "display", key: "hdr_local_exposure_shadow", tokens: SettingId::HdrLocalExposureShadow.spec().options };
+const HDR_LOCAL_EXP_HIGHLIGHT_CANON: Canon = Canon { section: "display", key: "hdr_local_exposure_highlight", tokens: SettingId::HdrLocalExposureHighlight.spec().options };
+const HDR_LOCAL_EXP_DETAIL_CANON: Canon = Canon { section: "display", key: "hdr_local_exposure_detail", tokens: SettingId::HdrLocalExposureDetail.spec().options };
+const HDR_BLOOM_CANON: Canon = Canon { section: "display", key: "hdr_bloom", tokens: SettingId::HdrBloom.spec().options };
+const HDR_LENS_FLARES_CANON: Canon = Canon { section: "display", key: "hdr_lens_flares", tokens: SettingId::HdrLensFlares.spec().options };
+const HDR_DYNAMIC_GRADIENT_CANON: Canon = Canon { section: "display", key: "hdr_dynamic_gradient", tokens: SettingId::HdrDynamicGradient.spec().options };
+const HDR_VIGNETTE_CANON: Canon = Canon { section: "display", key: "hdr_vignette", tokens: SettingId::HdrVignette.spec().options };
 
 pub(crate) const fn of(id: SettingId) -> Option<&'static Canon> {
     match id {
@@ -174,6 +214,23 @@ pub(crate) const fn of(id: SettingId) -> Option<&'static Canon> {
         SettingId::RawVrsEnabled => Some(&Canon { section: "raw_block", key: "vrs_enabled", tokens: &["", "off", "on"] }),
         SettingId::RawTimecycleQuality => Some(&Canon { section: "raw_block", key: "timecycle_quality", tokens: &["", "low", "medium", "high", "ultra"] }),
         SettingId::RawManualMipBias => Some(&Canon { section: "raw_block", key: "manual_mip_bias", tokens: &["", "-2", "-1", "-0.5", "0", "0.5", "1"] }),
+        SettingId::HdrGamutTarget => Some(&HDR_GAMUT_TARGET_CANON),
+        SettingId::HdrExposure => Some(&HDR_EXPOSURE_CANON),
+        SettingId::HdrHighlights => Some(&HDR_HIGHLIGHTS_CANON),
+        SettingId::HdrShadows => Some(&HDR_SHADOWS_CANON),
+        SettingId::HdrContrast => Some(&HDR_CONTRAST_CANON),
+        SettingId::HdrSaturation => Some(&HDR_SATURATION_CANON),
+        SettingId::HdrBlowout => Some(&HDR_BLOWOUT_CANON),
+        SettingId::HdrBlackFloor => Some(&HDR_BLACK_FLOOR_CANON),
+        SettingId::HdrGradeStrength => Some(&HDR_GRADE_STRENGTH_CANON),
+        SettingId::HdrScotopicShift => Some(&HDR_SCOTOPIC_SHIFT_CANON),
+        SettingId::HdrLocalExposureShadow => Some(&HDR_LOCAL_EXP_SHADOW_CANON),
+        SettingId::HdrLocalExposureHighlight => Some(&HDR_LOCAL_EXP_HIGHLIGHT_CANON),
+        SettingId::HdrLocalExposureDetail => Some(&HDR_LOCAL_EXP_DETAIL_CANON),
+        SettingId::HdrBloom => Some(&HDR_BLOOM_CANON),
+        SettingId::HdrLensFlares => Some(&HDR_LENS_FLARES_CANON),
+        SettingId::HdrDynamicGradient => Some(&HDR_DYNAMIC_GRADIENT_CANON),
+        SettingId::HdrVignette => Some(&HDR_VIGNETTE_CANON),
         SettingId::MotionBlurScale => Some(&Canon { section: "graphics", key: "motion_blur_scale", tokens: &["0.25", "0.5", "0.75", "1", "1.5", "2"] }),
         SettingId::RrRaw => Some(&Canon { section: "graphics", key: "rr_raw", tokens: &["off", "on"] }),
         SettingId::GraphicsPreset => Some(&Canon { section: "meta", key: "profile", tokens: &["custom", "ps5_pro", "series_x", "series_s", "low_spec_8gb", "high_end_pc", "", "", "", ""] }),

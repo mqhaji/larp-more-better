@@ -1,4 +1,5 @@
 ; dxc 1.10(5607-b6a4228f)(1.10.2611.19) | -T ps_6_0 -E main -HV 2021 -O3 -Gis
+; src-fnv1a64: 3fc64736164f2a44
 ; LarpHdrConfig                     cbuffer      NA          NA     CB0   cb13,space50     1
 define void @main() {
   %1 = call %dx.types.Handle @dx.op.createHandle(i32 57, i8 2, i32 0, i32 13, i1 false)

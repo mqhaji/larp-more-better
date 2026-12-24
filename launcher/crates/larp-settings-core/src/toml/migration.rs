@@ -366,6 +366,37 @@ pub(crate) fn canonical_value(def: &SettingDef, value: &LmbValue) -> Option<LmbV
         ("ui", "perf_overlay", "1" | "true") => "medium",
         (_, _, value) => value,
     };
+    if def.section == "display" && token.contains('.') {
+        if let Ok(f) = token.parse::<f64>() && f.is_finite() {
+            let scaled = match def.key {
+                "hdr_exposure" if (0.0..=2.0).contains(&f) => Some((f * 100.0).round() as i64),
+                "hdr_highlights" | "hdr_shadows" | "hdr_contrast" | "hdr_saturation"
+                    if (0.0..=2.0).contains(&f) =>
+                {
+                    Some((f * 50.0).round() as i64)
+                }
+                "hdr_blowout"
+                | "hdr_black_floor"
+                | "hdr_grade_strength"
+                | "hdr_scotopic_shift"
+                | "hdr_local_exposure_shadow"
+                | "hdr_local_exposure_highlight"
+                | "hdr_local_exposure_detail"
+                | "hdr_bloom"
+                | "hdr_lens_flares"
+                | "hdr_dynamic_gradient"
+                | "hdr_vignette"
+                    if (0.0..=1.0).contains(&f) =>
+                {
+                    Some((f * 100.0).round() as i64)
+                }
+                _ => None,
+            };
+            if let Some(n) = scaled {
+                return Some(LmbValue::Int(n));
+            }
+        }
+    }
     if !def.accepts(token) {
         return None;
     }

@@ -23871,6 +23871,7 @@ impl Host {
         let xefg = crate::xefg::presents();
         crate::outputrate::note_window(p.hwnd.0 as usize);
         crate::hdr::refresh_metadata_if_needed(&p.swap_chain);
+        crate::tonemap::check_hook_health(frame);
         if streamline || xefg {
             crate::dlssfg::flush_carried(self, &p.swap_chain);
         }

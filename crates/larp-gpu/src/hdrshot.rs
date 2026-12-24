@@ -326,7 +326,7 @@ fn downsample_hdr10(
 
 pub(crate) fn active_hdr_nits() -> (f32, f32) {
     let values = crate::tonemap::constants();
-    let game_nits = f32::from_bits(values[crate::tonemap::Field::GameNits as usize]).max(80.0);
+    let game_nits = f32::from_bits(values[crate::tonemap::Field::GameNits as usize]).max(48.0);
     let peak = f32::from_bits(values[crate::tonemap::Field::PeakNits as usize]).max(game_nits);
     (game_nits, peak)
 }

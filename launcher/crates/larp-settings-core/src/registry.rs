@@ -262,6 +262,23 @@ registry! {
         HdrPeakNits, "display", "hdr_peak_nits", "RenoDX peak brightness", Live, UserPersonal, int(48, 10000, 1, "nits"), "1000", Engine("LARP_HDR_PEAK_NITS");
         HdrPaperWhite, "display", "hdr_paper_white", "RenoDX diffuse white", Live, UserPersonal, int(48, 500, 1, "nits"), "203", Engine("LARP_HDR_GAME_NITS");
         HdrUiNits, "display", "hdr_ui_nits", "RenoDX UI brightness", Live, UserPersonal, int(48, 500, 1, "nits"), "203", Engine("LARP_HDR_UI_NITS");
+        HdrGamutTarget, "display", "hdr_gamut_target", "RenoDX gamut target", Live, UserPersonal, choices!("auto", "dci_p3", "bt2020"), "auto", Engine("LARP_HDR_GAMUT_TARGET");
+        HdrExposure, "display", "hdr_exposure", "RenoDX exposure", Live, UserPersonal, int(0, 200, 1, ""), "100", Engine("LARP_HDR_EXPOSURE");
+        HdrHighlights, "display", "hdr_highlights", "RenoDX highlights", Live, UserPersonal, int(0, 100, 1, ""), "50", Engine("LARP_HDR_HIGHLIGHTS");
+        HdrShadows, "display", "hdr_shadows", "RenoDX shadows", Live, UserPersonal, int(0, 100, 1, ""), "50", Engine("LARP_HDR_SHADOWS");
+        HdrContrast, "display", "hdr_contrast", "RenoDX contrast", Live, UserPersonal, int(0, 100, 1, ""), "50", Engine("LARP_HDR_CONTRAST");
+        HdrSaturation, "display", "hdr_saturation", "RenoDX saturation", Live, UserPersonal, int(0, 100, 1, ""), "50", Engine("LARP_HDR_SATURATION");
+        HdrBlowout, "display", "hdr_blowout", "RenoDX highlight blowout", Live, UserPersonal, int(0, 100, 1, ""), "0", Engine("LARP_HDR_BLOWOUT");
+        HdrBlackFloor, "display", "hdr_black_floor", "RenoDX flare", Live, UserPersonal, int(0, 100, 1, ""), "0", Engine("LARP_HDR_FLARE");
+        HdrGradeStrength, "display", "hdr_grade_strength", "RenoDX scene grading", Live, UserPersonal, int(0, 100, 1, ""), "100", Engine("LARP_HDR_GRADE_STRENGTH");
+        HdrScotopicShift, "display", "hdr_scotopic_shift", "RenoDX scotopic shift", Live, UserPersonal, int(0, 100, 1, ""), "100", Engine("LARP_HDR_SCOTOPIC_SHIFT");
+        HdrLocalExposureShadow, "display", "hdr_local_exposure_shadow", "RenoDX shadow contrast", Live, UserPersonal, int(0, 100, 1, ""), "100", Engine("LARP_HDR_LOCAL_EXPOSURE_SHADOW");
+        HdrLocalExposureHighlight, "display", "hdr_local_exposure_highlight", "RenoDX highlight contrast", Live, UserPersonal, int(0, 100, 1, ""), "100", Engine("LARP_HDR_LOCAL_EXPOSURE_HIGHLIGHT");
+        HdrLocalExposureDetail, "display", "hdr_local_exposure_detail", "RenoDX detail contrast", Live, UserPersonal, int(0, 100, 1, ""), "100", Engine("LARP_HDR_LOCAL_EXPOSURE_DETAIL");
+        HdrBloom, "display", "hdr_bloom", "RenoDX bloom", Live, UserPersonal, int(0, 100, 1, ""), "100", Engine("LARP_HDR_BLOOM");
+        HdrLensFlares, "display", "hdr_lens_flares", "RenoDX lens flares", Live, UserPersonal, int(0, 100, 1, ""), "100", Engine("LARP_HDR_LENS_FLARES");
+        HdrDynamicGradient, "display", "hdr_dynamic_gradient", "RenoDX dynamic gradient", Live, UserPersonal, int(0, 100, 1, ""), "100", Engine("LARP_HDR_DYNAMIC_GRADIENT");
+        HdrVignette, "display", "hdr_vignette", "RenoDX vignette", Live, UserPersonal, int(0, 100, 1, ""), "100", Engine("LARP_HDR_VIGNETTE");
     }
     Controls / Standard / Both {
         KbmEnabled, "controls", "kbm_enabled", "Keyboard and mouse", Live, UserPersonal, Kind::Bool, "on", Engine("LARP_CONTROLS");

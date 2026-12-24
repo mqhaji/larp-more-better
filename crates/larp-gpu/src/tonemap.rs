@@ -164,7 +164,9 @@ fn start() {
             put(field, env_f32(name).unwrap_or(default).clamp(lo, hi));
         }
         let gamut = std::env::var("LARP_HDR_GAMUT_TARGET").unwrap_or_default();
-        put(Field::GamutTarget, gamut_target_of(&gamut).unwrap_or(0.0));
+        let gamut_val = gamut_target_of(&gamut).unwrap_or(0.0);
+        put(Field::GamutTarget, gamut_val);
+        crate::hdr::set_gamut_target(gamut_val.round() as u32);
         let vignette_off = vignette_off();
         put(Field::VignetteOverride, f32::from(vignette_off));
         put(Field::Vignette, initial_vignette(vignette_off, env_f32("LARP_HDR_VIGNETTE")));
@@ -355,7 +357,7 @@ pub(crate) fn constants() -> [u32; LAYER_CONSTANTS_DWORDS as usize] {
     if (vig - 1.0).abs() > 0.001 {
         values[Field::VignetteOverride as usize] = 1.0f32.to_bits();
     }
-    if !crate::hdr::hdr_enabled() {
+    if !crate::hdr::hdr_presenting_or_pending() {
         values[Field::Flags as usize] = 0;
     }
     values
@@ -407,7 +409,9 @@ pub fn set(field: Field, value: f32) {
             }
         }
         Field::GamutTarget => {
-            put(Field::GamutTarget, value.clamp(0.0, 2.0));
+            let clamped = value.clamp(0.0, 2.0);
+            put(Field::GamutTarget, clamped);
+            crate::hdr::set_gamut_target(clamped.round() as u32);
         }
         Field::Vignette => {
             let clamped = value.clamp(0.0, 1.0);
@@ -471,7 +475,9 @@ pub fn ask(field: u8, value: Option<f64>) {
         return;
     }
     if i == Field::GamutTarget as usize {
-        put(Field::GamutTarget, v.clamp(0.0, 2.0));
+        let clamped = v.clamp(0.0, 2.0);
+        put(Field::GamutTarget, clamped);
+        crate::hdr::set_gamut_target(clamped.round() as u32);
         return;
     }
     if i == Field::Vignette as usize {
@@ -566,6 +572,37 @@ pub(crate) fn note_translation(hash: &str, dxil: &[u8]) {
         fnv1a64 = format_args!("{:016x}", fnv1a64(dxil)),
         "HDR tone mapping: pixel program {hash} is {what}"
     );
+}
+
+/// Number of GPU draws/dispatches that bound the RenoDX layer constants (`b13 space50`).
+pub fn draws() -> u64 {
+    DRAWS.load(Relaxed)
+}
+
+/// Logs a one-time warning if HDR10 has been presenting for 300+ frames without
+/// any RenoDX shader hook firing (e.g. after a broken upstream rebase or bad cache).
+pub(crate) fn check_hook_health(frame: u64) {
+    static WARNED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+    if frame >= 300
+        && crate::hdr::hdr_active()
+        && wanted()
+        && DRAWS.load(Relaxed) == 0
+        && !WARNED.swap(true, Relaxed)
+    {
+        tracing::warn!(
+            frame,
+            "RenoDX: HDR10 is active for 300+ frames with 0 RenoDX shader hook draws — check shader translation or clear shader cache"
+        );
+    }
+}
+
+/// Active tone mapper display name (`Vanilla`, `Vanilla+`, `PhotopicDRT`, `PsychoV-37`, `SDR`).
+pub fn active_mapper_name() -> &'static str {
+    start();
+    ["Vanilla", "Vanilla+", "PhotopicDRT", "PsychoV-37", "SDR"]
+        .get(get(Field::ToneMapper).round() as usize)
+        .copied()
+        .unwrap_or("PhotopicDRT")
 }
 
 /// Draws of replacements given the constants, since the start (the log).

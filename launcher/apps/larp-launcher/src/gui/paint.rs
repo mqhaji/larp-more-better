@@ -970,7 +970,7 @@ impl AppState {
     }
     fn item_height(item: Item) -> f32 {
         match item {
-            Item::Head(_) => HEAD_H,
+            Item::Head(_) | Item::Subhead(_) => HEAD_H,
             Item::Row(_) | Item::MfgUnlocker => ROW_STRIDE,
             Item::Guard(_) => GUARD_H,
             Item::Preset(_) | Item::Choice(..) => OPTION_H,
@@ -1055,7 +1055,7 @@ impl AppState {
                         self.focus
                     }
                     Item::MfgUnlocker => MFG_INSTALL,
-                    Item::Head(_) => 0,
+                    Item::Head(_) | Item::Subhead(_) => 0,
                 };
                 if id == self.focus {
                     if top < self.scroll {
@@ -1096,6 +1096,14 @@ impl AppState {
             if top + hh >= y + LIST_TOP && top <= y + LIST_BOTTOM {
                 match item {
                     Item::Head(section) => self.section_head(p, x, top, section),
+                    Item::Subhead(title) => {
+                        p.rect(
+                            Rect::new(x + LIST_X, top + 8., LIST_W, 1.),
+                            CYAN.alpha(0.35),
+                            0.,
+                        );
+                        label(p, title, x + LIST_X + 4., top + 31., 14., CYAN);
+                    }
                     Item::Row(i) => self.row(p, x, top, i),
                     Item::Preset(i) => {
                         let name = preset_library::display_name(&self.presets[i].name).to_owned();

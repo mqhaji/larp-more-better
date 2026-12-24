@@ -163,6 +163,7 @@ pub struct View {
     pub saved_presets: [Option<Line<32>>; crate::host::SAVED_PRESET_SLOTS],
     pub custom_labels: [Option<Line<32>>; SETTING_COUNT],
     pub hdr_gamut_note: Option<Line<64>>,
+    pub renodx_status: Option<Line<64>>,
     pub query: Line<32>,
     pub searching: bool,
     pub pending: PendingSet,
@@ -755,13 +756,30 @@ fn rows(p: &mut Painter, v: &View, x: f32, right: f32, scroll: f32) {
                     0.0,
                 );
                 p.text(title, x, hy + 25.0, ty::OVERLINE, vd::ACCENT_CYAN, false);
-                if !subtitle.is_empty() {
+                let (right_text, right_color) = if id == SettingId::HdrTonemap {
+                    if let Some(status) = v.renodx_status.as_ref() {
+                        let s = status.as_str();
+                        let col = if s.starts_with("Active") {
+                            vd::STATUS_SUCCESS
+                        } else if s.starts_with("Inactive") || s.starts_with("Waiting") {
+                            vd::STATUS_WARNING
+                        } else {
+                            vd::TEXT_TERTIARY
+                        };
+                        (s, col)
+                    } else {
+                        (subtitle, vd::TEXT_TERTIARY)
+                    }
+                } else {
+                    (subtitle, vd::TEXT_TERTIARY)
+                };
+                if !right_text.is_empty() {
                     p.text_right(
-                        subtitle,
+                        right_text,
                         right,
                         hy + 25.0,
                         ty::OVERLINE,
-                        vd::TEXT_TERTIARY,
+                        right_color,
                         false,
                     );
                 }

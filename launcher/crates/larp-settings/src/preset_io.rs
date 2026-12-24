@@ -306,6 +306,35 @@ fn import_ini_preset(target: &mut LmbConfig, text: &str) -> Result<PresetImportR
                         applied += 1;
                     }
                 }
+                "hdr_gamut_target" => {
+                    next.display.hdr_gamut_target = match lv.as_str() {
+                        "dci_p3" | "dci-p3" | "p3" => "dci_p3".into(),
+                        "bt2020" | "bt.2020" => "bt2020".into(),
+                        _ => "auto".into(),
+                    };
+                    applied += 1;
+                }
+                "hdr_exposure" => {
+                    if let Ok(n) = lv.parse::<u32>() {
+                        next.display.hdr_exposure = n.min(200);
+                        applied += 1;
+                    }
+                }
+                "hdr_highlights" => if let Ok(n) = lv.parse::<u32>() { next.display.hdr_highlights = n.min(100); applied += 1; },
+                "hdr_shadows" => if let Ok(n) = lv.parse::<u32>() { next.display.hdr_shadows = n.min(100); applied += 1; },
+                "hdr_contrast" => if let Ok(n) = lv.parse::<u32>() { next.display.hdr_contrast = n.min(100); applied += 1; },
+                "hdr_saturation" => if let Ok(n) = lv.parse::<u32>() { next.display.hdr_saturation = n.min(100); applied += 1; },
+                "hdr_blowout" => if let Ok(n) = lv.parse::<u32>() { next.display.hdr_blowout = n.min(100); applied += 1; },
+                "hdr_black_floor" => if let Ok(n) = lv.parse::<u32>() { next.display.hdr_black_floor = n.min(100); applied += 1; },
+                "hdr_grade_strength" => if let Ok(n) = lv.parse::<u32>() { next.display.hdr_grade_strength = n.min(100); applied += 1; },
+                "hdr_scotopic_shift" => if let Ok(n) = lv.parse::<u32>() { next.display.hdr_scotopic_shift = n.min(100); applied += 1; },
+                "hdr_local_exposure_shadow" => if let Ok(n) = lv.parse::<u32>() { next.display.hdr_local_exposure_shadow = n.min(100); applied += 1; },
+                "hdr_local_exposure_highlight" => if let Ok(n) = lv.parse::<u32>() { next.display.hdr_local_exposure_highlight = n.min(100); applied += 1; },
+                "hdr_local_exposure_detail" => if let Ok(n) = lv.parse::<u32>() { next.display.hdr_local_exposure_detail = n.min(100); applied += 1; },
+                "hdr_bloom" => if let Ok(n) = lv.parse::<u32>() { next.display.hdr_bloom = n.min(100); applied += 1; },
+                "hdr_lens_flares" => if let Ok(n) = lv.parse::<u32>() { next.display.hdr_lens_flares = n.min(100); applied += 1; },
+                "hdr_dynamic_gradient" => if let Ok(n) = lv.parse::<u32>() { next.display.hdr_dynamic_gradient = n.min(100); applied += 1; },
+                "hdr_vignette" => if let Ok(n) = lv.parse::<u32>() { next.display.hdr_vignette = n.min(100); applied += 1; },
                 "hdr_tonemap" => {
                     next.display.hdr_tonemap = match lv.as_str() {
                         "game" | "off" => "vanilla".into(),

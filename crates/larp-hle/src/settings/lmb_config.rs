@@ -1168,7 +1168,27 @@ fn format_value(val: &LmbValue) -> String {
 /// Canonical `(section, key)` where a `larp-game::settings::SETTINGS` key lives in `lmb.toml`.
 pub fn game_setting_location<'a>(key: &'a str) -> (&'static str, &'a str) {
     match key {
-        "resolution" | "frame_rate" | "hdr_peak_nits" | "hdr_ui_nits" => ("display", key),
+        "resolution"
+        | "frame_rate"
+        | "hdr_peak_nits"
+        | "hdr_ui_nits"
+        | "hdr_gamut_target"
+        | "hdr_exposure"
+        | "hdr_highlights"
+        | "hdr_shadows"
+        | "hdr_contrast"
+        | "hdr_saturation"
+        | "hdr_blowout"
+        | "hdr_black_floor"
+        | "hdr_grade_strength"
+        | "hdr_scotopic_shift"
+        | "hdr_local_exposure_shadow"
+        | "hdr_local_exposure_highlight"
+        | "hdr_local_exposure_detail"
+        | "hdr_bloom"
+        | "hdr_lens_flares"
+        | "hdr_dynamic_gradient"
+        | "hdr_vignette" => ("display", key),
         "hdr_game_nits" => ("display", "hdr_paper_white"),
         "first_person" | "first_person_fov" => ("controls", key),
         "upscaler"
@@ -1193,6 +1213,23 @@ pub const CANONICAL_GAME_KEYS: &[(&str, &str, &str)] = &[
     ("display", "hdr_peak_nits", "hdr_peak_nits"),
     ("display", "hdr_paper_white", "hdr_game_nits"),
     ("display", "hdr_ui_nits", "hdr_ui_nits"),
+    ("display", "hdr_gamut_target", "hdr_gamut_target"),
+    ("display", "hdr_exposure", "hdr_exposure"),
+    ("display", "hdr_highlights", "hdr_highlights"),
+    ("display", "hdr_shadows", "hdr_shadows"),
+    ("display", "hdr_contrast", "hdr_contrast"),
+    ("display", "hdr_saturation", "hdr_saturation"),
+    ("display", "hdr_blowout", "hdr_blowout"),
+    ("display", "hdr_black_floor", "hdr_black_floor"),
+    ("display", "hdr_grade_strength", "hdr_grade_strength"),
+    ("display", "hdr_scotopic_shift", "hdr_scotopic_shift"),
+    ("display", "hdr_local_exposure_shadow", "hdr_local_exposure_shadow"),
+    ("display", "hdr_local_exposure_highlight", "hdr_local_exposure_highlight"),
+    ("display", "hdr_local_exposure_detail", "hdr_local_exposure_detail"),
+    ("display", "hdr_bloom", "hdr_bloom"),
+    ("display", "hdr_lens_flares", "hdr_lens_flares"),
+    ("display", "hdr_dynamic_gradient", "hdr_dynamic_gradient"),
+    ("display", "hdr_vignette", "hdr_vignette"),
     ("controls", "first_person", "first_person"),
     ("controls", "first_person_fov", "first_person_fov"),
     ("graphics", "upscaler", "upscaler"),
@@ -1260,6 +1297,51 @@ pub fn toml_to_engine_game_value(key: &str, val: &LmbValue) -> Option<String> {
                     .parse::<i64>()
                     .ok()
                     .filter(|&n| (48..=500).contains(&n))
+                    .map(|n| n.to_string())
+            }
+        }
+        "hdr_gamut_target" => {
+            let s = val.as_str()?;
+            let t = s.trim().to_ascii_lowercase();
+            matches!(t.as_str(), "auto" | "dci_p3" | "bt2020").then_some(t)
+        }
+        "hdr_exposure" => {
+            if let Some(n) = val.as_i64() {
+                (0..=200).contains(&n).then(|| format!("{:.2}", n as f64 / 100.0))
+            } else if let Some(f) = val.as_f64() {
+                (0.0..=2.0).contains(&f).then(|| format!("{f:.2}"))
+            } else {
+                let s = val.as_str()?;
+                s.trim()
+                    .parse::<i64>()
+                    .ok()
+                    .filter(|&n| (0..=200).contains(&n))
+                    .map(|n| format!("{:.2}", n as f64 / 100.0))
+            }
+        }
+        "hdr_highlights"
+        | "hdr_shadows"
+        | "hdr_contrast"
+        | "hdr_saturation"
+        | "hdr_blowout"
+        | "hdr_black_floor"
+        | "hdr_grade_strength"
+        | "hdr_scotopic_shift"
+        | "hdr_local_exposure_shadow"
+        | "hdr_local_exposure_highlight"
+        | "hdr_local_exposure_detail"
+        | "hdr_bloom"
+        | "hdr_lens_flares"
+        | "hdr_dynamic_gradient"
+        | "hdr_vignette" => {
+            if let Some(n) = val.as_i64() {
+                (0..=100).contains(&n).then(|| n.to_string())
+            } else {
+                let s = val.as_str()?;
+                s.trim()
+                    .parse::<i64>()
+                    .ok()
+                    .filter(|&n| (0..=100).contains(&n))
                     .map(|n| n.to_string())
             }
         }
@@ -1353,6 +1435,50 @@ pub fn engine_game_value_to_toml(key: &str, text: &str) -> Option<LmbValue> {
             } else {
                 Some(LmbValue::Int(203))
             }
+        }
+        "hdr_gamut_target" => {
+            let v = match t.to_ascii_lowercase().as_str() {
+                "dci_p3" | "dci-p3" | "p3" => "dci_p3",
+                "bt2020" | "bt.2020" => "bt2020",
+                _ => "auto",
+            };
+            Some(LmbValue::Str(v.to_owned()))
+        }
+        "hdr_exposure" => {
+            if t.is_empty() || t.eq_ignore_ascii_case("default") {
+                Some(LmbValue::Int(100))
+            } else if t.contains('.') {
+                let n = t
+                    .parse::<f64>()
+                    .ok()
+                    .map_or(100, |f| (f * 100.0).round() as i64)
+                    .clamp(0, 200);
+                Some(LmbValue::Int(n))
+            } else if let Ok(n) = t.parse::<i64>() {
+                Some(LmbValue::Int(n.clamp(0, 200)))
+            } else {
+                Some(LmbValue::Int(100))
+            }
+        }
+        "hdr_highlights" | "hdr_shadows" | "hdr_contrast" | "hdr_saturation" => {
+            let n = t.parse::<i64>().unwrap_or(50).clamp(0, 100);
+            Some(LmbValue::Int(n))
+        }
+        "hdr_blowout" | "hdr_black_floor" => {
+            let n = t.parse::<i64>().unwrap_or(0).clamp(0, 100);
+            Some(LmbValue::Int(n))
+        }
+        "hdr_grade_strength"
+        | "hdr_scotopic_shift"
+        | "hdr_local_exposure_shadow"
+        | "hdr_local_exposure_highlight"
+        | "hdr_local_exposure_detail"
+        | "hdr_bloom"
+        | "hdr_lens_flares"
+        | "hdr_dynamic_gradient"
+        | "hdr_vignette" => {
+            let n = t.parse::<i64>().unwrap_or(100).clamp(0, 100);
+            Some(LmbValue::Int(n))
         }
         "upscaler" => {
             if t.is_empty() || t.eq_ignore_ascii_case("default") {
@@ -2109,6 +2235,36 @@ pub fn build_startup_plan(doc: &LmbDocument, bench: bool) -> LmbStartupPlan {
     if let Some(peak) = doc.get_i64("display", "hdr_peak_nits") {
         if peak >= 48 {
             push("LARP_HDR_PEAK_NITS", peak.clamp(48, 10_000).to_string());
+        }
+    }
+    if let Some(gamut) = doc.get_str("display", "hdr_gamut_target") {
+        let g = gamut.trim().to_ascii_lowercase();
+        if matches!(g.as_str(), "auto" | "dci_p3" | "bt2020") {
+            push("LARP_HDR_GAMUT_TARGET", g);
+        }
+    }
+    if let Some(exp) = doc.get_i64("display", "hdr_exposure").filter(|n| (0..=200).contains(n)) {
+        push("LARP_HDR_EXPOSURE", format!("{:.2}", exp as f64 / 100.0));
+    }
+    for (key, var, divisor) in [
+        ("hdr_highlights", "LARP_HDR_HIGHLIGHTS", 50.0),
+        ("hdr_shadows", "LARP_HDR_SHADOWS", 50.0),
+        ("hdr_contrast", "LARP_HDR_CONTRAST", 50.0),
+        ("hdr_saturation", "LARP_HDR_SATURATION", 50.0),
+        ("hdr_blowout", "LARP_HDR_BLOWOUT", 100.0),
+        ("hdr_black_floor", "LARP_HDR_FLARE", 100.0),
+        ("hdr_grade_strength", "LARP_HDR_GRADE_STRENGTH", 100.0),
+        ("hdr_scotopic_shift", "LARP_HDR_SCOTOPIC_SHIFT", 100.0),
+        ("hdr_local_exposure_shadow", "LARP_HDR_LOCAL_EXPOSURE_SHADOW", 100.0),
+        ("hdr_local_exposure_highlight", "LARP_HDR_LOCAL_EXPOSURE_HIGHLIGHT", 100.0),
+        ("hdr_local_exposure_detail", "LARP_HDR_LOCAL_EXPOSURE_DETAIL", 100.0),
+        ("hdr_bloom", "LARP_HDR_BLOOM", 100.0),
+        ("hdr_lens_flares", "LARP_HDR_LENS_FLARES", 100.0),
+        ("hdr_dynamic_gradient", "LARP_HDR_DYNAMIC_GRADIENT", 100.0),
+        ("hdr_vignette", "LARP_HDR_VIGNETTE", 100.0),
+    ] {
+        if let Some(v) = doc.get_i64("display", key).filter(|n| (0..=100).contains(n)) {
+            push(var, format!("{:.2}", v as f64 / divisor));
         }
     }
     if let Some(bg_fps) = doc.get_i64("display", "background_fps").filter(|fps| *fps >= 0) {
@@ -3016,7 +3172,7 @@ vignette = true
 
     #[test]
     fn numeric_hdr_vignette_survives_unrelated_native_and_f10_writes() {
-        let mut doc = LmbDocument::parse("[graphics]\nvignette = true\n[graphics.game]\nhdr_vignette = \"0.50\"\nmotion_blur = \"on\"\n");
+        let mut doc = LmbDocument::parse("[graphics]\nvignette = true\n[display]\nhdr_vignette = 50\n[graphics.game]\nmotion_blur = \"on\"\n");
         set_menu_value(&mut doc, "sharpen_mode", Some("cas"));
         set_menu_value(&mut doc, "display_mode", Some("fullscreen"));
         set_menu_value(&mut doc, "vignette", Some("1"));
@@ -3025,9 +3181,9 @@ vignette = true
         set_game_setting(&mut doc, "hdr_peak_nits", "1500");
         set_game_setting(&mut doc, "motion_blur", "off");
         let doc = LmbDocument::parse(&doc.serialize());
-        assert_eq!(doc.get_str("graphics.game", "hdr_vignette").as_deref(), Some("0.50"));
+        assert_eq!(doc.get_i64("display", "hdr_vignette"), Some(50));
         let game: BTreeMap<String, String> = read_game_settings(&doc).into_iter().collect();
-        assert_eq!(game.get("hdr_vignette").map(String::as_str), Some("0.50"));
+        assert_eq!(game.get("hdr_vignette").map(String::as_str), Some("50"));
         assert_eq!(game.get("hdr_peak_nits").map(String::as_str), Some("1500"));
     }
 

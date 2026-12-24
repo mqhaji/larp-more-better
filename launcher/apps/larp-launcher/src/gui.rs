@@ -227,6 +227,7 @@ impl Page {
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub(crate) enum Item {
     Head(Section),
+    Subhead(&'static str),
     Row(usize),
     Preset(usize),
     Choice(usize, usize),
@@ -1305,7 +1306,33 @@ impl AppState {
         } else if ROWS[i].key == "rr_raw" && self.beer_rr_inactive() {
             Some(beer_rr::INACTIVE)
         } else {
-            None
+            self.renodx_badge(ROWS[i].key)
+        }
+    }
+    fn renodx_badge(&self, key: &str) -> Option<&'static str> {
+        let is_renodx = key.starts_with("hdr_") && key != "hdr";
+        if !is_renodx {
+            return None;
+        }
+        if !self.cfg.display.hdr {
+            return Some("Requires HDR output");
+        }
+        let tm = self.cfg.display.hdr_tonemap.as_str();
+        match key {
+            "hdr_peak_auto" | "hdr_peak_nits" if matches!(tm, "vanilla" | "sdr") => {
+                Some("HDR mapper only")
+            }
+            "hdr_peak_nits" if self.cfg.display.hdr_peak_auto => Some("Auto peak active"),
+            "hdr_paper_white" if tm == "vanilla" => Some("Custom mapper only"),
+            "hdr_highlights" | "hdr_shadows" | "hdr_contrast" | "hdr_saturation"
+                if !matches!(tm, "photopic_drt" | "psychov") =>
+            {
+                Some("Photopic / PsychoV")
+            }
+            "hdr_blowout" | "hdr_black_floor" | "hdr_gamut_target" if tm != "photopic_drt" => {
+                Some("PhotopicDRT only")
+            }
+            _ => None,
         }
     }
     fn pagefile_done(&mut self, outcome: Result<pagefile::FixOutcome, String>) -> Result<()> {
@@ -1427,6 +1454,18 @@ impl AppState {
                 out.push(Item::Head(section));
             }
             for i in matched {
+                if query.is_empty() && section == Section::Display {
+                    let subhead = match ROWS[i].key {
+                        "hdr_tonemap" => Some("RENODX · TONE MAPPING & OUTPUT"),
+                        "hdr_exposure" => Some("RENODX · COLOR GRADING"),
+                        "hdr_local_exposure_shadow" => Some("RENODX · LOCAL EXPOSURE"),
+                        "hdr_bloom" => Some("RENODX · EFFECTS"),
+                        _ => None,
+                    };
+                    if let Some(title) = subhead {
+                        out.push(Item::Subhead(title));
+                    }
+                }
                 if self.page == Page::Graphics
                     && ROWS[i].key == "fg_backend"
                     && self.mfg_controls_visible()
@@ -3672,7 +3711,7 @@ impl AppState {
                         MFG_DOWNLOAD
                     },
                 ),
-                Item::Guard(_) | Item::Head(_) | Item::MfgUnlocker => None,
+                Item::Guard(_) | Item::Head(_) | Item::Subhead(_) | Item::MfgUnlocker => None,
             })
             .collect();
         let Some(at) = ids.iter().position(|id| *id == self.focus) else {

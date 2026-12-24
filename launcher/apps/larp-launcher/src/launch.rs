@@ -534,7 +534,7 @@ fn play_uses_verified_engine_capabilities_and_migrates_under_its_launch_lock() -
             assert!(!cfg.controls.ds_speaker && cfg.graphics.vignette);
             cfg.ui.reduce_motion = true;
             store::save_lmb(root, &cfg, "Reduce motion")?;
-            assert_eq!(store::load_lmb(root)?.graphics.game["hdr_vignette"], "0.50");
+            assert_eq!(store::load_lmb(root)?.display.hdr_vignette, 50);
             assert!(
                 pack.join("abc123.dxil").is_file(),
                 "{version} pack quarantined"

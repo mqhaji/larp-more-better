@@ -1091,6 +1091,7 @@ impl Ingame {
         });
         let base = self.host.current_display_info();
         self.shell.set_display_info(DisplayInfo { width: target.width, height: target.height, hdr, ..base });
+        self.shell.set_renodx_status(self.host.renodx_status());
     }
 
     fn release(&mut self, t: f64) {

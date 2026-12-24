@@ -996,15 +996,23 @@ fn migrate_from_legacy_locked(
                     }
                 }
                 "hdr_vignette" => {
-                    cfg.graphics
-                        .game
-                        .insert("hdr_vignette".into(), v.to_string());
-                    report
-                        .migrated_keys
-                        .push("graphics.game.hdr_vignette".into());
-                    if v.parse::<f64>() == Ok(0.0) {
-                        cfg.graphics.vignette = false;
-                        report.migrated_keys.push("graphics.vignette".into());
+                    let pct = if v.contains('.') {
+                        v.parse::<f64>()
+                            .ok()
+                            .filter(|f| (0.0..=1.0).contains(f))
+                            .map(|f| (f * 100.0).round() as u32)
+                    } else {
+                        v.parse::<u32>().ok().map(|n| n.min(100))
+                    };
+                    if let Some(n) = pct {
+                        cfg.display.hdr_vignette = n;
+                        report
+                            .migrated_keys
+                            .push("display.hdr_vignette".into());
+                        if n == 0 {
+                            cfg.graphics.vignette = false;
+                            report.migrated_keys.push("graphics.vignette".into());
+                        }
                     }
                 }
                 "sync_interval" | "desired_fps" => {

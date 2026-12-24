@@ -145,6 +145,40 @@ pub struct DisplayConfig {
     pub hdr_paper_white: u32,
     #[serde(default = "default_hdr_nits")]
     pub hdr_ui_nits: u32,
+    #[serde(default = "default_auto")]
+    pub hdr_gamut_target: String,
+    #[serde(default = "default_100")]
+    pub hdr_exposure: u32,
+    #[serde(default = "default_50")]
+    pub hdr_highlights: u32,
+    #[serde(default = "default_50")]
+    pub hdr_shadows: u32,
+    #[serde(default = "default_50")]
+    pub hdr_contrast: u32,
+    #[serde(default = "default_50")]
+    pub hdr_saturation: u32,
+    #[serde(default)]
+    pub hdr_blowout: u32,
+    #[serde(default)]
+    pub hdr_black_floor: u32,
+    #[serde(default = "default_100")]
+    pub hdr_grade_strength: u32,
+    #[serde(default = "default_100")]
+    pub hdr_scotopic_shift: u32,
+    #[serde(default = "default_100")]
+    pub hdr_local_exposure_shadow: u32,
+    #[serde(default = "default_100")]
+    pub hdr_local_exposure_highlight: u32,
+    #[serde(default = "default_100")]
+    pub hdr_local_exposure_detail: u32,
+    #[serde(default = "default_100")]
+    pub hdr_bloom: u32,
+    #[serde(default = "default_100")]
+    pub hdr_lens_flares: u32,
+    #[serde(default = "default_100")]
+    pub hdr_dynamic_gradient: u32,
+    #[serde(default = "default_100")]
+    pub hdr_vignette: u32,
     pub background_fps: u32,
     pub stretch: bool,
 }
@@ -167,6 +201,23 @@ impl Default for DisplayConfig {
             hdr_peak_nits: 1000,
             hdr_paper_white: default_hdr_nits(),
             hdr_ui_nits: default_hdr_nits(),
+            hdr_gamut_target: default_auto(),
+            hdr_exposure: 100,
+            hdr_highlights: 50,
+            hdr_shadows: 50,
+            hdr_contrast: 50,
+            hdr_saturation: 50,
+            hdr_blowout: 0,
+            hdr_black_floor: 0,
+            hdr_grade_strength: 100,
+            hdr_scotopic_shift: 100,
+            hdr_local_exposure_shadow: 100,
+            hdr_local_exposure_highlight: 100,
+            hdr_local_exposure_detail: 100,
+            hdr_bloom: 100,
+            hdr_lens_flares: 100,
+            hdr_dynamic_gradient: 100,
+            hdr_vignette: 100,
             background_fps: 30,
             stretch: false,
         }
@@ -175,6 +226,18 @@ impl Default for DisplayConfig {
 
 fn default_hdr_nits() -> u32 {
     203
+}
+
+fn default_auto() -> String {
+    "auto".into()
+}
+
+fn default_50() -> u32 {
+    50
+}
+
+fn default_100() -> u32 {
+    100
 }
 
 fn default_sharpen_mode() -> String {
@@ -717,6 +780,23 @@ impl LmbConfig {
         write_u32(out, "hdr_peak_nits", copy.display.hdr_peak_nits);
         write_u32(out, "hdr_paper_white", copy.display.hdr_paper_white);
         write_u32(out, "hdr_ui_nits", copy.display.hdr_ui_nits);
+        write_str(out, "hdr_gamut_target", &copy.display.hdr_gamut_target);
+        write_u32(out, "hdr_exposure", copy.display.hdr_exposure);
+        write_u32(out, "hdr_highlights", copy.display.hdr_highlights);
+        write_u32(out, "hdr_shadows", copy.display.hdr_shadows);
+        write_u32(out, "hdr_contrast", copy.display.hdr_contrast);
+        write_u32(out, "hdr_saturation", copy.display.hdr_saturation);
+        write_u32(out, "hdr_blowout", copy.display.hdr_blowout);
+        write_u32(out, "hdr_black_floor", copy.display.hdr_black_floor);
+        write_u32(out, "hdr_grade_strength", copy.display.hdr_grade_strength);
+        write_u32(out, "hdr_scotopic_shift", copy.display.hdr_scotopic_shift);
+        write_u32(out, "hdr_local_exposure_shadow", copy.display.hdr_local_exposure_shadow);
+        write_u32(out, "hdr_local_exposure_highlight", copy.display.hdr_local_exposure_highlight);
+        write_u32(out, "hdr_local_exposure_detail", copy.display.hdr_local_exposure_detail);
+        write_u32(out, "hdr_bloom", copy.display.hdr_bloom);
+        write_u32(out, "hdr_lens_flares", copy.display.hdr_lens_flares);
+        write_u32(out, "hdr_dynamic_gradient", copy.display.hdr_dynamic_gradient);
+        write_u32(out, "hdr_vignette", copy.display.hdr_vignette);
         write_u32(out, "background_fps", copy.display.background_fps);
         write_bool(out, "stretch", copy.display.stretch);
         write_extras(out, copy.extra_keys.get("display"));
@@ -1506,6 +1586,34 @@ impl LmbConfig {
                         self.display.hdr_ui_nits = n.clamp(48, 500);
                     }
                 }
+                "hdr_gamut_target" => {
+                    let s = as_string(&val).to_ascii_lowercase();
+                    self.display.hdr_gamut_target = match s.as_str() {
+                        "dci_p3" | "dci-p3" | "p3" => "dci_p3".into(),
+                        "bt2020" | "bt.2020" => "bt2020".into(),
+                        _ => "auto".into(),
+                    };
+                }
+                "hdr_exposure" => {
+                    if let Some(n) = as_u32(&val) {
+                        self.display.hdr_exposure = n.min(200);
+                    }
+                }
+                "hdr_highlights" => if let Some(n) = as_u32(&val) { self.display.hdr_highlights = n.min(100); },
+                "hdr_shadows" => if let Some(n) = as_u32(&val) { self.display.hdr_shadows = n.min(100); },
+                "hdr_contrast" => if let Some(n) = as_u32(&val) { self.display.hdr_contrast = n.min(100); },
+                "hdr_saturation" => if let Some(n) = as_u32(&val) { self.display.hdr_saturation = n.min(100); },
+                "hdr_blowout" => if let Some(n) = as_u32(&val) { self.display.hdr_blowout = n.min(100); },
+                "hdr_black_floor" => if let Some(n) = as_u32(&val) { self.display.hdr_black_floor = n.min(100); },
+                "hdr_grade_strength" => if let Some(n) = as_u32(&val) { self.display.hdr_grade_strength = n.min(100); },
+                "hdr_scotopic_shift" => if let Some(n) = as_u32(&val) { self.display.hdr_scotopic_shift = n.min(100); },
+                "hdr_local_exposure_shadow" => if let Some(n) = as_u32(&val) { self.display.hdr_local_exposure_shadow = n.min(100); },
+                "hdr_local_exposure_highlight" => if let Some(n) = as_u32(&val) { self.display.hdr_local_exposure_highlight = n.min(100); },
+                "hdr_local_exposure_detail" => if let Some(n) = as_u32(&val) { self.display.hdr_local_exposure_detail = n.min(100); },
+                "hdr_bloom" => if let Some(n) = as_u32(&val) { self.display.hdr_bloom = n.min(100); },
+                "hdr_lens_flares" => if let Some(n) = as_u32(&val) { self.display.hdr_lens_flares = n.min(100); },
+                "hdr_dynamic_gradient" => if let Some(n) = as_u32(&val) { self.display.hdr_dynamic_gradient = n.min(100); },
+                "hdr_vignette" => if let Some(n) = as_u32(&val) { self.display.hdr_vignette = n.min(100); },
                 "background_fps" => {
                     if let Some(n) = as_u32(&val) {
                         self.display.background_fps = n;

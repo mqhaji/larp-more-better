@@ -953,4 +953,80 @@ mod tests {
         assert!(s2.m.term(b2).is_some());
         assert!(s2.m.term(exit2).is_none());
     }
+
+    fn hdr_sources_fnv1a64(hdr_root: &std::path::Path) -> String {
+        fn collect(
+            base: &std::path::Path,
+            dir: &std::path::Path,
+            out: &mut Vec<(String, std::path::PathBuf)>,
+        ) {
+            let Ok(entries) = std::fs::read_dir(dir) else { return };
+            for entry in entries.flatten() {
+                let path = entry.path();
+                if path.is_dir() {
+                    collect(base, &path, out);
+                } else if matches!(
+                    path.extension().and_then(|e| e.to_str()),
+                    Some("hlsl" | "hlsli")
+                ) {
+                    let rel = path
+                        .strip_prefix(base)
+                        .unwrap()
+                        .to_string_lossy()
+                        .replace('\\', "/");
+                    out.push((rel, path));
+                }
+            }
+        }
+        let mut files = Vec::new();
+        collect(hdr_root, hdr_root, &mut files);
+        files.sort_by(|a, b| a.0.cmp(&b.0));
+        let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+        const PRIME: u64 = 0x0000_0100_0000_01b3;
+        for (rel, path) in files {
+            for b in rel.as_bytes().iter().copied().chain(std::iter::once(b'\n')) {
+                h = (h ^ u64::from(b)).wrapping_mul(PRIME);
+            }
+            let raw = std::fs::read(&path).expect("read shaders/hdr source");
+            for i in 0..raw.len() {
+                if raw[i] == b'\r' && raw.get(i + 1) == Some(&b'\n') {
+                    continue;
+                }
+                h = (h ^ u64::from(raw[i])).wrapping_mul(PRIME);
+            }
+            h = (h ^ 0u64).wrapping_mul(PRIME);
+        }
+        format!("{h:016x}")
+    }
+
+    #[test]
+    fn join_ir_files_are_up_to_date_with_hlsl_sources() {
+        let hdr_root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../shaders/hdr");
+        if !hdr_root.is_dir() {
+            return;
+        }
+        let expected = hdr_sources_fnv1a64(&hdr_root);
+        let expected_line = format!("; src-fnv1a64: {expected}");
+        for (name, text) in [
+            ("hdr_join.ll", HDR),
+            ("hdr_lut_join.ll", HDR_LUT),
+            ("hdr_calibration_join.ll", HDR_CALIBRATION),
+            ("hdr_screenshot_join.ll", HDR_SCREENSHOT),
+            ("hdr_blur_join.ll", HDR_BLUR),
+            ("hdr_sdr_encode.ll", HDR_SDR_ENCODE),
+            ("hdr_sdr_decode.ll", HDR_SDR_DECODE),
+            ("hdr_footage_join.ll", HDR_FOOTAGE),
+            ("hdr_footage_ictcp.ll", HDR_FOOTAGE_ICTCP),
+        ] {
+            let stamped = text
+                .lines()
+                .find(|l| l.starts_with("; src-fnv1a64: "))
+                .unwrap_or("<missing>");
+            assert_eq!(
+                stamped, expected_line,
+                "{name} is stale relative to shaders/hdr/** — run tools/build-hdr-join.ps1"
+            );
+        }
+    }
 }
