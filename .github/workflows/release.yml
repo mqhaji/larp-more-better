@@ -1,0 +1,241 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to build and publish'
+        required: true
+        default: 'v0.8.1-renodx.1'
+        type: string
+      prerelease:
+        description: 'Mark the GitHub release as a prerelease'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install Rust toolchain
+        run: |
+          rustup show
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Cache Cargo registry and git dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+          key: ${{ runner.os }}-cargo-${{ hashFiles('Cargo.lock', 'launcher/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-
+
+      - name: Configure LLVM and Opus include flags
+        run: |
+          $llvmBin = 'C:\Program Files\LLVM\bin'
+          if (Test-Path (Join-Path $llvmBin 'clang-cl.exe')) {
+            $llvmBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          }
+          $ws = $env:GITHUB_WORKSPACE.Replace('\', '/')
+          $cflags = @(
+            "-I$ws/third-party/opus-1.5.2/celt",
+            "-I$ws/third-party/opus-1.5.2/include",
+            "-I$ws/third-party/opus-1.5.2",
+            "-I$ws/third-party/opus-1.5.2/silk",
+            "-I$ws/third-party/opus-1.5.2/silk/float",
+            "-I$ws/third-party/opus-1.5.2/src"
+          ) -join ' '
+          "CFLAGS=$cflags" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Run pre-release verification tests
+        run: |
+          cargo test -p larp-shader --lib emit::join::tests::join_ir_files_are_up_to_date_with_hlsl_sources
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo test -p larp-gpu --lib tonemap::
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo test -p larp-settings-core
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo test --manifest-path launcher/Cargo.toml -p larp-settings-core
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Build larp-launcher.exe
+        run: |
+          cargo build --manifest-path launcher/Cargo.toml --release -p larp-launcher --bin larp-launcher
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Build bin/larp.exe (x86-64-v3)
+        env:
+          RUSTFLAGS: -C target-cpu=x86-64-v3
+        run: |
+          cargo build --release -p larp --bin larp
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Build bin/larp-znver5.exe (Zen 5)
+        env:
+          RUSTFLAGS: -C target-cpu=znver5
+        run: |
+          cargo build --release -p larp --bin larp --target-dir target-znver5
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Stage drop-in archive and checksums
+        id: stage
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+          REF_NAME: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          $tag = if ($env:EVENT_NAME -eq 'workflow_dispatch' -and $env:INPUT_TAG) { $env:INPUT_TAG.Trim() } else { $env:REF_NAME.Trim() }
+          $version = $tag.TrimStart('v', 'V')
+          if (-not $version) { throw "Invalid release tag: $tag" }
+
+          $stage = Join-Path $PWD 'release-stage'
+          $stageBin = Join-Path $stage 'bin'
+          $dist = Join-Path $PWD 'dist'
+          Remove-Item -Recurse -Force $stage, $dist -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Force -Path $stageBin, $dist | Out-Null
+
+          Copy-Item -Force 'launcher/target/release/larp-launcher.exe' (Join-Path $stage 'larp-launcher.exe')
+          Copy-Item -Force 'target/release/larp.exe' (Join-Path $stageBin 'larp.exe')
+          Copy-Item -Force 'target-znver5/release/larp.exe' (Join-Path $stageBin 'larp-znver5.exe')
+
+          $hashFiles = @((Get-Item 'crates/larp-shader/src/emit/hdr_join.rs')) + (Get-ChildItem 'crates/larp-shader/src/emit/join/*.ll' | Sort-Object Name)
+          $sha = [System.Security.Cryptography.SHA256]::Create()
+          try {
+            $ms = New-Object System.IO.MemoryStream
+            foreach ($f in $hashFiles) {
+              $bytes = [System.IO.File]::ReadAllBytes($f.FullName)
+              $ms.Write($bytes, 0, $bytes.Length)
+            }
+            $shaderHash = ([System.BitConverter]::ToString($sha.ComputeHash($ms.ToArray()))).Replace('-', '').ToLowerInvariant()
+          } finally {
+            $sha.Dispose()
+          }
+
+          $versionJson = [ordered]@{
+            version        = $version
+            compat_version = 'v0.8.1'
+            min_launcher   = '0.8.1'
+            config_schema  = 1
+            release_api    = "https://api.github.com/repos/$($env:REPO)/releases/latest"
+            cache_epoch    = 'v080-a'
+            shader_hash    = $shaderHash
+          } | ConvertTo-Json -Depth 4
+          [System.IO.File]::WriteAllText((Join-Path $stageBin 'version.json'), $versionJson + "`n")
+
+          $readme = @"
+          larp-more-better $tag (Native RenoDX) — Drop-in Update
+          ====================================================
+
+          Install Instructions
+          --------------------
+          1. Install the base upstream release (LarpMoreBetter-0.8.1.zip) into a folder.
+          2. Extract all files from this archive over that folder and overwrite when asked.
+             Your saves, lmb.toml, mods, and shader cache are kept as-is.
+
+          Quick Start (RenoDX HDR)
+          ------------------------
+          - Open larp-launcher.exe -> Display & HDR, or press F10 in-game -> Display & HDR.
+          - Enable HDR output, then adjust Tone mapper (PhotopicDRT default, PsychoV-37, Vanilla+, Vanilla, SDR),
+            Auto peak brightness / Peak brightness, Diffuse white, UI brightness, Gamut target, grading,
+            local exposure, and effects.
+          - Right-click any slider (or press Backspace/Delete / controller X) to reset it to default.
+          "@
+          [System.IO.File]::WriteAllText((Join-Path $stage 'README-RENODX.txt'), ($readme -replace "`r`n", "`n").TrimStart() + "`n")
+
+          $zipName = "LarpMoreBetter-$version-dropin.zip"
+          $zipPath = Join-Path $dist $zipName
+          Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zipPath -CompressionLevel Optimal
+
+          $sumsName = "LarpMoreBetter-$version.SHA256SUMS.txt"
+          $sumsPath = Join-Path $dist $sumsName
+          $zipHash = (Get-FileHash -Algorithm SHA256 $zipPath).Hash.ToLowerInvariant()
+          $launcherHash = (Get-FileHash -Algorithm SHA256 (Join-Path $stage 'larp-launcher.exe')).Hash.ToLowerInvariant()
+          $larpHash = (Get-FileHash -Algorithm SHA256 (Join-Path $stageBin 'larp.exe')).Hash.ToLowerInvariant()
+          $zenHash = (Get-FileHash -Algorithm SHA256 (Join-Path $stageBin 'larp-znver5.exe')).Hash.ToLowerInvariant()
+
+          $zipSize = (Get-Item $zipPath).Length
+          $launcherSize = (Get-Item (Join-Path $stage 'larp-launcher.exe')).Length
+          $larpSize = (Get-Item (Join-Path $stageBin 'larp.exe')).Length
+          $zenSize = (Get-Item (Join-Path $stageBin 'larp-znver5.exe')).Length
+
+          $sums = @(
+            "$zipHash  $zipName",
+            "$launcherHash  larp-launcher.exe",
+            "$larpHash  bin/larp.exe",
+            "$zenHash  bin/larp-znver5.exe"
+          ) -join "`n"
+          [System.IO.File]::WriteAllText($sumsPath, $sums + "`n")
+
+          $notes = @"
+          # larp-more-better $tag (Native RenoDX)
+
+          ## Install (Drop-in over v0.8.1)
+
+          1. Download and extract the upstream base release **``LarpMoreBetter-0.8.1.zip``**.
+          2. Extract **``$zipName``** into that folder (next to ``larp-launcher.exe``) and overwrite files when prompted.
+             Your saves, ``lmb.toml``, mods, and shader cache remain intact.
+
+          ## Highlights
+
+          - **Native RenoDX HDR pipeline:** Tone mapping baked into the 64³ QuasiLog LUT compute shaders (``PhotopicDRT`` default, ``PsychoV-37``, ``Vanilla+``, ``Vanilla``, ``SDR``) with reversible SDR-effects bridging for post-LUT effects and 137 footage/overlay blend variants.
+          - **Live multi-monitor EDID & gamut targets:** Automatic peak brightness via EDID by default (manual 1-nit slider fallback defaults to 1000 nits) and ``Auto (EDID)`` / ``DCI-P3`` / ``BT.2020`` gamut targets.
+          - **F10 & Launcher UX parity:** Organized RenoDX section under **Display & HDR** with clean sentence-case labels, click-and-drag sliders, neutral tick marks, cyan modified readouts, per-slider reset (Right-click / Backspace / Delete / controller X), **Reset RenoDX Settings**, and ``Vignette`` gated on **Graphics → Vignette**.
+
+          ## Downloads & Checksums
+
+          | File | Size | SHA-256 |
+          | --- | ---: | --- |
+          | ``$zipName`` | $zipSize bytes | ``$zipHash`` |
+          | ``larp-launcher.exe`` | $launcherSize bytes | ``$launcherHash`` |
+          | ``bin/larp.exe`` | $larpSize bytes | ``$larpHash`` |
+          | ``bin/larp-znver5.exe`` | $zenSize bytes | ``$zenHash`` |
+          "@
+          [System.IO.File]::WriteAllText((Join-Path $dist 'release-notes.md'), ($notes -replace "`r`n", "`n").TrimStart() + "`n")
+
+          "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          "zip_name=$zipName" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          "sums_name=$sumsName" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.stage.outputs.tag }}
+          ZIP_NAME: ${{ steps.stage.outputs.zip_name }}
+          SUMS_NAME: ${{ steps.stage.outputs.sums_name }}
+          PRERELEASE: ${{ inputs.prerelease || false }}
+        run: |
+          $assets = @(
+            "dist/$($env:ZIP_NAME)",
+            "dist/$($env:SUMS_NAME)"
+          )
+          $exists = gh release view $env:TAG *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $env:TAG @assets --clobber
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            gh release edit $env:TAG --title "larp-more-better $($env:TAG) (Native RenoDX)" --notes-file dist/release-notes.md
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } else {
+            $ghArgs = @('release', 'create', $env:TAG) + $assets + @('--title', "larp-more-better $($env:TAG) (Native RenoDX)", '--notes-file', 'dist/release-notes.md')
+            if ($env:PRERELEASE -eq 'true') { $ghArgs += '--prerelease' }
+            gh @ghArgs
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
