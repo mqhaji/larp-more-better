@@ -2003,11 +2003,14 @@ fn hdr_defaults_photopic_auto_peak_and_203_nits() -> Result<()> {
     assert!(a.cfg.display.hdr_peak_auto);
     assert_eq!(a.cfg.display.hdr_peak_nits, 1000);
     assert_eq!(a.cfg.display.hdr_paper_white, 203);
+    assert_eq!(a.cfg.display.hdr_overlay_nits, 203);
     assert_eq!(a.cfg.display.hdr_ui_nits, 203);
     assert_eq!(a.value_label(key("hdr_peak_nits")), "1000 nits");
     assert_eq!(a.value_label(key("hdr_tonemap")), "PhotopicDRT");
+    assert_eq!(a.value_label(key("hdr_overlay_nits")), "203 nits");
     assert_eq!(a.value_label(key("hdr_paper_white")), "203 nits");
     assert_eq!(a.value_label(key("hdr_ui_nits")), "203 nits");
+    assert_eq!(a.renodx_badge("hdr_overlay_nits"), Some("Requires HDR output"));
 
     // Legacy "game" value also renders cleanly as Vanilla (Game).
     a.cfg.display.hdr_tonemap = "game".into();
@@ -2017,6 +2020,7 @@ fn hdr_defaults_photopic_auto_peak_and_203_nits() -> Result<()> {
     a.cfg.display.hdr = true;
     a.cfg.display.hdr_tonemap = "vanilla".into();
     a.recheck();
+    assert_eq!(a.renodx_badge("hdr_overlay_nits"), None);
     assert_eq!(a.renodx_badge("hdr_paper_white"), Some("Custom mapper only"));
     assert_eq!(a.renodx_badge("hdr_ui_nits"), Some("Custom mapper only"));
     a.cfg.display.hdr = false;
@@ -2044,6 +2048,7 @@ fn hdr_defaults_photopic_auto_peak_and_203_nits() -> Result<()> {
     assert!(disk.display.hdr_peak_auto);
     assert_eq!(disk.display.hdr_tonemap, "photopic_drt");
     assert_eq!(disk.display.hdr_paper_white, 203);
+    assert_eq!(disk.display.hdr_overlay_nits, 203);
     assert_eq!(disk.display.hdr_ui_nits, 203);
     Ok(())
 }

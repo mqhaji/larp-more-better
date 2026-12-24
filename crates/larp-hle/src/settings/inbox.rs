@@ -2037,11 +2037,11 @@ fn apply_live_or_reset_setting(
                 SettingResult::ok(key, raw, ApplyStatus::Now, Some(exact_tok))
             }
         }
-        CoreId::HdrPaperWhite | CoreId::HdrUiNits => {
-            let (opt_key, toml_key) = if def.id == CoreId::HdrUiNits {
-                ("hdr_ui_nits", "hdr_ui_nits")
-            } else {
-                ("hdr_game_nits", "hdr_paper_white")
+        CoreId::HdrPaperWhite | CoreId::HdrOverlayNits | CoreId::HdrUiNits => {
+            let (opt_key, toml_key) = match def.id {
+                CoreId::HdrOverlayNits => ("hdr_overlay_nits", "hdr_overlay_nits"),
+                CoreId::HdrUiNits => ("hdr_ui_nits", "hdr_ui_nits"),
+                _ => ("hdr_game_nits", "hdr_paper_white"),
             };
             let n: i64 = lower.parse().unwrap_or(203).clamp(48, 500);
             let tok = n.to_string();
@@ -2585,8 +2585,8 @@ bad_line_without_equals
         let live_count = REGISTRY.iter().filter(|d| d.when == CoreWhen::Live).count();
         let reset_count = REGISTRY.iter().filter(|d| d.when == CoreWhen::FrameReset).count();
         let restart_count = REGISTRY.iter().filter(|d| d.when == CoreWhen::Restart).count();
-        assert_eq!(REGISTRY.len(), 124);
-        assert_eq!(live_count, 54);
+        assert_eq!(REGISTRY.len(), 125);
+        assert_eq!(live_count, 55);
         assert_eq!(reset_count, 10);
         assert_eq!(restart_count, 60);
 

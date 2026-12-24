@@ -266,6 +266,7 @@ pub enum SettingId {
     HdrBlowout,
     HdrBlackFloor,
     HdrVignette,
+    HdrOverlayNits,
     HdrUiNits,
     HdrGradeStrength,
     HdrGamutTarget,
@@ -279,7 +280,7 @@ pub enum SettingId {
     MotionBlurScale,
 }
 
-pub const SETTING_COUNT: usize = 199;
+pub const SETTING_COUNT: usize = 200;
 
 impl SettingId {
     pub const ALL: [SettingId; SETTING_COUNT] = [
@@ -471,6 +472,7 @@ impl SettingId {
         SettingId::HdrBlowout,
         SettingId::HdrBlackFloor,
         SettingId::HdrVignette,
+        SettingId::HdrOverlayNits,
         SettingId::HdrUiNits,
         SettingId::HdrGradeStrength,
         SettingId::HdrGamutTarget,
@@ -515,6 +517,7 @@ impl SettingId {
             Self::HdrVignette => Some("hdr_vignette"),
             Self::HdrPeak => Some("hdr_peak_nits"),
             Self::HdrPaperWhite => Some("hdr_game_nits"),
+            Self::HdrOverlayNits => Some("hdr_overlay_nits"),
             Self::HdrUiNits => Some("hdr_ui_nits"),
             Self::HdrGradeStrength => Some("hdr_grade_strength"),
             Self::HdrGamutTarget => Some("hdr_gamut_target"),
@@ -2897,11 +2900,19 @@ pub const CATALOG: [SettingSpec; SETTING_COUNT] = [
         "Applies live while HDR is active."
     ),
     hdr_row!(
+        HdrOverlayNits,
+        Slider,
+        155,
+        "Overlay Brightness",
+        "LARP overlay and HUD brightness in nits (48 to 500, default 203).",
+        "Changes apply straight away."
+    ),
+    hdr_row!(
         HdrUiNits,
         Slider,
         155,
         "UI Brightness",
-        "UI and HUD diffuse white in nits (48 to 500, default 203).",
+        "Game UI and HUD diffuse white in nits (48 to 500, default 203).",
         "Changes apply straight away."
     ),
     hdr_row!(
@@ -3022,6 +3033,9 @@ pub fn row_disabled_reason(settings: &Settings, id: SettingId) -> Option<&'stati
     let upscaler = settings.known(SettingId::Upscaler);
     let hdr_tm = settings.known(SettingId::HdrTonemap);
     match id {
+        SettingId::HdrOverlayNits if settings.known(SettingId::Hdr) == Some(value::OFF) => {
+            Some("Requires HDR Output")
+        }
         SettingId::RrMode if !rr_active(settings) => Some("Needs DLSS RR"),
         SettingId::DlssPreset if rr_controls(settings, id)
             || upscaler.is_some_and(|u| u != value::UPSCALER_DLSS) => Some("DLSS only"),
@@ -3251,6 +3265,7 @@ pub const DISPLAY_HDR_ORDER: &[SettingId] = &[
     SettingId::SyncInterval,
     SettingId::BackgroundFps,
     SettingId::Hdr,
+    SettingId::HdrOverlayNits,
     // RenoDX — Tone Mapping & Output
     SettingId::HdrTonemap,
     SettingId::HdrPeakAuto,
@@ -3637,6 +3652,7 @@ mod tests {
             }
         }
         assert_eq!(row_disabled_reason(&sdr_out, SettingId::Hdr), None);
+        assert_eq!(row_disabled_reason(&sdr_out, SettingId::HdrOverlayNits), Some("Requires HDR Output"));
 
         let with_tm = |tm| {
             Settings::defaults()
@@ -3644,8 +3660,9 @@ mod tests {
                 .with(SettingId::HdrTonemap, tm)
         };
 
-        // Vanilla (0): peak/auto-peak/diffuse/grading/photopic controls dimmed; exposure/vignette active.
+        // Vanilla (0): peak/auto-peak/diffuse/grading/photopic controls dimmed; overlay/exposure/vignette active.
         let vanilla = with_tm(0);
+        assert_eq!(row_disabled_reason(&vanilla, SettingId::HdrOverlayNits), None);
         assert_eq!(row_disabled_reason(&vanilla, SettingId::HdrPeakAuto), Some("HDR mapper only"));
         assert_eq!(row_disabled_reason(&vanilla, SettingId::HdrPeak), Some("HDR mapper only"));
         assert_eq!(row_disabled_reason(&vanilla, SettingId::HdrPaperWhite), Some("Custom mapper only"));
@@ -3686,6 +3703,7 @@ mod tests {
 
         // SDR (4): diffuse white and UI brightness active; peak dimmed.
         let sdr = with_tm(4);
+        assert_eq!(row_disabled_reason(&sdr, SettingId::HdrOverlayNits), None);
         assert_eq!(row_disabled_reason(&sdr, SettingId::HdrPaperWhite), None);
         assert_eq!(row_disabled_reason(&sdr, SettingId::HdrUiNits), None);
         assert_eq!(row_disabled_reason(&sdr, SettingId::HdrPeak), Some("HDR mapper only"));
@@ -3709,6 +3727,7 @@ mod tests {
         assert_eq!(s.get(SettingId::HdrPeakAuto), value::ON);
         assert_eq!(s.label(SettingId::HdrPeak), "1000");
         assert_eq!(s.label(SettingId::HdrPaperWhite), "203");
+        assert_eq!(s.label(SettingId::HdrOverlayNits), "203");
         assert_eq!(s.label(SettingId::HdrUiNits), "203");
         assert_eq!(s.label(SettingId::HdrExposure), "1.00");
         assert_eq!(s.get(SettingId::HdrExposure), 100);

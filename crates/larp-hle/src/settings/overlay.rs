@@ -135,6 +135,10 @@ fn link(id: SettingId) -> Link {
             key: "hdr_game_nits",
             picks: SettingId::HdrPaperWhite.spec().options,
         },
+        SettingId::HdrOverlayNits => Link::Opt {
+            key: "hdr_overlay_nits",
+            picks: SettingId::HdrOverlayNits.spec().options,
+        },
         SettingId::HdrUiNits => Link::Opt {
             key: "hdr_ui_nits",
             picks: SettingId::HdrUiNits.spec().options,
@@ -1666,8 +1670,12 @@ pub(super) fn custom_label(s: &State, id: SettingId) -> Option<larp_ingame_ui::l
                 .map(|v| v.round() as u32)?;
             Some(Line::format(format_args!("{nits} nits")))
         }
-        SettingId::HdrPaperWhite | SettingId::HdrUiNits => {
-            let key = if id == SettingId::HdrUiNits { "hdr_ui_nits" } else { "hdr_game_nits" };
+        SettingId::HdrPaperWhite | SettingId::HdrOverlayNits | SettingId::HdrUiNits => {
+            let key = match id {
+                SettingId::HdrOverlayNits => "hdr_overlay_nits",
+                SettingId::HdrUiNits => "hdr_ui_nits",
+                _ => "hdr_game_nits",
+            };
             let o = &s.opts[opt(s, key).ok()?];
             let nits = o
                 .written()

@@ -471,6 +471,12 @@ fn migrate_from_legacy_locked(
                         report.migrated_keys.push("display.hdr_paper_white".into());
                     }
                 }
+                "hdr_overlay_nits" => {
+                    if let Ok(n) = v.parse::<u32>() {
+                        cfg.display.hdr_overlay_nits = n.clamp(48, 500);
+                        report.migrated_keys.push("display.hdr_overlay_nits".into());
+                    }
+                }
                 "hdr_ui_nits" => {
                     if let Ok(n) = v.parse::<u32>() {
                         cfg.display.hdr_ui_nits = n.clamp(48, 500);

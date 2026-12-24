@@ -4207,18 +4207,20 @@ mod tests {
         let rows = r.shell.rows();
         let slice = rows.as_slice();
         let hdr_pos = slice.iter().position(|&id| id == SettingId::Hdr).unwrap();
+        let overlay_pos = slice.iter().position(|&id| id == SettingId::HdrOverlayNits).unwrap();
         let tm_pos = slice.iter().position(|&id| id == SettingId::HdrTonemap).unwrap();
         let exp_pos = slice.iter().position(|&id| id == SettingId::HdrExposure).unwrap();
         let bloom_pos = slice.iter().position(|&id| id == SettingId::HdrBloom).unwrap();
-        assert_eq!(tm_pos, hdr_pos + 1);
+        assert_eq!(overlay_pos, hdr_pos + 1);
+        assert_eq!(tm_pos, overlay_pos + 1);
         assert!(exp_pos > tm_pos && bloom_pos > exp_pos);
 
         // Moving focus across the RENODX section header includes SECTION_H in focus_y.
-        r.shell.set_focus(hdr_pos, r.t, true);
-        let y_hdr = r.shell.view().focus_y;
+        r.shell.set_focus(overlay_pos, r.t, true);
+        let y_overlay = r.shell.view().focus_y;
         r.shell.set_focus(tm_pos, r.t, true);
         let y_tm = r.shell.view().focus_y;
-        assert_eq!(y_tm - y_hdr, ROW_H + paint::SECTION_H);
+        assert_eq!(y_tm - y_overlay, ROW_H + paint::SECTION_H);
         assert!(r.build() != 0);
     }
 

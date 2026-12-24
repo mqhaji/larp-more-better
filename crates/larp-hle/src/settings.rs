@@ -816,6 +816,7 @@ pub fn env_value(s: &Setting, text: &str) -> Option<f64> {
         Target::HdrTonemap { field: 4..=8 } => text.trim().parse::<f64>().ok().filter(|v| v.is_finite() && (0.0..=2.0).contains(v)),
         Target::HdrTonemap { field: 12 } => larp_gpu::tonemap::gamut_target_of(text).map(f64::from),
         Target::HdrTonemap { .. } => text.trim().parse::<f64>().ok().filter(|v| v.is_finite() && (0.0..=1.0).contains(v)),
+        Target::HdrOverlayNits => text.trim().parse::<f64>().ok().filter(|v| v.is_finite() && (48.0..=500.0).contains(v)),
         Target::VramLimit => match text.trim() {
             t if t.eq_ignore_ascii_case("off") || t == "0" => Some(0.0),
             t => t
@@ -895,7 +896,7 @@ pub fn env_takes_every_choice(s: &Setting) -> bool {
 }
 
 pub fn env_locks(s: &Setting) -> bool {
-    !matches!(s.target, Target::HdrTonemap { .. } | Target::TextureBias)
+    !matches!(s.target, Target::HdrTonemap { .. } | Target::HdrOverlayNits | Target::TextureBias)
 }
 
 const TESSELLATION: [&str; 3] = ["tessellation", "tree_tessellation_enabled", "water_tessellation_quality"];
@@ -958,7 +959,7 @@ fn seed_unlocked_env_value(o: &mut Opt) -> Option<f64> {
                 None
             }
         }
-        Target::HdrTonemap { .. } => {
+        Target::HdrTonemap { .. } | Target::HdrOverlayNits => {
             if o.wanted.is_none() {
                 o.wanted = choice_pick(o.def, v);
                 Some(v)
@@ -1070,6 +1071,7 @@ fn ours(target: Target, value: Option<f64>) {
         Target::VramLimit => larp_gpu::cardmem::ask_percent(value.unwrap_or(0.0).round() as u32),
         Target::TextureBias => larp_gpu::sampler::set_upscaler_bias(value.map_or(-1.0, |v| v as f32)),
         Target::HdrTonemap { field } => larp_gpu::tonemap::ask(field, value),
+        Target::HdrOverlayNits => larp_gpu::hdr::set_paper_white(value.unwrap_or(203.0) as f32),
         Target::NvapiCvv => larp_gpu::nvapi::ask(value.is_some_and(|v| v >= 0.5)),
         Target::FirstPerson => crate::firstperson::set(value == Some(1.0)),
         Target::FirstPersonFov => set_first_person_fov(value),
@@ -1823,6 +1825,7 @@ unsafe fn get(block: *const u8, target: Target) -> Option<f64> {
             | Target::VramLimit
             | Target::TextureBias
             | Target::HdrTonemap { .. }
+            | Target::HdrOverlayNits
             | Target::NvapiCvv
             | Target::FirstPerson
             | Target::FirstPersonFov
@@ -1874,6 +1877,7 @@ unsafe fn put(block: *mut u8, target: Target, v: f64) {
             | Target::VramLimit
             | Target::TextureBias
             | Target::HdrTonemap { .. }
+            | Target::HdrOverlayNits
             | Target::NvapiCvv
             | Target::FirstPerson
             | Target::FirstPersonFov

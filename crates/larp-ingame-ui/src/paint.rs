@@ -1029,8 +1029,10 @@ fn formatted_row_value<'a>(v: &'a View, id: SettingId, buf: &'a mut Line<32>) ->
         return buf.as_str();
     }
     let raw = value_label(v, id);
-    if matches!(id, SettingId::HdrPeak | SettingId::HdrPaperWhite | SettingId::HdrUiNits)
-        && !raw.ends_with(" nits")
+    if matches!(
+        id,
+        SettingId::HdrPeak | SettingId::HdrOverlayNits | SettingId::HdrPaperWhite | SettingId::HdrUiNits
+    ) && !raw.ends_with(" nits")
     {
         *buf = Line::format(format_args!("{raw} nits"));
         return buf.as_str();
@@ -3635,6 +3637,7 @@ mod tests {
         let v = OverlayShell::new(cfg, display, 0.0).view();
         let mut buf = Line::<32>::new();
         assert_eq!(formatted_row_value(&v, SettingId::HdrPeak, &mut buf), "1450 nits");
+        assert_eq!(formatted_row_value(&v, SettingId::HdrOverlayNits, &mut buf), "203 nits");
         assert_eq!(formatted_row_value(&v, SettingId::HdrPaperWhite, &mut buf), "203 nits");
         assert_eq!(formatted_row_value(&v, SettingId::HdrUiNits, &mut buf), "203 nits");
 

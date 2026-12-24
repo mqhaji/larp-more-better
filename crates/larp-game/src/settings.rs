@@ -61,6 +61,8 @@ pub enum Target {
     TextureBias,
     /// Native HDR tone mapping & grading (`larp_gpu::tonemap`, `b13 space50`).
     HdrTonemap { field: u8 },
+    /// LARP overlay and performance HUD brightness in nits on HDR outputs (`larp_gpu::hdr::paper_white`).
+    HdrOverlayNits,
     /// Opt-in NVAPI CPU-Visible VRAM (CVV) for NVIDIA GPUs with Resizable BAR /
     /// expanded BAR1 (> 256 MiB) when D3D12 `GPU_UPLOAD` is unavailable: 0 off, 1 on.
     NvapiCvv,
@@ -106,6 +108,7 @@ impl Target {
             Target::HdrTonemap { field: 14 } => Some("the launcher's screen vignette setting"),
             Target::HdrTonemap { field: 12 } => Some("auto (display EDID)"),
             Target::HdrTonemap { .. } => Some("neutral"),
+            Target::HdrOverlayNits => Some("203 nits"),
             Target::NvapiCvv => Some("off"),
             Target::Language => Some("auto"),
             Target::FirstPerson => Some("off"),
@@ -132,6 +135,7 @@ impl Target {
             | Target::VramLimit
             | Target::TextureBias
             | Target::HdrTonemap { .. }
+            | Target::HdrOverlayNits
             | Target::NvapiCvv
             | Target::FirstPerson
             | Target::FirstPersonFov
@@ -601,10 +605,20 @@ pub const SETTINGS: &[Setting] = &[
         env: Some("LARP_HDR_GAME_NITS"),
     },
     Setting {
+        key: "hdr_overlay_nits",
+        page: Page::Picture,
+        label: "HDR overlay brightness",
+        about: "LARP overlay and performance HUD brightness in nits on HDR outputs (48 to 500, default 203).",
+        target: Target::HdrOverlayNits,
+        choices: NITS_48_TO_500,
+        when: When::Now,
+        env: Some("LARP_HDR_OVERLAY_NITS"),
+    },
+    Setting {
         key: "hdr_ui_nits",
         page: Page::Picture,
         label: "HDR UI brightness",
-        about: "UI and HUD diffuse white brightness in nits (48 to 500, default 203).",
+        about: "Game UI and HUD diffuse white brightness in nits (48 to 500, default 203).",
         target: Target::HdrTonemap { field: 13 },
         choices: NITS_48_TO_500,
         when: When::Now,

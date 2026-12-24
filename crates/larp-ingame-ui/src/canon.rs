@@ -2,6 +2,7 @@ use crate::settings::{Canon, SettingId};
 
 const HDR_PEAK_CANON: Canon = Canon { section: "display", key: "hdr_peak_nits", tokens: SettingId::HdrPeak.spec().options };
 const HDR_PAPER_WHITE_CANON: Canon = Canon { section: "display", key: "hdr_paper_white", tokens: SettingId::HdrPaperWhite.spec().options };
+const HDR_OVERLAY_NITS_CANON: Canon = Canon { section: "display", key: "hdr_overlay_nits", tokens: SettingId::HdrOverlayNits.spec().options };
 const HDR_UI_NITS_CANON: Canon = Canon { section: "display", key: "hdr_ui_nits", tokens: SettingId::HdrUiNits.spec().options };
 const HDR_GAMUT_TARGET_CANON: Canon = Canon { section: "display", key: "hdr_gamut_target", tokens: &["auto", "dci_p3", "bt2020"] };
 const HDR_EXPOSURE_TOKENS: &[&str] = &[
@@ -68,6 +69,7 @@ pub(crate) const fn of(id: SettingId) -> Option<&'static Canon> {
         SettingId::FrameWarp => Some(&Canon { section: "graphics", key: "latency_mode", tokens: &["reflex", "frame_warp"] }),
         SettingId::DlssNr => Some(&Canon { section: "graphics", key: "dlss_nr", tokens: &["off", "on"] }),
         SettingId::HdrPaperWhite => Some(&HDR_PAPER_WHITE_CANON),
+        SettingId::HdrOverlayNits => Some(&HDR_OVERLAY_NITS_CANON),
         SettingId::HdrUiNits => Some(&HDR_UI_NITS_CANON),
         SettingId::KbmEnabled => Some(&Canon { section: "controls", key: "kbm_enabled", tokens: &["off", "on"] }),
         SettingId::KeyboardDriving => Some(&Canon { section: "controls", key: "keyboard_driving", tokens: &["off", "on"] }),

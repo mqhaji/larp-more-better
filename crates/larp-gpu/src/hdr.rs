@@ -121,8 +121,9 @@ pub(crate) fn hdr_presenting_or_pending() -> bool {
     }
 }
 
-/// SDR UI diffuse white brightness in nits on an HDR10 output (`LARP_HDR_UI_NITS`, falling back
-/// to `LARP_HDR_PAPER_WHITE`, 48..=500, default 203; changed live by [`set_paper_white`]).
+/// LARP overlay and performance HUD brightness in nits on an HDR10 output
+/// (`LARP_HDR_OVERLAY_NITS`, falling back to legacy `LARP_HDR_PAPER_WHITE`,
+/// 48..=500, default 203; changed live by [`set_paper_white`]).
 pub fn paper_white() -> f32 {
     let set = PAPER_WHITE_SET.load(Ordering::Relaxed);
     if set != 0 {
@@ -130,7 +131,7 @@ pub fn paper_white() -> f32 {
     }
     static NITS: OnceLock<f32> = OnceLock::new();
     *NITS.get_or_init(|| {
-        std::env::var("LARP_HDR_UI_NITS")
+        std::env::var("LARP_HDR_OVERLAY_NITS")
             .ok()
             .or_else(|| std::env::var("LARP_HDR_PAPER_WHITE").ok())
             .and_then(|s| s.trim().parse::<f32>().ok())

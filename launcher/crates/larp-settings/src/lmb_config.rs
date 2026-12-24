@@ -138,6 +138,8 @@ pub struct DisplayConfig {
     #[serde(default)]
     pub sync_interval: u32,
     pub hdr: bool,
+    #[serde(default = "default_hdr_nits")]
+    pub hdr_overlay_nits: u32,
     #[serde(default = "default_true")]
     pub hdr_peak_auto: bool,
     pub hdr_tonemap: String,
@@ -196,6 +198,7 @@ impl Default for DisplayConfig {
             no_tearing: false,
             sync_interval: 0,
             hdr: false,
+            hdr_overlay_nits: default_hdr_nits(),
             hdr_peak_auto: true,
             hdr_tonemap: "photopic_drt".into(),
             hdr_peak_nits: 1000,
@@ -775,6 +778,7 @@ impl LmbConfig {
             write_u32(out, "sync_interval", copy.display.sync_interval.min(4));
         }
         write_bool(out, "hdr", copy.display.hdr);
+        write_u32(out, "hdr_overlay_nits", copy.display.hdr_overlay_nits);
         write_bool(out, "hdr_peak_auto", copy.display.hdr_peak_auto);
         write_str(out, "hdr_tonemap", &copy.display.hdr_tonemap);
         write_u32(out, "hdr_peak_nits", copy.display.hdr_peak_nits);
@@ -1580,6 +1584,11 @@ impl LmbConfig {
                 "hdr_paper_white" => {
                     if let Some(n) = as_u32(&val) {
                         self.display.hdr_paper_white = n.clamp(48, 500);
+                    }
+                }
+                "hdr_overlay_nits" => {
+                    if let Some(n) = as_u32(&val) {
+                        self.display.hdr_overlay_nits = n.clamp(48, 500);
                     }
                 }
                 "hdr_ui_nits" => {

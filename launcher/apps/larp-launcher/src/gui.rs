@@ -1317,6 +1317,9 @@ impl AppState {
         }
     }
     fn renodx_badge(&self, key: &str) -> Option<&'static str> {
+        if key == "hdr_overlay_nits" {
+            return (!self.cfg.display.hdr).then_some("Requires HDR output");
+        }
         let is_renodx = key.starts_with("hdr_") && key != "hdr";
         if !is_renodx {
             return None;

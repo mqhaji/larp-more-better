@@ -257,6 +257,7 @@ registry! {
         SyncInterval, "display", "sync_interval", "Sync interval", FrameReset, UserPersonal, int(0, 4, 1, "refreshes"), "0", block(0x664, U32);
         BackgroundFps, "display", "background_fps", "Background FPS", Restart, UserPersonal, int(0, 240, 1, "fps"), "30", Engine("LARP_UNFOCUSED_FPS");
         Hdr, "display", "hdr", "HDR output", Restart, UserPersonal, Kind::Bool, "off", Engine("LARP_HDR");
+        HdrOverlayNits, "display", "hdr_overlay_nits", "Overlay brightness", Live, UserPersonal, int(48, 500, 1, "nits"), "203", Engine("LARP_HDR_OVERLAY_NITS");
         HdrTonemap, "display", "hdr_tonemap", "Tone mapper", Live, UserPersonal, choices!("vanilla", "vanilla_plus", "photopic_drt", "psychov", "sdr"), "photopic_drt", Engine("LARP_HDR_TONEMAP");
         HdrPeakAuto, "display", "hdr_peak_auto", "Auto peak brightness", Live, UserPersonal, Kind::Bool, "on", Engine("LARP_HDR_PEAK_AUTO");
         HdrPeakNits, "display", "hdr_peak_nits", "Peak brightness", Live, UserPersonal, int(48, 10000, 1, "nits"), "1000", Engine("LARP_HDR_PEAK_NITS");

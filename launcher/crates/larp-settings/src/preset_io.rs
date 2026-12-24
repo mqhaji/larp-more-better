@@ -300,6 +300,12 @@ fn import_ini_preset(target: &mut LmbConfig, text: &str) -> Result<PresetImportR
                         applied += 1;
                     }
                 }
+                "hdr_overlay_nits" => {
+                    if let Ok(n) = lv.parse::<u32>() {
+                        next.display.hdr_overlay_nits = n.clamp(48, 500);
+                        applied += 1;
+                    }
+                }
                 "hdr_ui_nits" => {
                     if let Ok(n) = lv.parse::<u32>() {
                         next.display.hdr_ui_nits = n.clamp(48, 500);

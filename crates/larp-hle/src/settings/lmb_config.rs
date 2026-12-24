@@ -1171,6 +1171,7 @@ pub fn game_setting_location<'a>(key: &'a str) -> (&'static str, &'a str) {
         "resolution"
         | "frame_rate"
         | "hdr_peak_nits"
+        | "hdr_overlay_nits"
         | "hdr_ui_nits"
         | "hdr_gamut_target"
         | "hdr_exposure"
@@ -1212,6 +1213,7 @@ pub const CANONICAL_GAME_KEYS: &[(&str, &str, &str)] = &[
     ("display", "frame_rate", "frame_rate"),
     ("display", "hdr_peak_nits", "hdr_peak_nits"),
     ("display", "hdr_paper_white", "hdr_game_nits"),
+    ("display", "hdr_overlay_nits", "hdr_overlay_nits"),
     ("display", "hdr_ui_nits", "hdr_ui_nits"),
     ("display", "hdr_gamut_target", "hdr_gamut_target"),
     ("display", "hdr_exposure", "hdr_exposure"),
@@ -1288,7 +1290,7 @@ pub fn toml_to_engine_game_value(key: &str, val: &LmbValue) -> Option<String> {
                     .map(|n| n.clamp(48, 10_000).to_string())
             }
         }
-        "hdr_game_nits" | "hdr_ui_nits" => {
+        "hdr_game_nits" | "hdr_overlay_nits" | "hdr_ui_nits" => {
             if let Some(n) = val.as_i64() {
                 (48..=500).contains(&n).then(|| n.to_string())
             } else {
@@ -1427,7 +1429,7 @@ pub fn engine_game_value_to_toml(key: &str, text: &str) -> Option<LmbValue> {
                 Some(LmbValue::Int(1000))
             }
         }
-        "hdr_game_nits" | "hdr_ui_nits" => {
+        "hdr_game_nits" | "hdr_overlay_nits" | "hdr_ui_nits" => {
             if t.is_empty() || t.eq_ignore_ascii_case("default") {
                 Some(LmbValue::Int(203))
             } else if let Ok(n) = t.parse::<i64>() {
@@ -2225,6 +2227,11 @@ pub fn build_startup_plan(doc: &LmbDocument, bench: bool) -> LmbStartupPlan {
     if let Some(pw) = doc.get_i64("display", "hdr_paper_white") {
         if (48..=500).contains(&pw) {
             push("LARP_HDR_GAME_NITS", pw.to_string());
+        }
+    }
+    if let Some(overlay_nits) = doc.get_i64("display", "hdr_overlay_nits") {
+        if (48..=500).contains(&overlay_nits) {
+            push("LARP_HDR_OVERLAY_NITS", overlay_nits.to_string());
         }
     }
     if let Some(ui_nits) = doc.get_i64("display", "hdr_ui_nits") {

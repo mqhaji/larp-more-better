@@ -46,7 +46,7 @@ pub enum Field {
     GradeStrength = 11,
     /// 0 Auto (EDID), 1 DCI-P3, 2 BT.2020.
     GamutTarget = 12,
-    /// SDR UI/HUD diffuse white in nits (populated from `crate::hdr::paper_white()`).
+    /// Game UI/HUD diffuse white in nits (`LARP_HDR_UI_NITS`, default 203.0).
     UiNits = 13,
     Vignette = 14,
     /// Above 0.5: active.
@@ -146,6 +146,7 @@ fn start() {
         let edid_fallback = crate::hdr::edid_peak_nits().unwrap_or(1000.0);
         put(Field::PeakNits, peak.unwrap_or(edid_fallback).clamp(48.0, 10000.0));
         put(Field::GameNits, env_f32("LARP_HDR_GAME_NITS").unwrap_or(203.0).clamp(48.0, 500.0));
+        put(Field::UiNits, env_f32("LARP_HDR_UI_NITS").unwrap_or(203.0).clamp(48.0, 500.0));
         VALUES[Field::HeapViewSlot as usize].store(HEAP_VIEW_SLOT, Relaxed);
         for (field, name, default, lo, hi) in [
             (Field::Exposure, "LARP_HDR_EXPOSURE", 1.0, 0.0, 2.0),
@@ -380,7 +381,6 @@ pub(crate) fn constants() -> [u32; LAYER_CONSTANTS_DWORDS as usize] {
         2 => crate::hdr::GAMUT_BT2020,
         _ => crate::hdr::edid_gamut_to_xyz(),
     };
-    values[Field::UiNits as usize] = crate::hdr::paper_white().clamp(48.0, 500.0).to_bits();
     values[Field::GamutToXyz00 as usize] = gamut_to_xyz[0].to_bits();
     values[Field::GamutToXyz01 as usize] = gamut_to_xyz[1].to_bits();
     values[Field::GamutToXyz02 as usize] = gamut_to_xyz[2].to_bits();
@@ -492,9 +492,6 @@ pub fn set(field: Field, value: f32) {
         | Field::GamutToXyz21
         | Field::GamutToXyz22
         | Field::VignetteOverride => {}
-        Field::UiNits => {
-            crate::hdr::set_paper_white(clamped);
-        }
         Field::PeakNits => {
             put(field, clamped);
             if PEAK_GIVEN.load(Relaxed) {
@@ -528,10 +525,6 @@ pub fn ask(field: u8, value: Option<f64>) {
         return;
     }
     let Some(v) = value.map(|v| v as f32).filter(|v| v.is_finite()) else {
-        if i == Field::UiNits as usize {
-            crate::hdr::set_paper_white(203.0);
-            return;
-        }
         VALUES[i].store(DEFAULTS[i].load(Relaxed), Relaxed);
         if i == Field::ToneMapper as usize {
             VALUES[Field::Flags as usize].store(DEFAULTS[Field::Flags as usize].load(Relaxed), Relaxed);
@@ -548,10 +541,6 @@ pub fn ask(field: u8, value: Option<f64>) {
         }
         return;
     };
-    if i == Field::UiNits as usize {
-        crate::hdr::set_paper_white(v.clamp(48.0, 500.0));
-        return;
-    }
     if i == Field::ToneMapper as usize {
         put(Field::Flags, if v < 0.0 { 0.0 } else { 1.0 });
         put(Field::ToneMapper, v.clamp(0.0, 4.0));
@@ -769,22 +758,30 @@ mod tests {
     }
 
     #[test]
-    fn ui_nits_tracks_paper_white_and_accepts_direct_writes() {
-        let prev = crate::hdr::paper_white();
-        crate::hdr::set_paper_white(240.0);
-        let c = constants();
-        assert_eq!(f32::from_bits(c[Field::UiNits as usize]), 240.0);
+    fn ui_nits_is_independent_of_overlay_paper_white_and_clamps() {
+        let prev_overlay = crate::hdr::paper_white();
+        let prev_ui = value(Field::UiNits);
 
-        ask(Field::UiNits as u8, Some(180.0));
+        crate::hdr::set_paper_white(240.0);
+        set(Field::UiNits, 180.0);
+        assert_eq!(crate::hdr::paper_white(), 240.0);
         assert_eq!(f32::from_bits(constants()[Field::UiNits as usize]), 180.0);
-        set(Field::UiNits, 77.0);
-        assert_eq!(f32::from_bits(constants()[Field::UiNits as usize]), 77.0);
+
+        ask(Field::UiNits as u8, Some(150.0));
+        assert_eq!(crate::hdr::paper_white(), 240.0);
+        assert_eq!(f32::from_bits(constants()[Field::UiNits as usize]), 150.0);
+
         set(Field::UiNits, 999.0);
         assert_eq!(f32::from_bits(constants()[Field::UiNits as usize]), 500.0);
         set(Field::UiNits, 10.0);
         assert_eq!(f32::from_bits(constants()[Field::UiNits as usize]), 48.0);
 
-        crate::hdr::set_paper_white(prev);
+        ask(Field::UiNits as u8, None);
+        assert_eq!(crate::hdr::paper_white(), 240.0);
+        assert_eq!(value(Field::UiNits), f32::from_bits(DEFAULTS[Field::UiNits as usize].load(Relaxed)));
+
+        crate::hdr::set_paper_white(prev_overlay);
+        set(Field::UiNits, prev_ui);
     }
 
     #[test]
