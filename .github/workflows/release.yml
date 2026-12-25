@@ -9,7 +9,7 @@ on:
       tag:
         description: 'Release tag to build and publish'
         required: true
-        default: 'v0.8.1-renodx.1'
+        default: 'v0.8.1-renodx.4'
         type: string
       prerelease:
         description: 'Mark the GitHub release as a prerelease'
@@ -255,7 +255,7 @@ jobs:
             compat_version = 'v0.8.1'
             min_launcher   = '0.8.1'
             config_schema  = 1
-            release_api    = "https://api.github.com/repos/$($env:REPO)/releases/latest"
+            release_api    = "https://api.github.com/repos/$($env:REPO)/releases"
             cache_epoch    = 'v080-a'
             shader_hash    = $shaderHash
           } | ConvertTo-Json -Depth 4

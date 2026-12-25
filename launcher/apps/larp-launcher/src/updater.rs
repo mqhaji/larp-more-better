@@ -15,13 +15,28 @@ use std::sync::{Arc, Mutex};
 
 /// Primary GitHub Releases API endpoint (all releases; drafts ignored).
 pub const DEFAULT_RELEASE_API: &str =
-    "https://api.github.com/repos/larp-more-better/larp-more-better/releases";
-/// Automatic fallback GTA HUB Gitea Releases API endpoint.
-pub const DEFAULT_FALLBACK_RELEASE_API: &str =
-    "https://git.gtahub.st/api/v1/repos/larp-more-better/larp-more-better/releases";
+    "https://api.github.com/repos/mqhaji/larp-more-better/releases";
+/// Optional secondary fallback API endpoint (empty so the fork never falls back to upstream).
+pub const DEFAULT_FALLBACK_RELEASE_API: &str = "";
 /// Default web releases page used for Release Notes fallback.
 pub const DEFAULT_RELEASES_PAGE: &str =
-    "https://github.com/larp-more-better/larp-more-better/releases";
+    "https://github.com/mqhaji/larp-more-better/releases";
+
+pub fn default_fallback_release_api() -> Option<&'static str> {
+    (!DEFAULT_FALLBACK_RELEASE_API.is_empty()).then_some(DEFAULT_FALLBACK_RELEASE_API)
+}
+
+/// Fork releases tagged `vX.Y.Z-renodx.<N>` track the Stable/Auto channels rather than
+/// being treated as experimental prereleases.
+fn is_prerelease_tag(ver: &Version) -> bool {
+    let pre = ver.pre.as_str();
+    if pre.is_empty() {
+        return false;
+    }
+    !pre.strip_prefix("renodx.")
+        .or_else(|| pre.strip_prefix("RENODX."))
+        .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
+}
 
 pub const EXTERNAL_UPDATER_VAR: &str = "RECOMPLAUNCHER";
 const MAX_API_BYTES: usize = 4 << 20;
@@ -70,7 +85,7 @@ impl UpdateChannel {
         match self {
             Self::Stable => false,
             Self::Experimental => true,
-            Self::Auto => !current.pre.is_empty(),
+            Self::Auto => is_prerelease_tag(current),
         }
     }
 }
@@ -811,7 +826,7 @@ fn parse_release_value(v: &serde_json::Value) -> Result<Option<ReleaseInfo>> {
         .get("prerelease")
         .and_then(|b| b.as_bool())
         .unwrap_or(false)
-        || !ver.pre.is_empty();
+        || is_prerelease_tag(&ver);
     let notes = v
         .get("body")
         .and_then(|s| s.as_str())
@@ -1171,7 +1186,7 @@ pub fn run_cli_check(
     let status = check_for_updates_with_options(
         &installed,
         DEFAULT_RELEASE_API,
-        Some(DEFAULT_FALLBACK_RELEASE_API),
+        default_fallback_release_api(),
         &opts,
         client,
     )?;
@@ -2426,15 +2441,101 @@ mod tests {
     }
 
     #[test]
-    fn default_endpoints_target_github_primary_and_gtahub_fallback() {
+    fn default_endpoints_target_fork_github_with_no_upstream_fallback() {
         assert_eq!(
             DEFAULT_RELEASE_API,
-            "https://api.github.com/repos/larp-more-better/larp-more-better/releases"
+            "https://api.github.com/repos/mqhaji/larp-more-better/releases"
         );
         assert_eq!(
-            DEFAULT_FALLBACK_RELEASE_API,
-            "https://git.gtahub.st/api/v1/repos/larp-more-better/larp-more-better/releases"
+            DEFAULT_RELEASES_PAGE,
+            "https://github.com/mqhaji/larp-more-better/releases"
         );
+        assert_eq!(default_fallback_release_api(), None);
+    }
+
+    #[test]
+    fn renodx_fork_releases_update_cleanly_on_stable_and_auto_channels() -> Result<()> {
+        assert_eq!(
+            compare_versions("v0.8.1-renodx.9", "v0.8.1-renodx.10"),
+            Some(std::cmp::Ordering::Less)
+        );
+        let payload = br###"[
+            {
+                "tag_name": "v0.8.1-renodx.4",
+                "draft": false,
+                "prerelease": false,
+                "html_url": "https://github.com/mqhaji/larp-more-better/releases/tag/v0.8.1-renodx.4",
+                "body": "## Highlights\n- Fork updater",
+                "assets": [
+                    {"name": "LarpMoreBetter-0.8.1-renodx.4-dropin.zip", "browser_download_url": "https://github.com/mqhaji/larp-more-better/releases/download/v0.8.1-renodx.4/LarpMoreBetter-0.8.1-renodx.4-dropin.zip"},
+                    {"name": "LarpMoreBetter-0.8.1-renodx.4.SHA256SUMS.txt", "browser_download_url": "https://github.com/mqhaji/larp-more-better/releases/download/v0.8.1-renodx.4/LarpMoreBetter-0.8.1-renodx.4.SHA256SUMS.txt"}
+                ]
+            },
+            {
+                "tag_name": "v0.8.1-renodx.5",
+                "draft": false,
+                "prerelease": true,
+                "html_url": "https://github.com/mqhaji/larp-more-better/releases/tag/v0.8.1-renodx.5",
+                "body": "Preview build",
+                "assets": [
+                    {"name": "LarpMoreBetter-0.8.1-renodx.5-dropin.zip", "browser_download_url": "https://github.com/mqhaji/larp-more-better/releases/download/v0.8.1-renodx.5/LarpMoreBetter-0.8.1-renodx.5-dropin.zip"}
+                ]
+            }
+        ]"###;
+        let client = MockHttp {
+            responses: Map::from([(DEFAULT_RELEASE_API.into(), Ok(payload.to_vec()))]),
+        };
+
+        for channel in [UpdateChannel::Stable, UpdateChannel::Auto] {
+            let opts = UpdateCheckOptions {
+                channel,
+                ..Default::default()
+            };
+            let UpdateStatus::UpdateAvailable(info) = check_for_updates_with_options(
+                "v0.8.1-renodx.3",
+                DEFAULT_RELEASE_API,
+                default_fallback_release_api(),
+                &opts,
+                &client,
+            )? else {
+                panic!("expected UpdateAvailable for {channel:?}");
+            };
+            assert_eq!(info.tag, "v0.8.1-renodx.4");
+            assert_eq!(
+                info.asset_name.as_deref(),
+                Some("LarpMoreBetter-0.8.1-renodx.4-dropin.zip")
+            );
+            assert!(
+                info.checksums_url
+                    .as_deref()
+                    .is_some_and(|u| u.ends_with("LarpMoreBetter-0.8.1-renodx.4.SHA256SUMS.txt"))
+            );
+
+            let up = check_for_updates_with_options(
+                "v0.8.1-renodx.4",
+                DEFAULT_RELEASE_API,
+                default_fallback_release_api(),
+                &opts,
+                &client,
+            )?;
+            assert!(matches!(up, UpdateStatus::UpToDate(_)), "got {up:?} for {channel:?}");
+        }
+
+        let exp = UpdateCheckOptions {
+            channel: UpdateChannel::Experimental,
+            ..Default::default()
+        };
+        let UpdateStatus::UpdateAvailable(pre) = check_for_updates_with_options(
+            "v0.8.1-renodx.4",
+            DEFAULT_RELEASE_API,
+            default_fallback_release_api(),
+            &exp,
+            &client,
+        )? else {
+            panic!("expected prerelease UpdateAvailable on Experimental");
+        };
+        assert_eq!(pre.tag, "v0.8.1-renodx.5");
+        Ok(())
     }
 
     #[test]
@@ -2686,6 +2787,8 @@ mod tests {
             p2.len()
         );
 
+        const TEST_FALLBACK_API: &str =
+            "https://git.gtahub.st/api/v1/repos/larp-more-better/larp-more-better/releases";
         let client = MockHttp {
             responses: Map::from([
                 (
@@ -2693,7 +2796,7 @@ mod tests {
                     Err("HTTP 403 from api.github.com".into()),
                 ),
                 (
-                    DEFAULT_FALLBACK_RELEASE_API.into(),
+                    TEST_FALLBACK_API.into(),
                     Ok(gtahub_json.into_bytes()),
                 ),
                 (
@@ -2709,7 +2812,7 @@ mod tests {
         let status = check_for_updates(
             "v0.7.0",
             DEFAULT_RELEASE_API,
-            Some(DEFAULT_FALLBACK_RELEASE_API),
+            Some(TEST_FALLBACK_API),
             &client,
         )?;
         let UpdateStatus::UpdateAvailable(info) = status else {

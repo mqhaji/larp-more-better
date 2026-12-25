@@ -1,7 +1,7 @@
 {
   "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
   "format": 1,
-  "repo": "larp-more-better/larp-more-better",
+  "repo": "mqhaji/larp-more-better",
   "inputs": [
     {
       "id": "game",
