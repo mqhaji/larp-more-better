@@ -2603,6 +2603,26 @@ mod tests {
     }
 
     #[test]
+    fn graphics_tab_stays_visible_in_top_bar_during_native_pause() {
+        let mut r = Rig::quiet();
+        r.shell.set_pause_state(GamePauseState::NativePauseMenu, r.t);
+        r.key(Key::F10);
+        r.advance(0.5);
+        assert!(r.shell.view().native_pause);
+        assert_eq!(r.shell.tab(), Tab::Graphics);
+        assert!(r.build() > 0);
+        let hits = r.packet.hits();
+        assert!(
+            hits.iter().any(|h| h.node == node::TAB_BASE + Tab::Graphics.index() as u32),
+            "Graphics tab must remain in the top bar while native_pause is active"
+        );
+        assert!(
+            hits.iter().any(|h| h.node == node::TAB_BASE + Tab::DisplayHdr.index() as u32),
+            "Display tab must remain in the top bar while native_pause is active"
+        );
+    }
+
+    #[test]
     fn screenshot_completion_toasts_with_the_sheet_closed() {
         use crate::{host::ScreenshotNotice, line::Line};
 

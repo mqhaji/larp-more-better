@@ -692,13 +692,12 @@ fn tabs(p: &mut Painter, v: &View, x: f32, right: f32) {
     let y = 132.0;
     let h = 42.0;
     let inner = right - x;
-    let first_tab = usize::from(v.native_pause);
     let end_tab = if v.achievements_enabled {
         Tab::ALL.len()
     } else {
         Tab::ALL.len() - 1
     };
-    let tabs = &Tab::ALL[first_tab..end_tab];
+    let tabs = &Tab::ALL[..end_tab];
     let count = tabs.len();
     let mut widths = [0.0f32; Tab::ALL.len()];
     for (i, tab) in tabs.iter().enumerate() {
@@ -716,7 +715,7 @@ fn tabs(p: &mut Painter, v: &View, x: f32, right: f32) {
     let bar = Rect::new(x, y, inner, h);
     p.rect(bar, faded(vd::SURFACE_BASE, 0.85), vd::RADIUS_PILL);
     let last = count - 1;
-    let pos = (v.tab_pos - first_tab as f32).clamp(0.0, last as f32);
+    let pos = v.tab_pos.clamp(0.0, last as f32);
     let (i0, frac) = (pos.floor() as usize, pos.fract());
     let i1 = (i0 + 1).min(last);
     let ix = lerp(xs[i0], xs[i1], frac);
