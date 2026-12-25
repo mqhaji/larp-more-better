@@ -5482,6 +5482,134 @@ mod rr_tests {
     }
 
     #[test]
+    fn rr_guides_survive_undefined_barrier_when_second_gbuffer_is_bound() {
+        use std::ptr::{from_ref, null};
+        use windows::Win32::Graphics::Direct3D12::*;
+        use windows::Win32::Graphics::Dxgi::Common::{DXGI_FORMAT_R8G8B8A8_UNORM, DXGI_SAMPLE_DESC};
+        use windows::core::{IUnknown, Interface};
+
+        const UNDEFINED: u32 = crate::barriers::LAYOUT_UNDEFINED;
+        const GROUP_TEXTURE: u32 = 1;
+        const SYNC_PIXEL_SHADING: u32 = 0x10;
+        const TITLE_SHADER_RESOURCE: u32 = 6;
+        #[repr(C)]
+        struct BarrierGroup {
+            kind: u32,
+            count: u32,
+            records: *const u8,
+        }
+        #[repr(C)]
+        struct TextureRecord {
+            sync: [u32; 2],
+            access: [u32; 2],
+            layout: [u32; 2],
+            resource: usize,
+            sub: [u32; 6],
+            flags: u32,
+            _pad: u32,
+        }
+
+        let Some(host) = crate::host::host() else {
+            eprintln!("skip: no D3D12 device");
+            return;
+        };
+        let _watch = crate::gbuffer::WATCH_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let make = || {
+            let heap = D3D12_HEAP_PROPERTIES { Type: D3D12_HEAP_TYPE_DEFAULT, CreationNodeMask: 1, VisibleNodeMask: 1, ..Default::default() };
+            let desc = D3D12_RESOURCE_DESC {
+                Dimension: D3D12_RESOURCE_DIMENSION_TEXTURE2D,
+                Width: 64,
+                Height: 64,
+                DepthOrArraySize: 1,
+                MipLevels: 1,
+                Format: DXGI_FORMAT_R8G8B8A8_UNORM,
+                SampleDesc: DXGI_SAMPLE_DESC { Count: 1, Quality: 0 },
+                Flags: D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET,
+                ..Default::default()
+            };
+            let mut raw = null();
+            assert_eq!(
+                crate::resource::create_committed(
+                    null(),
+                    from_ref(&heap).cast(),
+                    0,
+                    from_ref(&desc).cast(),
+                    D3D12_RESOURCE_STATE_COMMON.0 as u32,
+                    null(),
+                    &crate::resource::PAGEABLE_IIDS[0],
+                    &mut raw,
+                ),
+                crate::object::S_OK
+            );
+            assert!(!raw.is_null());
+            let owner = unsafe { IUnknown::from_raw(raw.cast_mut().cast()) };
+            let copy = crate::resource::host_copy(raw).expect("host texture");
+            (owner, copy)
+        };
+        let main_guides = [make(), make(), make()];
+        let main_vectors = make();
+        let main_depth = make();
+        let mirror_guides = [make(), make(), make()];
+        let mirror_vectors = make();
+        let mirror_depth = make();
+        let title = |t: &(IUnknown, Arc<crate::resource::HostTexture>)| t.0.as_raw() as usize;
+        let barrier = |list: &crate::host::HostList, resource: usize, sync: [u32; 2], access: [u32; 2], layout: [u32; 2]| {
+            let record = TextureRecord {
+                sync,
+                access,
+                layout,
+                resource,
+                sub: crate::barriers::WHOLE,
+                flags: 0,
+                _pad: 0,
+            };
+            let group = BarrierGroup { kind: GROUP_TEXTURE, count: 1, records: from_ref(&record).cast() };
+            crate::barriers::title_groups(list, 1, from_ref(&group).cast());
+            crate::barriers::flush(list);
+        };
+        let read = [crate::barriers::SYNC_ALL, SYNC_PIXEL_SHADING];
+        let read_access = [crate::barriers::ACCESS_COMMON, crate::barriers::ACCESS_SHADER_RESOURCE];
+        let gone = [SYNC_PIXEL_SHADING, crate::barriers::SYNC_NONE];
+        let gone_access = [crate::barriers::ACCESS_SHADER_RESOURCE, crate::barriers::ACCESS_NO_ACCESS];
+
+        crate::gbuffer::clear();
+        crate::gbuffer::watch(true);
+        let formats = [29, 28, 28, 28, 34, 28, 0, 0, 45];
+        let mut main_slots = [0usize; 8];
+        main_slots[..3].copy_from_slice(&main_guides.each_ref().map(title));
+        main_slots[4] = title(&main_vectors);
+        crate::gbuffer::targets_bound(&formats, &main_slots, title(&main_depth));
+
+        let mut mirror_slots = [0usize; 8];
+        mirror_slots[..3].copy_from_slice(&mirror_guides.each_ref().map(title));
+        mirror_slots[4] = title(&mirror_vectors);
+        crate::gbuffer::targets_bound(&formats, &mirror_slots, title(&mirror_depth));
+
+        let list = host.new_list().expect("direct command list");
+        list.mark_work();
+        for t in &main_guides {
+            barrier(&list, title(t), read, read_access, [crate::barriers::LAYOUT_COMMON, TITLE_SHADER_RESOURCE]);
+        }
+        let sampled = [1, 2].map(|s| list.layout_of_now(&main_guides[s].1, 0));
+        assert!(sampled.iter().all(|l| l.is_some_and(|layout| layout != UNDEFINED)));
+
+        barrier(&list, title(&main_guides[1]), gone, gone_access, [TITLE_SHADER_RESOURCE, UNDEFINED]);
+        barrier(&list, title(&main_guides[2]), gone, gone_access, [TITLE_SHADER_RESOURCE, UNDEFINED]);
+        assert_eq!(list.layout_of_now(&main_guides[1].1, 0), sampled[0], "main normals guide keeps its layout");
+        assert_eq!(list.layout_of_now(&main_guides[2].1, 0), sampled[1], "main specular guide keeps its layout");
+
+        let plan = plan_rr_guides(&list, main_guides.each_ref().map(|t| title(t) as This)).expect("no main guide undefined");
+        assert_eq!(plan.textures.len(), 3);
+        drop(transition_rr_guides(&list, &plan));
+        list.close();
+        host.execute(&[&list]);
+        unsafe { host.device.GetDeviceRemovedReason() }.expect("device removed");
+
+        crate::gbuffer::watch(false);
+        crate::gbuffer::clear();
+    }
+
+    #[test]
     fn rr_guides_transition_and_restore_only_the_sampled_subresource() {
         use windows::Win32::Graphics::Direct3D::D3D_FEATURE_LEVEL_11_0;
         use windows::Win32::Graphics::Direct3D12::*;

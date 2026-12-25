@@ -17,7 +17,7 @@
 //! ray reconstruction.
 
 use std::sync::Mutex;
-use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering::Relaxed};
+use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering::{Acquire, Relaxed, Release}};
 
 use crate::object::This;
 
@@ -54,6 +54,10 @@ pub(crate) fn is_gbuffer(formats: &[u32; 9]) -> bool {
         && formats[8] != 0
 }
 
+fn is_fresh(seen: u64, now: u64) -> bool {
+    now.saturating_sub(seen) <= FRESH_FRAMES
+}
+
 /// Whether a G-buffer seen at frame `seen` of `size` can guide an upscaling
 /// at frame `now` of a `render`-sized scene.
 pub(crate) fn usable(
@@ -62,7 +66,7 @@ pub(crate) fn usable(
     size: [u32; 2],
     render: [u32; 2],
 ) -> Result<(), &'static str> {
-    if now.saturating_sub(seen) > FRESH_FRAMES {
+    if !is_fresh(seen, now) {
         return Err("no G-buffer bound in the last frames");
     }
     if size[0] < render[0] || size[1] < render[1] {
@@ -101,9 +105,24 @@ struct Seen {
     depth: usize,
 }
 
+struct State {
+    seen: Vec<Seen>,
+    main_dispatch: Option<(usize, usize)>,
+}
+
+impl State {
+    const fn new() -> Self {
+        Self { seen: Vec::new(), main_dispatch: None }
+    }
+}
+
 const KEPT: usize = 8;
 
-static SEEN: Mutex<Vec<Seen>> = Mutex::new(Vec::new());
+static SEEN: Mutex<State> = Mutex::new(State::new());
+
+fn is_main_pass(seen: &Seen, main_dispatch: Option<(usize, usize)>) -> bool {
+    main_dispatch.is_some_and(|dispatch| pairs((seen.vectors, seen.depth), dispatch))
+}
 
 #[cfg(test)]
 pub(crate) static WATCH_TEST_LOCK: Mutex<()> = Mutex::new(());
@@ -128,29 +147,42 @@ pub(crate) fn targets_bound(formats: &[u32; 9], slots: &[usize; 8], depth: usize
         vectors: slots[MOTION_SLOT],
         depth,
     };
-    let mut all = SEEN.lock().unwrap_or_else(|e| e.into_inner());
-    if all.is_empty() {
+    record_seen(seen, formats);
+}
+
+fn record_seen(seen: Seen, formats: &[u32; 9]) {
+    let mut state = SEEN.lock().unwrap_or_else(|e| e.into_inner());
+    if state.seen.is_empty() {
         tracing::info!(size = ?seen.size, ?formats, "DLSS Ray Reconstruction: the title's G-buffer found (its guides come from it)");
     }
-    let larger_current = all.iter().any(|kept| {
-        (seen.size[0] < kept.size[0] || seen.size[1] < kept.size[1])
-            && seen.frame.saturating_sub(kept.frame) < REPLACED_AFTER
-    });
-    if larger_current {
+    let main_dispatch = state.main_dispatch;
+    let seen_is_main = is_main_pass(&seen, main_dispatch);
+    let main_current = !seen_is_main
+        && state
+            .seen
+            .iter()
+            .any(|kept| is_main_pass(kept, main_dispatch) && seen.frame.saturating_sub(kept.frame) < REPLACED_AFTER);
+    let larger_current = !seen_is_main
+        && state.seen.iter().any(|kept| {
+            (seen.size[0] < kept.size[0] || seen.size[1] < kept.size[1])
+                && seen.frame.saturating_sub(kept.frame) < REPLACED_AFTER
+        });
+    if main_current {
+        OTHER_VIEW_PASSED.fetch_add(1, Relaxed);
+    } else if larger_current {
         SMALLER_PASSED.fetch_add(1, Relaxed);
     } else {
-        for (target, &resource) in GUIDE_TARGETS.iter().zip(&seen.slots) {
-            target.store(resource, Relaxed);
-        }
+        GUIDE_TARGETS.store(seen.frame, seen.slots);
     }
-    keep(&mut all, seen);
+    keep(&mut state.seen, seen, main_dispatch);
+    publish(&state.seen);
 }
 
 fn area(size: [u32; 2]) -> u64 {
     u64::from(size[0]) * u64::from(size[1])
 }
 
-fn keep(all: &mut Vec<Seen>, seen: Seen) {
+fn keep(all: &mut Vec<Seen>, seen: Seen, main_dispatch: Option<(usize, usize)>) {
     if let Some(at) = all
         .iter()
         .position(|s| s.size == seen.size && s.vectors == seen.vectors && s.depth == seen.depth)
@@ -159,9 +191,16 @@ fn keep(all: &mut Vec<Seen>, seen: Seen) {
         return;
     }
     if all.len() >= KEPT
-        && let Some((at, evicted)) = all.iter().enumerate().min_by_key(|(_, s)| (s.frame, area(s.size)))
+        && let Some((at, evicted)) = all
+            .iter()
+            .enumerate()
+            .min_by_key(|(_, s)| (s.frame, is_main_pass(s, main_dispatch), area(s.size)))
     {
-        if evicted.frame == seen.frame && area(evicted.size) > area(seen.size) {
+        let evicted_main = is_main_pass(evicted, main_dispatch);
+        let seen_main = is_main_pass(&seen, main_dispatch);
+        if evicted.frame == seen.frame
+            && ((evicted_main && !seen_main) || (evicted_main == seen_main && area(evicted.size) > area(seen.size)))
+        {
             return;
         }
         all.swap_remove(at);
@@ -172,11 +211,11 @@ fn keep(all: &mut Vec<Seen>, seen: Seen) {
 /// Forgets the G-buffer seen: at the title's frame reset and when its upscaler context goes, the
 /// targets are made again (a stale one kept ray reconstruction off).
 pub(crate) fn clear() {
-    let mut seen = SEEN.lock().unwrap_or_else(|e| e.into_inner());
-    for target in &GUIDE_TARGETS {
-        target.store(0, Relaxed);
-    }
-    seen.clear();
+    let mut state = SEEN.lock().unwrap_or_else(|e| e.into_inner());
+    GUIDE_TARGETS.clear();
+    state.seen.clear();
+    state.main_dispatch = None;
+    publish(&state.seen);
 }
 
 fn pairs(seen: (usize, usize), dispatch: (usize, usize)) -> bool {
@@ -235,14 +274,74 @@ fn not_own_taken(seen: (usize, usize), dispatch: (usize, usize), size: [u32; 2])
     }
 }
 
-static GUIDE_TARGETS: [AtomicUsize; 3] = [const { AtomicUsize::new(0) }; 3];
+struct PublishedTargets {
+    frame: AtomicU64,
+    slots: [AtomicUsize; 3],
+}
 
-/// The guide slot title resource `resource` is bound to in the G-buffer kept, while binds are watched.
-pub(crate) fn guide_slot(resource: usize) -> Option<usize> {
+impl PublishedTargets {
+    const fn empty() -> Self {
+        Self { frame: AtomicU64::new(0), slots: [const { AtomicUsize::new(0) }; 3] }
+    }
+
+    fn store(&self, frame: u64, slots: [usize; 3]) {
+        for (target, resource) in self.slots.iter().zip(slots) {
+            target.store(resource, Relaxed);
+        }
+        self.frame.store(frame, Release);
+    }
+
+    fn clear(&self) {
+        self.store(0, [0; 3]);
+    }
+
+    fn slot_of(&self, resource: usize, now: u64) -> Option<usize> {
+        let frame = self.frame.load(Acquire);
+        if !is_fresh(frame, now) {
+            return None;
+        }
+        self.slots.iter().position(|target| target.load(Relaxed) == resource)
+    }
+}
+
+static GUIDE_TARGETS: PublishedTargets = PublishedTargets::empty();
+
+/// The guide targets of every G-buffer in [`SEEN`], for [`guide_slot`] without its lock.
+static KEPT_TARGETS: [PublishedTargets; KEPT] = [const { PublishedTargets::empty() }; KEPT];
+
+/// Shows [`guide_slot`] the G-buffers kept. Called with [`SEEN`] locked.
+fn publish(all: &[Seen]) {
+    for (at, targets) in KEPT_TARGETS.iter().enumerate() {
+        match all.get(at) {
+            Some(seen) => targets.store(seen.frame, seen.slots),
+            None => targets.clear(),
+        }
+    }
+}
+
+/// Guides of another fresh G-buffer than [`GUIDE_TARGETS`] that [`guide_slot`] knew.
+static OTHER_PASS_GUIDES: AtomicU64 = AtomicU64::new(0);
+
+/// Non-main G-buffer binds passed over for the paired main view's guides ([`targets_bound`]).
+static OTHER_VIEW_PASSED: AtomicU64 = AtomicU64::new(0);
+
+fn guide_slot_at(resource: usize, now: u64) -> Option<usize> {
     if resource == 0 || !watching() {
         return None;
     }
-    GUIDE_TARGETS.iter().position(|target| target.load(Relaxed) == resource)
+    GUIDE_TARGETS.slot_of(resource, now).or_else(|| {
+        let slot = KEPT_TARGETS.iter().find_map(|targets| targets.slot_of(resource, now))?;
+        let known = OTHER_PASS_GUIDES.fetch_add(1, Relaxed) + 1;
+        if known.is_power_of_two() {
+            tracing::info!(slot, known, "DLSS Ray Reconstruction: a guide of another fresh G-buffer pass is kept");
+        }
+        Some(slot)
+    })
+}
+
+/// The guide slot title resource `resource` is bound to in a fresh G-buffer kept, while binds are watched.
+pub(crate) fn guide_slot(resource: usize) -> Option<usize> {
+    guide_slot_at(resource, crate::frame::current())
 }
 
 /// Whether a title entry taking a guide target to the undefined layout keeps the host layout: no discard flag
@@ -314,8 +413,9 @@ pub(crate) struct Guides {
 
 /// The guides for a `render`-sized scene; why not if there are none.
 pub(crate) fn guides(render: [u32; 2], vectors: usize, depth: usize) -> Result<Guides, &'static str> {
-    let all = SEEN.lock().unwrap_or_else(|e| e.into_inner());
-    let sightings: Vec<Sighting> = all
+    let mut state = SEEN.lock().unwrap_or_else(|e| e.into_inner());
+    let sightings: Vec<Sighting> = state
+        .seen
         .iter()
         .map(|s| Sighting {
             frame: s.frame,
@@ -324,20 +424,25 @@ pub(crate) fn guides(render: [u32; 2], vectors: usize, depth: usize) -> Result<G
         })
         .collect();
     let at = pick(&sightings, crate::frame::current(), render)?;
-    let seen = &all[at];
-    if !sightings[at].own {
-        not_own_taken((seen.vectors, seen.depth), (vectors, depth), seen.size);
+    let own = sightings[at].own;
+    let (seen_frame, seen_slots, albedo_srgb, seen_vectors, seen_depth, seen_size) = {
+        let seen = &state.seen[at];
+        (seen.frame, seen.slots, seen.albedo_srgb, seen.vectors, seen.depth, seen.size)
+    };
+    if !own {
+        not_own_taken((seen_vectors, seen_depth), (vectors, depth), seen_size);
     }
-    let targets = seen.slots.map(|s| s as This);
+    let targets = seen_slots.map(|s| s as This);
     if targets.iter().any(|&t| !crate::resource::is_resource(t)) {
         return Err("a G-buffer target of a guide is gone");
     }
-    for (target, &resource) in GUIDE_TARGETS.iter().zip(&seen.slots) {
-        target.store(resource, Relaxed);
+    if own {
+        state.main_dispatch = Some((vectors, depth));
     }
+    GUIDE_TARGETS.store(seen_frame, seen_slots);
     Ok(Guides {
         targets,
-        albedo_srgb: seen.albedo_srgb,
+        albedo_srgb,
     })
 }
 
@@ -489,19 +594,19 @@ mod tests {
     #[test]
     fn smaller_passes_of_the_same_frame_never_evict_the_scenes_gbuffer() {
         let mut all = Vec::new();
-        keep(&mut all, pass(100, [2560, 1440], 0x1000));
+        keep(&mut all, pass(100, [2560, 1440], 0x1000), None);
         for probe in 0..2 * KEPT {
-            keep(&mut all, pass(100, [512 + 64 * probe as u32, 512], 0x2000 + 0x10 * probe));
+            keep(&mut all, pass(100, [512 + 64 * probe as u32, 512], 0x2000 + 0x10 * probe), None);
         }
         assert_eq!(all.len(), KEPT);
         assert!(all.iter().any(|s| s.vectors == 0x1000 && s.size == [2560, 1440]));
         assert!(!all.iter().any(|s| s.vectors == 0x2000));
 
-        keep(&mut all, pass(100, [64, 64], 0x4000));
+        keep(&mut all, pass(100, [64, 64], 0x4000), None);
         assert!(!all.iter().any(|s| s.vectors == 0x4000));
         assert!(all.iter().any(|s| s.vectors == 0x1000));
 
-        keep(&mut all, pass(100, [2560, 1440], 0x1000));
+        keep(&mut all, pass(100, [2560, 1440], 0x1000), None);
         assert_eq!(all.len(), KEPT);
         assert_eq!(all.iter().filter(|s| s.vectors == 0x1000).count(), 1);
     }
@@ -509,21 +614,149 @@ mod tests {
     #[test]
     fn a_newer_frame_evicts_the_oldest_then_the_smallest_pass() {
         let mut all = Vec::new();
-        keep(&mut all, pass(99, [2560, 1440], 0x1000));
+        keep(&mut all, pass(99, [2560, 1440], 0x1000), None);
         for probe in 1..KEPT {
-            keep(&mut all, pass(100, [512, 512], 0x2000 + 0x10 * probe));
+            keep(&mut all, pass(100, [512, 512], 0x2000 + 0x10 * probe), None);
         }
-        keep(&mut all, pass(101, [256, 256], 0x3000));
+        keep(&mut all, pass(101, [256, 256], 0x3000), None);
         assert!(!all.iter().any(|s| s.vectors == 0x1000));
         assert!(all.iter().any(|s| s.vectors == 0x3000));
 
         let mut all = Vec::new();
         for probe in 0..KEPT {
-            keep(&mut all, pass(100, [256 + 64 * probe as u32, 256], 0x2000 + 0x10 * probe));
+            keep(&mut all, pass(100, [256 + 64 * probe as u32, 256], 0x2000 + 0x10 * probe), None);
         }
-        keep(&mut all, pass(100, [2560, 1440], 0x1000));
+        keep(&mut all, pass(100, [2560, 1440], 0x1000), None);
         assert!(all.iter().any(|s| s.vectors == 0x1000));
         assert!(!all.iter().any(|s| s.vectors == 0x2000));
         assert_eq!(all.len(), KEPT);
+    }
+
+    #[test]
+    fn mirror_or_door_view_cannot_evict_main_pass_in_keep() {
+        let main = Some((0x1000, 0x1004));
+        let mut all = Vec::new();
+        keep(&mut all, pass(100, [1920, 1080], 0x1000), main);
+        for extra in 0..2 * KEPT {
+            keep(&mut all, pass(100, [2560 + 64 * extra as u32, 1440], 0x2000 + 0x10 * extra), main);
+        }
+        assert_eq!(all.len(), KEPT);
+        assert!(all.iter().any(|s| s.vectors == 0x1000), "main pass stays kept");
+        assert!(!all.iter().any(|s| s.vectors == 0x2000), "oldest non-main pass is evicted");
+
+        // Equal-size non-main pass on the same frame cannot displace main either.
+        let mut all = Vec::new();
+        keep(&mut all, pass(100, [1920, 1080], 0x1000), main);
+        for extra in 1..KEPT {
+            keep(&mut all, pass(100, [1920, 1080], 0x2000 + 0x10 * extra), main);
+        }
+        keep(&mut all, pass(100, [1920, 1080], 0x3000), main);
+        assert!(all.iter().any(|s| s.vectors == 0x1000), "main pass resists equal-size eviction");
+
+        // A main pass can evict a larger non-main pass on the same frame.
+        let mut all = Vec::new();
+        for extra in 0..KEPT {
+            keep(&mut all, pass(100, [3840, 2160], 0x2000 + 0x10 * extra), main);
+        }
+        keep(&mut all, pass(100, [1920, 1080], 0x1000), main);
+        assert!(all.iter().any(|s| s.vectors == 0x1000), "main pass evicts larger non-main pass");
+        assert!(!all.iter().any(|s| s.vectors == 0x2000));
+    }
+
+    #[test]
+    fn all_fresh_gbuffers_are_protected_and_stale_ones_expire() {
+        let _watch = WATCH_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        clear();
+        watch(true);
+        let now = 500;
+        let main = pass(now, [2560, 1440], 0x1000);
+        let mirror = pass(now, [2560, 1440], 0x2000);
+        let main_slot1 = main.slots[1];
+        let mirror_slot1 = mirror.slots[1];
+        GUIDE_TARGETS.store(main.frame, main.slots);
+        publish(&[main, mirror]);
+
+        assert_eq!(guide_slot_at(main_slot1, now), Some(1));
+        assert_eq!(guide_slot_at(mirror_slot1, now), Some(1));
+        assert_eq!(guide_slot_at(main_slot1, now + FRESH_FRAMES), Some(1));
+        assert_eq!(guide_slot_at(mirror_slot1, now + FRESH_FRAMES), Some(1));
+        assert_eq!(guide_slot_at(main_slot1, now + FRESH_FRAMES + 1), None);
+        assert_eq!(guide_slot_at(mirror_slot1, now + FRESH_FRAMES + 1), None);
+
+        watch(false);
+        clear();
+        assert_eq!(guide_slot_at(main_slot1, now), None);
+        assert_eq!(guide_slot_at(mirror_slot1, now), None);
+    }
+
+    #[test]
+    fn mirror_or_door_view_does_not_displace_main_guide_targets() {
+        const D32_FLOAT: u32 = 40;
+        const TARGET: u32 = 0x1;
+        const DEPTH: u32 = 0x2;
+        let _watch = WATCH_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        clear();
+        watch(true);
+
+        let mut memories = Vec::new();
+        let mut resources = Vec::new();
+        let mut make = |format: u32, flags: u32, size: [u32; 2]| -> usize {
+            let mem = crate::resource::Memory::zeroed(1 << 16, 1 << 16).expect("title memory");
+            let addr = mem.address();
+            let tex = crate::resource::texture_at_address_for_test(addr, format, flags, size) as usize;
+            memories.push(mem);
+            resources.push(tex);
+            tex
+        };
+        let mut make_set = |size: [u32; 2]| -> ([usize; 8], usize) {
+            let mut slots = [0usize; 8];
+            slots[0] = make(RGBA8_UNORM_SRGB, TARGET, size);
+            slots[1] = make(RGBA8_UNORM, TARGET, size);
+            slots[2] = make(RGBA8_UNORM, TARGET, size);
+            slots[4] = make(RG16_FLOAT, TARGET, size);
+            let depth = make(D32_FLOAT, DEPTH, size);
+            (slots, depth)
+        };
+
+        let formats = [29, 28, 28, 28, 34, 28, 0, 0, 45];
+        let (main_slots, main_depth) = make_set([64, 48]);
+        let (mirror_slots, mirror_depth) = make_set([64, 48]);
+        let (larger_slots, larger_depth) = make_set([96, 64]);
+        let make_seen = |s: &[usize; 8], depth: usize, size: [u32; 2]| Seen {
+            slots: [s[0], s[1], s[2]],
+            albedo_srgb: true,
+            size,
+            frame: crate::frame::current(),
+            vectors: s[MOTION_SLOT],
+            depth,
+        };
+
+        // Before the first guides() dispatch establishes main_dispatch, both fresh passes are still protected.
+        record_seen(make_seen(&main_slots, main_depth, [64, 48]), &formats);
+        record_seen(make_seen(&mirror_slots, mirror_depth, [64, 48]), &formats);
+        assert_eq!(guide_slot(main_slots[1]), Some(1), "main view protected via KEPT_TARGETS before first dispatch");
+        assert_eq!(guide_slot(mirror_slots[1]), Some(1), "mirror view protected before first dispatch");
+
+        // After guides() pairs the main view, mirror/door views must not displace GUIDE_TARGETS.
+        let picked = guides([64, 48], main_slots[MOTION_SLOT], main_depth);
+        assert!(picked.is_ok(), "main pass guides resolve");
+
+        record_seen(make_seen(&mirror_slots, mirror_depth, [64, 48]), &formats);
+        record_seen(make_seen(&larger_slots, larger_depth, [96, 64]), &formats);
+
+        let now = crate::frame::current();
+        assert_eq!(GUIDE_TARGETS.slot_of(main_slots[1], now), Some(1), "main view keeps GUIDE_TARGETS");
+        assert_eq!(GUIDE_TARGETS.slot_of(mirror_slots[1], now), None, "same-size mirror does not displace GUIDE_TARGETS");
+        assert_eq!(GUIDE_TARGETS.slot_of(larger_slots[1], now), None, "larger view does not displace GUIDE_TARGETS");
+        assert_eq!(guide_slot(main_slots[1]), Some(1));
+        assert_eq!(guide_slot(mirror_slots[1]), Some(1));
+        assert_eq!(guide_slot(larger_slots[1]), Some(1));
+
+        watch(false);
+        clear();
+        for title in resources {
+            crate::resource::release_paging_test_texture(title as This);
+        }
+        memories.into_iter().for_each(std::mem::forget);
     }
 }
