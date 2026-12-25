@@ -2095,6 +2095,8 @@ impl Drop for State {
     }
 }
 
+const WINDOW_CULL: &str = "a1f6cdf8874960a9";
+
 impl State {
     /// Flushes this list's local draw/dispatch tallies into the global atomic
     /// counters (`DRAWN` / `DISPATCHED`), called at list close, clear, and drop.
@@ -8604,6 +8606,10 @@ impl State {
         if gather.before {
             crate::barriers::sync_wait(list);
         }
+        let window_cull = p.stages.first().is_some_and(|s| s.shader.hash == WINDOW_CULL);
+        if window_cull {
+            crate::barriers::prepare_window_cull(list);
+        }
         crate::barriers::mark_dispatch(list, read_only, resource_free);
         if x > crate::indirect::PART && let Some((param, dword)) = p.group_base {
             // More than the host runs in one dimension: in parts.
@@ -8629,6 +8635,9 @@ impl State {
                 self.flicker_batch_cull(list, p, Some([x, y, z]), None);
             }
             self.run_uber(list, Some(p), true, || unsafe { list.list.Dispatch(x, y, z) });
+        }
+        if window_cull {
+            crate::barriers::finish_window_cull(list);
         }
         if gather.after {
             crate::barriers::sync_wait(list);
@@ -14242,6 +14251,10 @@ impl State {
         let recorded = self.record_before(list, kind == DISPATCH, || {
             format!("indirect kind {kind} max {max} stride {stride} at {arguments:#x}{}", if parts.is_some() { " in parts" } else { "" })
         });
+        let window_cull = kind == DISPATCH && p.stages.first().is_some_and(|s| s.shader.hash == WINDOW_CULL);
+        if window_cull {
+            crate::barriers::prepare_window_cull(list);
+        }
         list.mark_work();
         let raw_gate = if kind == DISPATCH && crate::rrraw::armed() {
             counter.as_ref().zip(p.raw_program()).and_then(|((counter, address), program)| {
@@ -14310,6 +14323,9 @@ impl State {
                 // ExecuteIndirect CONSTANT overwrote `param` on the GPU.
                 self.sent.forget(false, param);
             }
+        }
+        if window_cull {
+            crate::barriers::finish_window_cull(list);
         }
         if gather.after {
             crate::barriers::sync_wait(list);

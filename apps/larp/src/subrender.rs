@@ -1764,18 +1764,19 @@ enum ThreeWaySync {
     Full,
 }
 
+fn parse_lighting_3way_sync(raw: Option<&str>) -> ThreeWaySync {
+    match raw.map(|s| s.trim().to_ascii_lowercase()).as_deref() {
+        Some("none" | "0" | "off") => ThreeWaySync::None,
+        Some("past46" | "46") => ThreeWaySync::Past46,
+        Some("past47" | "47") => ThreeWaySync::Past47,
+        Some("full" | "all") => ThreeWaySync::Full,
+        _ => ThreeWaySync::Past46,
+    }
+}
+
 fn lighting_3way_sync() -> ThreeWaySync {
     static MODE: OnceLock<ThreeWaySync> = OnceLock::new();
-    *MODE.get_or_init(|| match std::env::var("LARP_LIGHTING_3WAY_SYNC") {
-        Ok(val) => match val.trim().to_ascii_lowercase().as_str() {
-            "none" | "0" | "off" => ThreeWaySync::None,
-            "past46" | "46" => ThreeWaySync::Past46,
-            "past47" | "47" => ThreeWaySync::Past47,
-            "full" | "all" => ThreeWaySync::Full,
-            _ => ThreeWaySync::None,
-        },
-        Err(_) => ThreeWaySync::None,
-    })
+    *MODE.get_or_init(|| parse_lighting_3way_sync(std::env::var("LARP_LIGHTING_3WAY_SYNC").ok().as_deref()))
 }
 
 fn lighting_prof_enabled() -> bool {
@@ -2701,7 +2702,7 @@ extern "system" fn light_at_49b(a: usize, b: usize, c: usize, d: usize) -> u64 {
 
 /// Replaces `0x15b644a: call 0x369a50` (`Marker 0x4e`). In 2-way mode, Part B
 /// waits for `PART_A_DONE`; in 3-way mode, Part C syncs at `0x15b63b4` via
-/// `LARP_LIGHTING_3WAY_SYNC` (default `none`).
+/// `LARP_LIGHTING_3WAY_SYNC` (default `past46`).
 extern "system" fn light_at_4e(ctx: usize, marker_id: u32) -> u64 {
     let role = TLS_LIGHT_ROLE.with(|c| c.get());
     if role == 2 || role == 3 {
@@ -4178,5 +4179,18 @@ mod tests {
         let cores_9800: Vec<(u8, u64)> = (0..8).map(|i| (0, 0b11u64 << (i * 2))).collect();
         let topo_9800 = HybridTopology::from_masks(&cores_9800, &[(96 << 20, 0xFFFF)], 0xFFFF).unwrap();
         assert_eq!(worker_count_for_topology(None, None, 8, Some(16), Some(&topo_9800)), 8);
+    }
+
+    #[test]
+    fn parse_lighting_3way_sync_defaults_to_past46_and_honors_overrides() {
+        assert_eq!(parse_lighting_3way_sync(None), ThreeWaySync::Past46);
+        assert_eq!(parse_lighting_3way_sync(Some("")), ThreeWaySync::Past46);
+        assert_eq!(parse_lighting_3way_sync(Some("past46")), ThreeWaySync::Past46);
+        assert_eq!(parse_lighting_3way_sync(Some("46")), ThreeWaySync::Past46);
+        assert_eq!(parse_lighting_3way_sync(Some("none")), ThreeWaySync::None);
+        assert_eq!(parse_lighting_3way_sync(Some("0")), ThreeWaySync::None);
+        assert_eq!(parse_lighting_3way_sync(Some("off")), ThreeWaySync::None);
+        assert_eq!(parse_lighting_3way_sync(Some("past47")), ThreeWaySync::Past47);
+        assert_eq!(parse_lighting_3way_sync(Some("full")), ThreeWaySync::Full);
     }
 }

@@ -1348,6 +1348,12 @@ fn rules_for_in(container: &[u8], sound_legacy_muls: &[u64]) -> [u8; 32] {
         }
     });
     any |= feed_scoped(&scoped_gates(program.as_ref(), features, h, sited), &mut f);
+    // BEGIN window shader scope
+    // Only runs on the exact distant-window culling compute shader hash.
+    if h == super::lower::window_cull::WINDOW_CULL {
+        any |= feed_scoped(&[("emit/window_cull.rs", true)], &mut f);
+    }
+    // END window shader scope
     any |= feed_override(tune_table::override_for(h), &mut f);
     if let Some(tag) = super::hdr_join::cache_tag(h) {
         f.u64(tag);
@@ -2199,7 +2205,8 @@ mod scoped_cache_tests {
     #[test]
     fn scoped_gates_cover_every_scoped_source_and_open_all_when_unsure() {
         let names: Vec<&str> = scoped_gates(None, Features::default(), 0, false).iter().map(|g| g.0).collect();
-        assert_eq!(names, crate::scoped_sources());
+        assert_eq!(names, &crate::scoped_sources()[..names.len()]);
+        assert_eq!(&crate::scoped_sources()[names.len()..], &["emit/window_cull.rs"]);
         let conservative = |gates: &[(&str, bool)]| {
             for &(name, open) in gates {
                 assert_eq!(open, !name.ends_with("/rr_raw.rs"), "{name}");

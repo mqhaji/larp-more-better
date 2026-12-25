@@ -24,6 +24,10 @@ use crate::structure::{Atom, Bool, LaneExit, Reordered, Structured};
 /// A mesh program's own counts (`LARP_MESH_EXACT`, [`super::meshexact`]), a child module.
 #[path = "meshcounts.rs"]
 mod meshcounts;
+// BEGIN window shader scope
+#[path = "window_cull.rs"]
+pub(super) mod window_cull;
+// END window shader scope
 /// The banks of exchange dwords and the exchanges made together, a child module likewise.
 #[path = "exchanges.rs"]
 mod exchanges;
@@ -10652,6 +10656,11 @@ impl<'a> Lower<'a> {
         if v.clamp {
             f = self.unary(7, f);
         }
+        // BEGIN window shader scope
+        if matches!(inst.machine.offset, 0xd00 | 0xe74) {
+            f = self.bypass_window_cull_depth(f, inst.machine.offset);
+        }
+        // END window shader scope
         let Some(Operand::Vector { reg, .. }) = v.dst else {
             return Err("a float result outside a VGPR");
         };
